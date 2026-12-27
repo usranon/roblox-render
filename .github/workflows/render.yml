@@ -13,6 +13,10 @@ on:
           - align_mm
           - board
           - render
+      title:
+        description: "Simple video name (e.g. giant-bro)"
+        required: false
+        default: "video"
       parts:
         description: "Parallel workers for render (1-20)"
         required: false
@@ -210,16 +214,20 @@ jobs:
           pattern: part-*
           path: parts
           merge-multiple: true
-      - name: Join into final.mp4
+      - name: Join into titled MP4
+        id: outname
         run: |
+          SAFE=$(echo "${{ inputs.title }}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/--*/-/g; s/^-//; s/-$//')
+          [ -z "$SAFE" ] && SAFE="video"
+          echo "name=$SAFE" >> "$GITHUB_OUTPUT"
           ls parts/p*.mp4 | sort | sed "s/.*/file '&'/" > list.txt
-          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest final.mp4
-          ls -lh final.mp4
-      - name: Upload final.mp4
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "${SAFE}.mp4"
+          ls -lh "${SAFE}.mp4"
+      - name: Upload video
         uses: actions/upload-artifact@v4
         with:
-          name: final-video
-          path: final.mp4
+          name: ${{ steps.outname.outputs.name }}
+          path: ${{ steps.outname.outputs.name }}.mp4
           retention-days: 1
       - name: Delete temporary part artifacts
         if: success()
