@@ -121,7 +121,7 @@ const shoeShop = prop(new THREE.Group());
     const w = M(RB(1.8, 1.6, 0.14, 0.04), 0xfef3c7, 0); w.position.set(sx, 1.8, 2.32); shoeShop.add(w);
     const ds = makeSlipper(sx < 0 ? 0xef4444 : 0x22c55e, 0.9); ds.position.set(sx, 1.5, 2.5); ds.rotation.set(PI / 2 - 0.2, 0, 0); shoeShop.add(ds);
   }
-  const sg = sign('SHOE SHOP', 6.4, 1.35, '#ffd21f', '#1d4ed8', 180); sg.position.set(0, 4.15, 2.36); shoeShop.add(sg);
+  const sg = sign('SHOE SHOP', 6.4, 1.35, '#ffd21f', '#1d4ed8', 135); sg.position.set(0, 4.15, 2.36); shoeShop.add(sg);
   const topShoe = makeSlipper(0xfacc15, 1.8); topShoe.position.set(0, 5.65, 0.3); topShoe.rotation.set(0, 0.5, 0.15); shoeShop.add(topShoe);
 }
 
