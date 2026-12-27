@@ -1,184 +1,136 @@
-// ---------- Don't Say "Bro" (28 shots, AUDIO_DUR + 1.0s) ----------
+// ---------- Flying Slipper (Burmese, 24 shots, AUDIO_DUR + 1.0s) ----------
 const END = AUDIO_DUR + 1.0, DUR = END;
 const ss = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const lerp = (a, b, k) => a + (b - a) * k;
 
 function bigLabel(text, y, fill = '#ffd21f', rot = -0.05, maxPx = 74) {
   const g = octx;
-  let px = maxPx;
-  const setF = () => { g.font = `900 ${px}px InterB, Arial Black, sans-serif`; };
+  const isMM = /[\u1000-\u109F]/.test(text);
+  let px = isMM ? Math.min(maxPx, 60) : maxPx;
+  const fam = isMM ? '"Noto Sans Myanmar", InterB, sans-serif' : 'InterB, "Noto Sans Myanmar", Arial Black, sans-serif';
+  const wt = isMM ? 700 : 900;
+  const setF = () => { g.font = `${wt} ${px}px ${fam}`; };
   setF();
   while (g.measureText(text).width > W - 100 && px > 28) { px -= 3; setF(); }
-  impact(text, W / 2, y, px, fill, rot);
+  g.save(); g.translate(W / 2, y); g.rotate(rot); g.font = `${wt} ${px}px ${fam}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(10, Math.round(px * 0.24)); g.strokeStyle = '#121218';
+  g.strokeText(text, 0, 0); g.fillStyle = fill; g.fillText(text, 0, 0); g.restore();
 }
 
-// ---------- extra cast (fresh characters, no mayor) ----------
-const friendRig = human({ name: 'bestie', shirt: 0xe64a3b, pants: 0x2c3e50, hair: 0x1d1d26, hairStyle: 'slick', skin: 0xd49a6a });
-const coachRig = human({ name: 'coach', shirt: 0x1f8f54, pants: 0x2b2f3a, hair: 0x3c2618, hairStyle: 'cap', capCol: 0x17693e, skin: 0xf1c27d });
+// ---------- family cast (no mayor) ----------
 const momRig = human({ name: 'mom', shirt: 0xe65c8a, pants: 0x304766, hair: 0x3a241a, hairStyle: 'bun', skin: 0xf1c27d });
-const teachRig = human({ name: 'teacher', shirt: 0x7b52ab, pants: 0x2c3040, hair: 0x6b3a24, hairStyle: 'bun', skin: 0xf3c892 });
-[friendRig, coachRig, momRig, teachRig].forEach(r => scene.add(r.root));
+const dadRig = human({ name: 'dad', shirt: 0x2e9e66, pants: 0x5c4738, hair: 0x3a2a20, hairStyle: 'slick', skin: 0xeab776 });
+const broRig = human({ name: 'bro', shirt: 0xf4c430, pants: 0x355c9a, hair: 0x3c2618, hairStyle: 'messy', skin: 0xf1c27d });
+[momRig, dadRig, broRig].forEach(r => scene.add(r.root));
 
-function makeSkyBird(col = 0x38bdf8) {
-  const root = new THREE.Group();
-  const body = M(SPH(0.26, 14), col, 0); body.scale.set(1, 0.85, 1.3); root.add(body);
-  const bel = M(SPH(0.19, 12), 0xffffff, 0); bel.position.set(0, -0.06, 0.06); root.add(bel);
-  const beak = M(new THREE.ConeGeometry(0.08, 0.22, 10), 0xffb31a, 0); beak.rotation.x = PI / 2; beak.position.set(0, 0.02, 0.35); root.add(beak);
-  eyes3(root, 0.11, 0.09, 0.22, 0.06);
-  const wings = [];
-  for (const s of [1, -1]) {
-    const p = new THREE.Group(); p.position.set(0.19 * s, 0.05, 0);
-    const w = M(RB(0.58, 0.06, 0.26, 0.025), col, 0); w.position.set(0.27 * s, 0, 0); p.add(w);
-    root.add(p); wings.push(p);
+// ---------- flip-flop / slipper builder ----------
+function makeSlipper(col = 0xef4444, sc = 1) {
+  const g = new THREE.Group();
+  const sole = M(RB(0.56, 0.14, 1.18, 0.06), 0xf8fafc, 0); g.add(sole);
+  const top = M(RB(0.5, 0.06, 1.08, 0.04), col, 0); top.position.y = 0.08; g.add(top);
+  for (const s of [-1, 1]) {
+    const strap = M(RB(0.11, 0.08, 0.56, 0.03), col, 0);
+    strap.position.set(0.14 * s, 0.2, 0.05);
+    strap.rotation.set(0.28, -0.45 * s, 0);
+    g.add(strap);
   }
-  const rig = { root, wings, kind: 'bird' };
-  rig.pose = (flap = 0.3) => { wings.forEach((w, i) => { const s = i ? -1 : 1; w.rotation.z = flap * s; }); };
-  scene.add(root); ACT.push(rig); return rig;
+  const post = M(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 8), col, 0);
+  post.position.set(0, 0.18, 0.28); g.add(post);
+  g.scale.setScalar(sc);
+  return g;
 }
-const birdA = makeSkyBird(0x38bdf8), birdB = makeSkyBird(0xf472b6), birdC = makeSkyBird(0xfacc15);
+const slipRed = prop(makeSlipper(0xef4444, 1.45));
+const slipBlue = prop(makeSlipper(0x3b82f6, 1.45));
+const slipYellow = prop(makeSlipper(0xfacc15, 1.45));
 
-// ---------- dynamic TV canvas ----------
-const tvCanvas = document.createElement('canvas'); tvCanvas.width = 512; tvCanvas.height = 300;
-const tvTex = new THREE.CanvasTexture(tvCanvas); tvTex.colorSpace = THREE.SRGBColorSpace;
-function setTV(line1, line2 = '', bg = '#1e2948', fg = '#ffd21f') {
-  const g = tvCanvas.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, 512, 300);
-  g.strokeStyle = '#60a5fa'; g.lineWidth = 12; g.strokeRect(10, 10, 492, 280);
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = fg; g.font = '900 72px InterB, Arial Black, sans-serif';
-  g.fillText(line1, 256, line2 ? 120 : 152);
-  if (line2) { g.fillStyle = '#ffffff'; g.font = '900 48px InterB, Arial Black, sans-serif'; g.fillText(line2, 256, 208); }
-  tvTex.needsUpdate = true;
+// Slipper storm / rain group
+const slipCols = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xec4899, 0xf97316];
+const slipRain = prop(new THREE.Group());
+for (let i = 0; i < 28; i++) {
+  const sl = makeSlipper(slipCols[i % slipCols.length], 0.95 + hash(i) * 0.45);
+  sl.position.set((hash(i + 1) - 0.5) * 9.5, (hash(i + 2) - 0.5) * 8, (hash(i + 3) - 0.5) * 5);
+  sl.rotation.set(hash(i + 4) * 6, hash(i + 5) * 6, hash(i + 6) * 6);
+  slipRain.add(sl);
 }
-setTV('FINAL BOSS', 'LEVEL 99');
 
-// ---------- rooms & worlds ----------
+// Giant mountain of slippers on roof / yard
+const slipPile = prop(new THREE.Group());
+for (let i = 0; i < 36; i++) {
+  const ring = hash(i + 20);
+  const a = hash(i + 10) * 2 * PI;
+  const r = ring * 3.8;
+  const y = (1 - ring) * 2.8 + hash(i + 30) * 0.4;
+  const sl = makeSlipper(slipCols[i % slipCols.length], 1.15 + hash(i + 40) * 0.35);
+  sl.position.set(Math.cos(a) * r, y, Math.sin(a) * r * 0.72);
+  sl.rotation.set(hash(i) * 5, hash(i + 2) * 5, hash(i + 3) * 5);
+  slipPile.add(sl);
+}
+
+const riceBowl = prop(new THREE.Group());
+{
+  const bw = M(new THREE.CylinderGeometry(0.4, 0.24, 0.32, 16), 0xf8fafc, 0); riceBowl.add(bw);
+  const rc = M(SPH(0.32, 12), 0xffffff, 0); rc.scale.set(1, 0.5, 1); rc.position.y = 0.16; riceBowl.add(rc);
+}
+
+// ---------- indoor living room ----------
 const livingRoom = new THREE.Group(); scene.add(livingRoom);
-const fanBlades = new THREE.Group();
-const tvMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.55), basic(0xd8d8d8, { map: tvTex }));
 {
   const fl = M(RB(15, 0.2, 13, 0.02), 0xc99c6d, 0); fl.position.set(0, -0.1, 0); livingRoom.add(fl);
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 5.8), toon(0x4b74b8)); rug.rotation.x = -PI / 2; rug.position.set(0, 0.01, 0.4); rug.receiveShadow = true; livingRoom.add(rug);
-  const rugIn = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4.8), toon(0x93b5e8)); rugIn.rotation.x = -PI / 2; rugIn.position.set(0, 0.015, 0.4); rugIn.receiveShadow = true; livingRoom.add(rugIn);
-  const bw = M(RB(15, 7.6, 0.3, 0.02), 0xf3e8ce, 0); bw.position.set(0, 3.8, -5.4); livingRoom.add(bw);
-  const lw = M(RB(0.3, 7.6, 13, 0.02), 0xe6dac0, 0); lw.position.set(-7.3, 3.8, 0); livingRoom.add(lw);
-  const rw = M(RB(0.3, 7.6, 13, 0.02), 0xe6dac0, 0); rw.position.set(7.3, 3.8, 0); livingRoom.add(rw);
-  const ceil = M(RB(15, 0.3, 13, 0.02), 0xfaf7ef, 0); ceil.position.set(0, 7.55, 0); livingRoom.add(ceil);
-  // TV on back wall
-  const tvFrame = M(RB(4.8, 2.95, 0.24, 0.06), 0x1e2028, 0); tvFrame.position.set(0, 3.1, -5.18); livingRoom.add(tvFrame);
-  tvMesh.position.set(0, 3.1, -5.04); livingRoom.add(tvMesh);
-  // Couch below TV
-  const sf = M(RB(4.6, 0.72, 1.4, 0.14), 0x4b5563, 0); sf.position.set(0, 0.42, -3.7); livingRoom.add(sf);
-  const sb = M(RB(4.6, 1.05, 0.35, 0.12), 0x374151, 0); sb.position.set(0, 1.0, -4.25); livingRoom.add(sb);
-  for (const s of [-1, 1]) { const sa = M(RB(0.4, 0.95, 1.4, 0.1), 0x374151, 0); sa.position.set(2.1 * s, 0.72, -3.7); livingRoom.add(sa); }
-  // Ceiling fan
-  const rod = M(new THREE.CylinderGeometry(0.08, 0.08, 0.65, 12), 0x4b5563, 0); rod.position.set(0, 7.15, -0.3); livingRoom.add(rod);
-  const hub = M(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 16), 0xd1d5db, 0); fanBlades.add(hub);
-  for (let i = 0; i < 4; i++) {
-    const bl = M(RB(2.4, 0.06, 0.38, 0.02), 0x8b5a2b, 0);
-    const a = i * PI / 2;
-    bl.position.set(Math.cos(a) * 1.35, 0, Math.sin(a) * 1.35);
-    bl.rotation.y = -a;
-    fanBlades.add(bl);
-  }
-  fanBlades.position.set(0, 6.82, -0.3);
-  livingRoom.add(fanBlades);
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 5.6), toon(0xd97757)); rug.rotation.x = -PI / 2; rug.position.set(0, 0.01, 0.4); rug.receiveShadow = true; livingRoom.add(rug);
+  const rugIn = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 4.6), toon(0xf6c6a8)); rugIn.rotation.x = -PI / 2; rugIn.position.set(0, 0.015, 0.4); rugIn.receiveShadow = true; livingRoom.add(rugIn);
+  const bw = M(RB(15, 7.0, 0.3, 0.02), 0xf4e8c8, 0); bw.position.set(0, 3.5, -5.6); livingRoom.add(bw);
+  const lw = M(RB(0.3, 7.0, 13, 0.02), 0xe9dbb9, 0); lw.position.set(-7.3, 3.5, 0); livingRoom.add(lw);
+  const rw = M(RB(0.3, 7.0, 13, 0.02), 0xe9dbb9, 0); rw.position.set(7.3, 3.5, 0); livingRoom.add(rw);
+  // window
+  const wf = M(RB(3.2, 2.4, 0.16, 0.04), 0xffffff, 0); wf.position.set(3.2, 3.6, -5.42); livingRoom.add(wf);
+  const ws = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.9), basic(0x88ccff)); ws.position.set(3.2, 3.6, -5.32); livingRoom.add(ws);
+  // sofa
+  const sf = M(RB(4.2, 0.72, 1.35, 0.14), 0x4b74b8, 0); sf.position.set(-0.2, 0.42, -4.1); livingRoom.add(sf);
+  const sb = M(RB(4.2, 1.08, 0.35, 0.12), 0x3b5fa0, 0); sb.position.set(-0.2, 1.02, -4.65); livingRoom.add(sb);
+  for (const s of [-1, 1]) { const sa = M(RB(0.36, 0.96, 1.35, 0.1), 0x3b5fa0, 0); sa.position.set(-0.2 + 2.0 * s, 0.72, -4.1); livingRoom.add(sa); }
 }
 
-const classroom = new THREE.Group(); scene.add(classroom);
+// ---------- house + yard ----------
+const houseWorld = new THREE.Group(); scene.add(houseWorld);
 {
-  const fl = M(RB(14, 0.2, 12, 0.02), 0xc7beaa, 0); fl.position.set(0, -0.1, 0); classroom.add(fl);
-  const bw = M(RB(14, 6.5, 0.3, 0.02), 0xc9e4d6, 0); bw.position.set(0, 3.25, -5.2); classroom.add(bw);
-  const lw = M(RB(0.3, 6.5, 12, 0.02), 0xb8d9c8, 0); lw.position.set(-6.8, 3.25, 0); classroom.add(lw);
-  const rw = M(RB(0.3, 6.5, 12, 0.02), 0xb8d9c8, 0); rw.position.set(6.8, 3.25, 0); classroom.add(rw);
-  const cb = sign('NO "BRO"!', 5.2, 2.1, '#224a38', '#f8fafc', 170); cb.position.set(0, 3.3, -5.0); classroom.add(cb);
-  const dsk = M(RB(2.8, 1.15, 1.2, 0.08), 0x8f5d32, 0); dsk.position.set(0, 0.58, -2.0); classroom.add(dsk);
-}
-
-const roofWorld = new THREE.Group(); scene.add(roofWorld);
-{
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), toon(0x6ebd56)); grass.rotation.x = -PI / 2; grass.position.y = 0; grass.receiveShadow = true; roofWorld.add(grass);
-  const body = M(RB(13, 4.6, 8.6, 0.1), 0xf3e4c3, 0); body.position.set(0, 2.3, 0); roofWorld.add(body);
-  const door = M(RB(1.7, 2.8, 0.16, 0.04), 0x8b4513, 0); door.position.set(0, 1.4, 4.32); roofWorld.add(door);
-  for (const sx of [-3.6, 3.6]) {
-    const win = M(RB(1.8, 1.5, 0.14, 0.04), 0x7dd3fc, 0); win.position.set(sx, 2.5, 4.32); roofWorld.add(win);
-  }
-  const roofL = M(RB(14.6, 0.65, 6.2, 0.08), 0xc0392b, 0); roofL.position.set(0, 5.2, 2.2); roofL.rotation.x = 0.44; roofWorld.add(roofL);
-  const roofR = M(RB(14.6, 0.65, 6.2, 0.08), 0xa93226, 0); roofR.position.set(0, 5.2, -2.2); roofR.rotation.x = -0.44; roofWorld.add(roofR);
-  const ridge = M(RB(14.8, 0.5, 0.65, 0.06), 0x8a2c22, 0); ridge.position.set(0, 6.55, 0); roofWorld.add(ridge);
-  // Dark holes where giants bust through
-  for (const hx of [-1.85, 1.85]) {
-    const hl = new THREE.Mesh(new THREE.CircleGeometry(1.45, 20), basic(0x181a24)); hl.rotation.x = -PI / 2 + 0.44; hl.position.set(hx, 5.6, 1.65); roofWorld.add(hl);
-  }
-  // Fluffy clouds
-  for (const [x, y, z, s] of [[-9, 10, -10, 2.0], [9, 11, -12, 2.2], [-2, 13, -14, 2.4]]) {
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), toon(0x70c058)); grass.rotation.x = -PI / 2; grass.receiveShadow = true; houseWorld.add(grass);
+  const body = M(RB(12, 4.6, 8.2, 0.1), 0xf6e6c4, 0); body.position.set(0, 2.3, -2.5); houseWorld.add(body);
+  const door = M(RB(1.7, 2.8, 0.16, 0.04), 0x8b4513, 0); door.position.set(0, 1.4, 1.62); houseWorld.add(door);
+  for (const sx of [-3.4, 3.4]) { const win = M(RB(1.8, 1.5, 0.14, 0.04), 0x7dd3fc, 0); win.position.set(sx, 2.5, 1.62); houseWorld.add(win); }
+  const rL = M(RB(13.4, 0.65, 5.8, 0.08), 0xc0392b, 0); rL.position.set(0, 5.1, -0.4); rL.rotation.x = 0.44; houseWorld.add(rL);
+  const rR = M(RB(13.4, 0.65, 5.8, 0.08), 0xa93226, 0); rR.position.set(0, 5.1, -4.6); rR.rotation.x = -0.44; houseWorld.add(rR);
+  const rg = M(RB(13.6, 0.48, 0.6, 0.06), 0x8a2c22, 0); rg.position.set(0, 6.4, -2.5); houseWorld.add(rg);
+  for (const [x, y, z, s] of [[-9, 10, -10, 2.0], [9, 11, -12, 2.2], [0, 13, -14, 2.3]]) {
     const cg = new THREE.Group();
     for (const [cx, cy, r] of [[0, 0, 1.1], [-1.0, -0.1, 0.8], [1.0, -0.1, 0.85]]) {
       const cm = M(SPH(r, 12), 0xffffff, 0); cm.castShadow = false; cm.position.set(cx, cy, 0); cg.add(cm);
     }
-    cg.position.set(x, y, z); cg.scale.setScalar(s); roofWorld.add(cg);
+    cg.position.set(x, y, z); cg.scale.setScalar(s); houseWorld.add(cg);
   }
 }
 
-const cageWorld = new THREE.Group(); scene.add(cageWorld);
-const cageWheel = new THREE.Group();
+// ---------- Giant falling SHOE SHOP ----------
+const shoeShop = prop(new THREE.Group());
 {
-  const bedding = M(RB(14, 0.25, 12, 0.04), 0xf0cf78, 0); bedding.position.set(0, -0.12, 0); cageWorld.add(bedding);
-  const wallBg = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), toon(0xdbeafe)); wallBg.position.set(0, 5.5, -5.8); cageWorld.add(wallBg);
-  // Metallic cage bars
-  for (let i = -6; i <= 6; i++) {
-    const bar = M(new THREE.CylinderGeometry(0.08, 0.08, 9, 10), 0x9ca3af, 0);
-    bar.position.set(i * 1.05, 4.5, -4.4);
-    cageWorld.add(bar);
+  const body = M(RB(7.2, 4.6, 4.6, 0.14), 0x38bdf8, 0); body.position.y = 2.3; shoeShop.add(body);
+  const roof = M(RB(7.8, 0.7, 5.2, 0.12), 0x1d4ed8, 0); roof.position.y = 4.95; shoeShop.add(roof);
+  const aw = M(RB(7.4, 0.3, 1.6, 0.08), 0xef4444, 0); aw.position.set(0, 3.05, 2.95); aw.rotation.x = 0.32; shoeShop.add(aw);
+  const dr = M(RB(1.6, 2.5, 0.18, 0.04), 0x7c2d12, 0); dr.position.set(0, 1.25, 2.32); shoeShop.add(dr);
+  for (const sx of [-2.1, 2.1]) {
+    const w = M(RB(1.8, 1.6, 0.14, 0.04), 0xfef3c7, 0); w.position.set(sx, 1.8, 2.32); shoeShop.add(w);
+    const ds = makeSlipper(sx < 0 ? 0xef4444 : 0x22c55e, 0.9); ds.position.set(sx, 1.5, 2.5); ds.rotation.set(PI / 2 - 0.2, 0, 0); shoeShop.add(ds);
   }
-  for (const hy of [2.2, 4.8, 7.2]) {
-    const hb = M(RB(13.6, 0.14, 0.14, 0.03), 0x6b7280, 0);
-    hb.position.set(0, hy, -4.4);
-    cageWorld.add(hb);
-  }
-  // Hamster wheel
-  const rimW = M(new THREE.TorusGeometry(2.1, 0.18, 12, 28), 0xec4899, 0); cageWheel.add(rimW);
-  for (let i = 0; i < 6; i++) {
-    const sp = M(RB(4.1, 0.12, 0.12, 0.02), 0xf9a8d4, 0); sp.rotation.z = i * PI / 6; cageWheel.add(sp);
-  }
-  cageWheel.position.set(3.2, 2.3, -3.5);
-  cageWorld.add(cageWheel);
+  const sg = sign('SHOE SHOP', 6.4, 1.35, '#ffd21f', '#1d4ed8', 180); sg.position.set(0, 4.15, 2.36); shoeShop.add(sg);
+  const topShoe = makeSlipper(0xfacc15, 1.8); topShoe.position.set(0, 5.65, 0.3); topShoe.rotation.set(0, 0.5, 0.15); shoeShop.add(topShoe);
 }
 
-// ---------- custom props ----------
-function makeController() {
-  const g = new THREE.Group();
-  const body = M(RB(0.56, 0.2, 0.34, 0.06), 0x1f2937, 0); g.add(body);
-  const b1 = M(SPH(0.055, 8), 0x38bdf8, 0); b1.position.set(0.16, 0.11, 0); g.add(b1);
-  const b2 = M(SPH(0.055, 8), 0xf43f5e, 0); b2.position.set(-0.16, 0.11, 0); g.add(b2);
-  return prop(g);
-}
-const ctrlA = makeController(), ctrlB = makeController();
-
-const roofDebris = prop(new THREE.Group());
+const shopDebris = prop(new THREE.Group());
 for (let i = 0; i < 16; i++) {
   const a = i / 16 * 2 * PI;
-  const r = 1.6 + hash(i) * 1.6;
-  const ch = M(RB(0.5 + hash(i + 1) * 0.4, 0.18, 0.35 + hash(i + 2) * 0.3, 0.03), i % 2 ? 0xc0392b : 0xa67c52, 0);
-  ch.position.set(Math.cos(a) * r, (hash(i + 5) - 0.3) * 2.4, Math.sin(a) * r * 0.7);
-  ch.rotation.set(hash(i) * 4, hash(i + 3) * 4, hash(i + 7) * 4);
-  roofDebris.add(ch);
-}
-
-const giantShoe = prop(new THREE.Group());
-{
-  const sole = M(RB(4.4, 0.45, 1.9, 0.14), 0xf8fafc, 0); sole.position.set(0, 0.22, 0); giantShoe.add(sole);
-  const toe = M(RB(4.1, 1.0, 1.75, 0.25), 0xef4444, 0); toe.position.set(0.1, 0.85, 0); giantShoe.add(toe);
-  const cuff = M(RB(1.9, 1.2, 1.7, 0.22), 0xef4444, 0); cuff.position.set(-1.1, 1.55, 0); giantShoe.add(cuff);
-  const lace = M(RB(1.1, 0.12, 1.2, 0.03), 0xffffff, 0); lace.position.set(0.3, 1.38, 0); giantShoe.add(lace);
-}
-
-const floorRoom = new THREE.Group(); scene.add(floorRoom);
-{
-  const fl = M(RB(16, 0.2, 14, 0.02), 0xc99c6d, 0); fl.position.set(0, -0.1, 0); floorRoom.add(fl);
-  const bw = M(RB(16, 8, 0.3, 0.02), 0xf3e8ce, 0); bw.position.set(0, 4, -5.5); floorRoom.add(bw);
-  const sofaLeg = M(RB(1.4, 4.2, 1.4, 0.1), 0x374151, 0); sofaLeg.position.set(-3.2, 2.1, -2.5); floorRoom.add(sofaLeg);
-  const sofaBot = M(RB(7.5, 2.8, 3.8, 0.22), 0x4b5563, 0); sofaBot.position.set(-2.6, 5.2, -3.0); floorRoom.add(sofaBot);
+  const puff = M(SPH(0.75 + hash(i) * 0.5, 10), i % 2 ? 0xf8fafc : 0xd6d3d1, 0);
+  puff.position.set(Math.cos(a) * (3.2 + hash(i + 2) * 1.4), 0.5 + hash(i + 4) * 0.9, Math.sin(a) * 2.2);
+  shopDebris.add(puff);
 }
 
 function hideCustom() {
@@ -187,254 +139,223 @@ function hideCustom() {
   sky.visible = true;
   banner.visible = false;
   livingRoom.visible = false;
-  classroom.visible = false;
-  roofWorld.visible = false;
-  cageWorld.visible = false;
-  floorRoom.visible = false;
+  houseWorld.visible = false;
 }
 
-// ---------- 28 shots timed precisely to data.js ----------
+// ---------- 24 shots timed to Burmese data.js (42.00s + 1.0s = 43.00s) ----------
 const SHOT_LIST = [
-  // 1. In this town, every time you say bro, (0.00 - 1.65)
-  { t0: 0.00, t1: 1.65, label: 'NO BRO', fn: (u, t, k) => {
+  // 1. ဒီမြို့မှာ အမေ့ကို အကြောင်းမရှိဘဲ / အမေလို့ ခေါ်မိတိုင်း (0.00 - 2.64)
+  { t0: 0.00, t1: 2.64, label: 'IN THIS TOWN', fn: (u, t, k) => {
     acad.visible = false;
-    put(guy, -0.9, 0, 2.0, 0.2); guy.pose({ aLx: -0.5, aLz: 0.35 + Math.sin(t * 9) * 0.1, aRz: 0.25 }); guy.face({ mouth: 'grin', brow: 'up' });
-    put(friendRig, 0.9, 0, 2.0, -0.2); friendRig.pose({ aRx: -0.5, aRz: 0.35 }); friendRig.face({ mouth: 'smile' });
-    return fit(boxOf([guy, friendRig]), { yaw: lerp(-0.12, 0.12, k), pitch: 0.12, zoom: 1.18, fov: 42 });
-  }, ov: () => bigLabel('DON’T SAY "BRO"!', 152, '#ffd21f', -0.04, 66) },
+    put(guy, -0.95, 0, 2.0, 0.15); guy.pose({ aLx: -0.6, aLz: 0.4 + Math.sin(t * 7) * 0.12 }); guy.face({ mouth: 'grin', brow: 'up' });
+    put(broRig, 0.95, 0, 2.0, -0.15, 0.85); broRig.pose({ aRx: -0.8, aRz: 0.35 }); broRig.face({ mouth: 'open' });
+    return fit(boxOf([guy, broRig]), { yaw: lerp(-0.14, 0.14, k), pitch: 0.12, zoom: 1.2, fov: 42 });
+  }, ov: () => bigLabel('NO CALLING MOM!', 148, '#ffd21f', -0.04, 62) },
 
-  // 2. you grow one inch taller. (1.65 - 3.04)
-  { t0: 1.65, t1: 3.04, label: 'GROW TALLER', fn: (u, t, k) => {
+  // 2. မိုးပေါ်ကနေ ဖိနပ်တစ်ဖက် ပျံလာတယ်။ (2.64 - 4.23)
+  { t0: 2.64, t1: 4.23, label: 'FLYING SLIPPER', fn: (u, t, k) => {
     acad.visible = false;
-    const sc = lerp(1.0, 1.48, ss(0, 0.85, k));
-    put(EX[1], 0.4, 0, 1.6, -0.15, sc); EX[1].pose({ aLz: 0.7, aRz: 0.7 }); EX[1].face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(guy, -1.65, 0, 2.0, 0.65); guy.pose({ hx: -0.45 }); guy.face({ eyes: 'wide', mouth: 'o' });
-    return fit(boxOf([EX[1], guy]), { yaw: lerp(0.28, 0.08, k), pitch: 0.08, zoom: 1.18, fov: 42 });
-  }, ov: () => bigLabel('+1 INCH!', 155, '#3fe0ff', 0.05, 76) },
+    put(guy, -0.9, 0, 2.0, 0.25); guy.pose({ aLz: 0.8, aRz: 0.8, hx: -0.35 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    put(slipRed, lerp(2.2, 0.35, ss(0, 0.9, k)), lerp(4.8, 1.85, ss(0, 0.9, k)), 2.2, k * 5, 1.5);
+    slipRed.rotation.z = k * 8;
+    return fit(boxOf([guy, slipRed]), { yaw: lerp(0.24, -0.05, k), pitch: 0.08, zoom: 1.2 });
+  }, ov: () => { speed(W / 2, H * 0.35, 24, 'rgba(255,255,255,0.4)'); bigLabel('WHOOSH!!', 148, '#3fe0ff', 0.05, 76); } },
 
-  // 3. So everyone talks like a robot. (3.04 - 4.70)
-  { t0: 3.04, t1: 4.70, label: 'ROBOTS', fn: (u, t, k) => {
+  // 3. ဘယ်ကနေ လာမှန်း ဘယ်သူမှ မသိဘူး။ (4.23 - 5.60)
+  { t0: 4.23, t1: 5.60, label: 'WHERE FROM', fn: (u, t, k) => {
     acad.visible = false;
-    const rArm = Math.floor(t * 5) % 2 ? -1.4 : -0.6;
-    [EX[0], EX[2], EX[4]].forEach((r, i) => {
-      put(r, (i - 1) * 1.65, 0, 1.6 - (i % 2) * 0.4, 0);
-      r.pose({ aLx: rArm, aRx: -rArm - 1.8 });
-      r.face({ eyes: 'half', mouth: 'flat', brow: 'flat' });
+    put(EX[0], -1.0, 0, 1.9, 0.2); EX[0].pose({ aLz: 0.55, aRz: 0.55, hx: -0.45 }); EX[0].face({ brow: 'up', mouth: 'o' });
+    put(EX[2], 1.0, 0, 1.9, -0.2); EX[2].pose({ aLz: 0.55, aRz: 0.55, hx: -0.45 }); EX[2].face({ eyes: 'wide', mouth: 'flat' });
+    return fit(boxOf([EX[0], EX[2]]), { yaw: lerp(-0.2, 0.16, k), pitch: 0.08, zoom: 1.2 });
+  }, ov: () => bigLabel('FROM WHERE?!', 148, '#ffd21f', -0.04, 68) },
+
+  // 4. တစ်ရက် ညီလေးက ဗိုက်ဆာလို့ / အမေလို့ လှမ်းခေါ်လိုက်တယ်။ (5.60 - 8.08)
+  { t0: 5.60, t1: 8.08, label: 'BRO CALLS MOM', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(broRig, 0, 0, -0.8, 0, 0.88);
+    broRig.pose({ aLx: -0.9, aRx: -0.9, aLz: 0.45, aRz: 0.45, hx: -0.15 }); broRig.face({ mouth: 'laugh', eyes: 'wide' });
+    return fit(boxOf([broRig]), { yaw: lerp(-0.2, 0.15, k), pitch: 0.08, zoom: 1.25 });
+  }, ov: () => bigLabel('အမေ!!', 150, '#ffd21f', 0.04, 64) },
+
+  // 5. ဝှစ်! ဖိနပ်တစ်ဖက် မျက်နှာနား ပျံဖြတ်သွားတယ်။ (8.08 - 10.14)
+  { t0: 8.08, t1: 10.14, label: 'WHOOSH BY FACE', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(broRig, -0.3, 0, -0.8, 0.15, 0.88);
+    broRig.pose({ aLz: 0.9, aRz: 0.9, tx: -0.2 }); broRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    put(slipBlue, lerp(3.4, -2.6, ss(0, 0.95, k)), 2.25, 0.3, k * 7, 1.35);
+    slipBlue.rotation.z = k * 9;
+    return fit(ptsBox([[-1.6, 0.6, -1.5], [1.6, 3.2, 0.8]]), { yaw: lerp(0.18, -0.12, k), pitch: 0.06, zoom: 1.15, roll: -0.08 });
+  }, ov: (u) => { if (u < 0.12) flash(0.45 * (1 - u / 0.12)); speed(W / 2, H * 0.35, 32); bigLabel('WHOOSH!!', 150, '#3fe0ff', -0.06, 80); } },
+
+  // 6. နောက်တစ်ရက် အဖေက ထမင်းစားချင်လို့ / အမေလို့ အော်ခေါ်လိုက်တယ်။ (10.14 - 13.00)
+  { t0: 10.14, t1: 13.00, label: 'DAD CALLS MOM', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(dadRig, 0, 0, -0.8, 0);
+    dadRig.pose({ aLx: -1.0, aLz: 0.3, aRx: -0.6, aRz: 0.4 });
+    attach(riceBowl, dadRig.hands[0], 0, 0.1, 0.25);
+    dadRig.face({ mouth: 'open', brow: 'up' });
+    return fit(boxOf([dadRig]), { yaw: lerp(0.22, -0.14, k), pitch: 0.08, zoom: 1.24 });
+  }, ov: () => bigLabel('အမေ!!', 150, '#6ee06e', -0.04, 64) },
+
+  // 7. ဘုန်း! ခေါင်းပေါ် တည့်တည့် ကျလာတယ်။ (13.00 - 14.58)
+  { t0: 13.00, t1: 14.58, label: 'BONK DAD', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(dadRig, 0, 0, -0.8, 0);
+    dadRig.pose({ aLz: 0.85, aRz: 0.85, tx: 0.12 * ss(0, 0.3, k) });
+    dadRig.face({ eyes: 'wide', mouth: 'wavy', sweat: true, bandage: k > 0.3 });
+    put(slipRed, 0, lerp(4.8, 2.95, ss(0, 0.28, k)), -0.75, 0.4, 1.45);
+    slipRed.rotation.x = 0.25;
+    return fit(ptsBox([[-1.5, 0.6, -1.6], [1.5, 3.9, 0.2]]), { yaw: lerp(-0.2, 0.1, k), pitch: 0.06, zoom: 1.15, roll: (hash(Math.floor(t * 18)) - 0.5) * 0.08 });
+  }, ov: (u) => { if (u < 0.15) flash(0.65 * (1 - u / 0.15)); speed(W / 2, H * 0.35, 36); bigLabel('BONK!!', 152, '#ff4d4d', -0.06, 86); } },
+
+  // 8. ဒီနေ့တော့ ငါ့ဖုန်း ပျောက်သွားလို့ / အိမ်လုံးကျွတ် လိုက်ရှာနေတယ်။ (14.58 - 17.59)
+  { t0: 14.58, t1: 17.59, label: 'LOST PHONE', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(guy, lerp(-1.2, 1.1, k), 0, -1.2, Math.sin(t * 5) * 0.8);
+    guy.pose({ aLx: -0.7, aRx: -0.4, hx: 0.35 }); guy.face({ brow: 'angry', mouth: 'wavy', sweat: true });
+    return fit(boxOf([guy]), { yaw: lerp(-0.22, 0.22, k), pitch: 0.12, zoom: 1.32 });
+  }, ov: () => bigLabel('WHERE PHONE?', 150, '#ffd21f', 0.04, 68) },
+
+  // 9. စိတ်လောပြီး အမေ၊ အမေ၊ အမေလို့ (17.59 - 18.86)
+  { t0: 17.59, t1: 18.86, label: 'YELL MOM 3X', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(guy, 0, 0, -0.8, 0);
+    guy.pose({ aLx: -2.0, aRx: -2.0, aLz: 0.45, aRz: 0.45, hx: -0.3 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
+    return fit(headBox(guy), { yaw: lerp(-0.18, 0.18, k), pitch: 0.04, zoom: 1.38, roll: Math.sin(t * 18) * 0.06 });
+  }, ov: () => { speed(W / 2, H * 0.35, 34); bigLabel('အမေ! အမေ! အမေ!', 148, '#ff4d4d', -0.05, 58); } },
+
+  // 10. ဆက်တိုက် အော်ခေါ်မိလိုက်တယ်။ (18.86 - 20.23)
+  { t0: 18.86, t1: 20.23, label: 'KEEP YELLING', fn: (u, t, k) => {
+    town.visible = false; livingRoom.visible = true;
+    put(guy, 0, 0, -0.8, 0);
+    guy.pose({ aLx: -1.8, aRx: -1.8, aLz: 0.65, aRz: 0.65 }); guy.face({ eyes: 'wide', mouth: 'open', sweat: true });
+    return fit(boxOf([guy]), { yaw: lerp(0.26, -0.14, k), pitch: 0.04, zoom: 1.25 });
+  }, ov: () => bigLabel('OH NO...', 150, '#ffd21f', 0.04, 78) },
+
+  // 11. ဟာ၊ မိုးပေါ်မှာ ဖိနပ်မုန်တိုင်း တိုက်လာပြီ။ (20.23 - 22.24)
+  { t0: 20.23, t1: 22.24, label: 'SLIPPER STORM', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('atk');
+    put(guy, 0, 0, 5.2, 0); guy.pose({ aLz: 0.9, aRz: 0.9, hx: -0.55 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    put(slipRain, 0, 7.6, 1.5, t * 2.2, 1.15);
+    return fit(ptsBox([[-4.5, 0, 0], [4.5, 11.2, 6.2]]), { yaw: lerp(-0.22, 0.2, k), pitch: 0.08, zoom: 1.12, fov: 46 });
+  }, ov: () => bigLabel('SLIPPER STORM!', 148, '#ffd21f', -0.05, 64) },
+
+  // 12. အနီရောင်၊ အပြာရောင်၊ ညှပ်ဖိနပ်တွေ (22.24 - 23.77)
+  { t0: 22.24, t1: 23.77, label: 'COLORFUL SHOES', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(slipRed, -1.5, 5.5 + Math.sin(t * 6) * 0.4, 3.0, t * 2, 1.75); slipRed.rotation.x = t * 1.6;
+    put(slipBlue, 0.1, 6.2 + Math.cos(t * 6) * 0.4, 2.2, -t * 2, 1.75); slipBlue.rotation.z = t * 1.8;
+    put(slipYellow, 1.6, 5.2 + Math.sin(t * 5) * 0.4, 3.2, t * 2.4, 1.75); slipYellow.rotation.x = -t * 1.5;
+    return fit(boxOf([slipRed, slipBlue, slipYellow]), { yaw: lerp(0.22, -0.18, k), pitch: 0.08, zoom: 1.25 });
+  }, ov: () => bigLabel('FLIP-FLOPS!!', 148, '#3fe0ff', 0.04, 72) },
+
+  // 13. မိုးရွာသလို အဆက်မပြတ် ပြုတ်ကျလာတယ်။ (23.77 - 25.46)
+  { t0: 23.77, t1: 25.46, label: 'SHOE RAIN', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(guy, -1.2, 0, 5.2, 0.25); guy.pose({ aLx: -2.0, aRx: -2.0 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
+    put(broRig, 1.2, 0, 5.2, -0.25, 0.85); broRig.pose({ aLx: -2.0, aRx: -2.0 }); broRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    put(slipRain, 0, lerp(6.8, 3.2, k), 4.0, t * 1.2, 1.0);
+    return fit(ptsBox([[-3.5, 0, 2], [3.5, 7.6, 6.5]]), { yaw: lerp(-0.18, 0.16, k), pitch: 0.1, zoom: 1.15 });
+  }, ov: () => { speed(W / 2, H * 0.38, 28, 'rgba(255,255,255,0.4)'); bigLabel('SHOE RAIN!!', 148, '#ff8a30', -0.05, 74); } },
+
+  // 14. အိမ်ခေါင်မိုးပေါ်မှာ ဖိနပ်တောင်ကြီး ဖြစ်သွားတယ်။ (25.46 - 27.84)
+  { t0: 25.46, t1: 27.84, label: 'ROOF MOUNTAIN', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(slipPile, 0, 5.2, -1.8, k * 0.2, 1.35);
+    return fit(ptsBox([[-5.5, 1.2, -5.0], [5.5, 10.6, 2.2]]), { yaw: lerp(0.28, -0.18, k), pitch: 0.14, zoom: 1.12, fov: 46 });
+  }, ov: () => bigLabel('MOUNTAIN!!', 148, '#ffd21f', 0.04, 76) },
+
+  // 15. အမေလည်း လန့်ပြီး ထွက်ကြည့်တော့ (27.84 - 29.32)
+  { t0: 27.84, t1: 29.32, label: 'MOM SHOCKED', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(momRig, 0, 0, 3.0, 0); momRig.pose({ aLz: 0.75, aRz: 0.75, hx: -0.35 }); momRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    put(slipPile, 0, 5.2, -1.8, 0, 1.35);
+    return fit(headBox(momRig), { yaw: lerp(-0.2, 0.14, k), pitch: 0.04, zoom: 1.4 });
+  }, ov: () => bigLabel('WHOA?!', 150, '#ff6b81', -0.05, 80) },
+
+  // 16. တစ်အိမ်လုံး ဖိနပ်တွေနဲ့ ပြည့်နေပြီ။ (29.32 - 31.01)
+  { t0: 29.32, t1: 31.01, label: 'FULL OF SHOES', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(slipPile, 0, 0.05, 3.2, 0, 1.2);
+    put(momRig, -2.4, 0, 5.2, 0.45); momRig.face({ eyes: 'wide', mouth: 'o' });
+    put(dadRig, 2.4, 0, 5.2, -0.45); dadRig.face({ eyes: 'wide', mouth: 'wavy' });
+    put(guy, -0.9, 0, 6.4, 0.15); guy.face({ sweat: true, mouth: 'grin' });
+    return fit(boxOf([slipPile, momRig, dadRig, guy]), { yaw: lerp(-0.24, 0.18, k), pitch: 0.22, zoom: 1.15, fov: 46 });
+  }, ov: () => bigLabel('SO MANY!', 148, '#3fe0ff', 0.04, 78) },
+
+  // 17. ဒါနဲ့ ငါတို့ အကြံတစ်ခု ရလိုက်တယ်။ (31.01 - 32.54)
+  { t0: 31.01, t1: 32.54, label: 'IDEA', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(guy, 0, 0, 5.2, 0); guy.pose({ aLx: -1.6, aLz: 0.35 }); guy.face({ eyes: 'happy', mouth: 'grin' });
+    return fit(headBox(guy), { yaw: lerp(0.22, -0.1, k), pitch: 0.04, zoom: 1.38 });
+  }, ov: () => bigLabel('IDEA!!', 150, '#ffd21f', -0.05, 84) },
+
+  // 18. အမေလို့ မခေါ်ဘဲ / မေမေကြီးလို့ ပြောင်းခေါ်ကြည့်မယ်။ (32.54 - 34.92)
+  { t0: 32.54, t1: 34.92, label: 'MAY MAY GYI', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(guy, 0, 0, 5.2, 0); guy.face({ eyes: 'happy', mouth: 'grin' });
+    put(broRig, -1.5, 0, 5.4, 0.35, 0.85); broRig.face({ eyes: 'happy', mouth: 'smile' });
+    put(dadRig, 1.5, 0, 5.4, -0.35); dadRig.face({ eyes: 'happy', mouth: 'grin' });
+    return fit(boxOf([guy, broRig, dadRig]), { yaw: lerp(-0.2, 0.2, k), pitch: 0.1, zoom: 1.18 });
+  }, ov: () => bigLabel('မေမေကြီး?', 148, '#3fe0ff', 0.04, 62) },
+
+  // 19. အားလုံး ပြိုင်တူ အော်လိုက်တယ်။ (34.92 - 36.35)
+  { t0: 34.92, t1: 36.35, label: 'SHOUT TOGETHER', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    [guy, broRig, dadRig].forEach((r, i) => {
+      put(r, (i - 1) * 1.55, 0, 5.2, 0, i === 1 ? 0.85 : 1);
+      r.pose({ aLx: -2.2, aRx: -2.2, hx: -0.35 }); r.face({ eyes: 'wide', mouth: 'laugh' });
     });
-    return fit(boxOf([EX[0], EX[2], EX[4]]), { yaw: lerp(-0.16, 0.16, k), pitch: 0.12, zoom: 1.18 });
-  }, ov: () => bigLabel('BEEP BOOP!', 155, '#ffd21f', -0.04, 72) },
+    return fit(boxOf([guy, broRig, dadRig]), { yaw: lerp(0.18, -0.18, k), pitch: 0.08, zoom: 1.18 });
+  }, ov: () => bigLabel('3... 2... 1!', 148, '#ffd21f', -0.04, 76) },
 
-  // 4. My coach calls us players. (4.70 - 5.86)
-  { t0: 4.70, t1: 5.86, label: 'COACH', fn: (u, t, k) => {
-    acad.visible = false;
-    put(coachRig, 0, 0, 1.8, 0); coachRig.pose({ aLx: -1.1, aLz: 0.45, aRz: 0.35 }); coachRig.face({ eyes: 'happy', mouth: 'grin' });
-    put(guy, -1.6, 0, 2.2, 0.55); guy.face({ mouth: 'smile' });
-    return fit(boxOf([coachRig, guy]), { yaw: lerp(-0.22, 0.1, k), pitch: 0.08, zoom: 1.2 });
-  }, ov: () => bigLabel('"PLAYERS!"', 155, '#6ee06e', 0.04, 74) },
+  // 20. မေမေကြီးရေ! (36.35 - 36.88)
+  { t0: 36.35, t1: 36.88, label: 'BIG YELL', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(guy, 0, 0, 5.2, 0); guy.pose({ aLx: -2.3, aRx: -2.3, hx: -0.4 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
+    return fit(headBox(guy), { yaw: lerp(-0.15, 0.15, k), pitch: 0.02, zoom: 1.32 });
+  }, ov: () => { speed(W / 2, H * 0.35, 38); bigLabel('မေမေကြီးရေ!!', 148, '#ff4d4d', 0.05, 60); } },
 
-  // 5. My teacher calls us students. (5.86 - 7.20)
-  { t0: 5.86, t1: 7.20, label: 'TEACHER', fn: (u, t, k) => {
-    town.visible = false; classroom.visible = true;
-    put(teachRig, 0, 0, -0.2, 0); teachRig.pose({ aRx: -1.1, aRz: 0.5, aLz: 0.25 }); teachRig.face({ mouth: 'smile', brow: 'up' });
-    return fit(boxOf([teachRig]), { yaw: lerp(0.24, -0.08, k), pitch: 0.08, zoom: 1.32 });
-  }, ov: () => bigLabel('"STUDENTS!"', 118, '#3fe0ff', -0.04, 72) },
+  // 21. ဘုန်း! ဖိနပ်ဆိုင်ကြီး တစ်ခုလုံး (36.88 - 38.36)
+  { t0: 36.88, t1: 38.36, label: 'SHOP FALLS', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(shoeShop, 0, lerp(11.5, 4.0, ss(0, 0.9, k)), 3.2, 0.08 * Math.sin(t * 10), 1.0);
+    put(guy, -2.5, 0, 7.6, 0.4); guy.pose({ aLz: 0.9, aRz: 0.9, hx: -0.5 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    return fit(ptsBox([[-4.5, 0, 1], [4.5, 13.5, 8.2]]), { yaw: lerp(-0.22, 0.14, k), pitch: 0.08, zoom: 1.15, fov: 46 });
+  }, ov: (u) => { if (u < 0.14) flash(0.65 * (1 - u / 0.14)); speed(W / 2, H * 0.35, 34); bigLabel('BOOM!!', 150, '#ffd21f', -0.06, 86); } },
 
-  // 6. Yesterday, my best friend came over to beat the final video game boss. (7.20 - 9.80)
-  { t0: 7.20, t1: 9.80, label: 'FINAL BOSS', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('FINAL BOSS', 'HP 9999', '#1e2948', '#ffd21f');
-    put(guy, -0.95, 0, -2.1, 0.15); guy.pose({ aLx: -0.95, aRx: -0.95, tx: 0.16 }); attach(ctrlA, guy.hands[0], 0.22, 0.08, 0.24); guy.face({ brow: 'angry', mouth: 'flat' });
-    put(friendRig, 0.95, 0, -2.1, -0.15); friendRig.pose({ aLx: -0.95, aRx: -0.95, tx: 0.16 }); attach(ctrlB, friendRig.hands[0], 0.22, 0.08, 0.24); friendRig.face({ brow: 'angry', mouth: 'grin' });
-    return fit(ptsBox([[-2.6, 0.3, -5.2], [2.6, 4.9, -1.2]]), { yaw: lerp(-0.18, 0.14, k), pitch: 0.1, zoom: 1.12 });
-  }, ov: () => bigLabel('FINAL BOSS!', 152, '#ffd21f', -0.04, 74) },
+  // 22. ကောင်းကင်ကနေ ပြုတ်ကျလာတယ်။ (38.36 - 39.62)
+  { t0: 38.36, t1: 39.62, label: 'CRASH LAND', fn: (u, t, k) => {
+    town.visible = false; houseWorld.visible = true; mood('day');
+    put(shoeShop, 0, 0, 3.2, 0, 1.0);
+    put(shopDebris, 0, 0, 4.2, 0, lerp(0.7, 1.45, k));
+    put(momRig, -3.2, 0, 7.8, 0.45); momRig.pose({ aLz: 0.9, aRz: 0.9 }); momRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    put(guy, 3.0, 0, 7.8, -0.45); guy.pose({ aLz: 0.9, aRz: 0.9 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
+    return fit(boxOf([shoeShop, momRig, guy]), { yaw: lerp(0.18, -0.1, k), pitch: 0.12, zoom: 1.15, roll: (hash(Math.floor(t * 20)) - 0.5) * 0.06, fov: 46 });
+  }, ov: (u) => { if (u < 0.16) flash(0.7 * (1 - u / 0.16)); bigLabel('CRASH!!', 150, '#ff4d4d', 0.05, 84); } },
 
-  // 7. We promised we would not say the word. (9.80 - 11.80)
-  { t0: 9.80, t1: 11.80, label: 'PROMISE', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('FINAL BOSS', 'HP 9999');
-    put(guy, -0.85, 0, -1.5, 0.45); guy.pose({ aLx: -1.1, aLz: 0.25 }); guy.face({ brow: 'flat', mouth: 'flat' });
-    put(friendRig, 0.85, 0, -1.5, -0.45); friendRig.pose({ aRx: -1.1, aRz: 0.25 }); friendRig.face({ brow: 'flat', mouth: 'flat' });
-    return fit(boxOf([guy, friendRig]), { yaw: lerp(0.18, -0.12, k), pitch: 0.08, zoom: 1.16 });
-  }, ov: () => bigLabel('PROMISE!', 152, '#3fe0ff', 0.04, 76) },
+  // 23. အခုတော့ ငါတို့ တစ်မြို့လုံး (39.62 - 40.94)
+  { t0: 39.62, t1: 40.94, label: 'TOWN SHOPS', fn: (u, t, k) => {
+    acad.visible = false; mood('gold');
+    put(shoeShop, 0, 0, -2.5, 0, 0.95);
+    [EX[0], EX[1], EX[2]].forEach((r, i) => {
+      put(r, (i - 1) * 1.9, 0, 2.2, PI);
+      r.pose({ aLx: -0.6, aLz: 0.3 }); r.face({ eyes: 'happy', mouth: 'smile' });
+    });
+    return fit(boxOf([shoeShop, EX[0], EX[2]]), { yaw: lerp(-0.22, 0.2, k), pitch: 0.12, zoom: 1.16, fov: 46 });
+  }, ov: () => bigLabel('OPEN NOW!', 148, '#ffd21f', -0.04, 74) },
 
-  // 8. Not even once. (11.80 - 12.94)
-  { t0: 11.80, t1: 12.94, label: 'NOT ONCE', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    put(guy, 0, 0, -1.2, 0); guy.face({ brow: 'angry', mouth: 'flat' });
-    return fit(headBox(guy), { yaw: lerp(-0.18, 0.12, k), pitch: 0.04, zoom: 1.38 });
-  }, ov: () => bigLabel('NOT ONCE!', 152, '#ff6b81', -0.04, 78) },
-
-  // 9. Then I missed a jump. (12.94 - 13.80)
-  { t0: 12.94, t1: 13.80, label: 'MISSED JUMP', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('MISS!!', 'OOF!', '#7f1d1d', '#fde047');
-    put(guy, -0.9, 0, -2.0, 0.1); guy.pose({ aLz: 0.75, aRz: 0.75 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    return fit(ptsBox([[-2.5, 1.0, -5.2], [2.4, 4.9, -1.2]]), { yaw: lerp(0.16, -0.05, k), pitch: 0.08, zoom: 1.08 });
-  }, ov: () => bigLabel('MISS!!', 152, '#ff4d4d', 0.05, 84) },
-
-  // 10. He laughed and yelled, bro, you fell! (13.80 - 15.50)
-  { t0: 13.80, t1: 15.50, label: 'BRO YOU FELL', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    put(friendRig, 0, 0, -1.2, 0.1); friendRig.pose({ aLx: -1.1, aLz: 0.35, aRz: 0.45 }); friendRig.face({ eyes: 'happy', mouth: 'laugh' });
-    return fit(headBox(friendRig), { yaw: lerp(-0.2, 0.12, k), pitch: 0.04, zoom: 1.42 });
-  }, ov: () => bigLabel('"BRO, YOU FELL!"', 152, '#ffd21f', -0.05, 66) },
-
-  // 11. Boom. One inch taller. (15.50 - 16.40)
-  { t0: 15.50, t1: 16.40, label: 'BOOM +1', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('FINAL BOSS', 'HP 9999');
-    put(guy, -1.0, 0, -1.5, 0.25); guy.face({ eyes: 'wide', mouth: 'o' });
-    put(friendRig, 0.95, 0, -1.5, -0.2, lerp(1.0, 1.24, ss(0, 0.5, k))); friendRig.pose({ aLz: 0.8, aRz: 0.8 }); friendRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    return fit(boxOf([guy, friendRig]), { yaw: lerp(0.18, -0.06, k), pitch: 0.06, zoom: 1.18 });
-  }, ov: (u) => { if (u < 0.12) flash(0.45 * (1 - u / 0.12)); bigLabel('BOOM! +1"', 152, '#3fe0ff', 0.05, 76); } },
-
-  // 12. I fired back, bro, stop laughing! (16.40 - 18.20)
-  { t0: 16.40, t1: 18.20, label: 'STOP LAUGHING', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    put(guy, 0, 0, -1.2, -0.1); guy.pose({ aRx: -1.1, aRz: 0.4, aLz: 0.3 }); guy.face({ brow: 'angry', mouth: 'open' });
-    return fit(headBox(guy), { yaw: lerp(0.22, -0.1, k), pitch: 0.04, zoom: 1.4 });
-  }, ov: () => bigLabel('"BRO, STOP!"', 152, '#ff6b81', 0.04, 72) },
-
-  // 13. Boom. Another inch. (18.20 - 19.38)
-  { t0: 18.20, t1: 19.38, label: 'ANOTHER INCH', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('FINAL BOSS', 'HP 9999');
-    put(guy, -1.0, 0, -1.5, 0.2, lerp(1.0, 1.28, ss(0, 0.5, k))); guy.pose({ aLz: 0.7, aRz: 0.7 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(friendRig, 1.0, 0, -1.5, -0.2, 1.26); friendRig.face({ eyes: 'wide', mouth: 'flat' });
-    return fit(boxOf([guy, friendRig]), { yaw: lerp(-0.2, 0.08, k), pitch: 0.06, zoom: 1.18 });
-  }, ov: (u) => { if (u < 0.12) flash(0.45 * (1 - u / 0.12)); bigLabel('BOOM! +2"', 152, '#ffd21f', -0.05, 76); } },
-
-  // 14. Then the boss hit us both at once. We totally forgot the rule. (19.38 - 21.75)
-  { t0: 19.38, t1: 21.75, label: 'BOSS HIT', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('DANGER!', 'BIG HIT!', '#991b1b', '#ffffff');
-    const sh = Math.sin(t * 28) * 0.08;
-    put(guy, -1.05 + sh, 0, -2.0, 0.15, 1.26); guy.pose({ aLz: 0.9, aRz: 0.9, tx: -0.2 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
-    put(friendRig, 1.05 - sh, 0, -2.0, -0.15, 1.26); friendRig.pose({ aLz: 0.9, aRz: 0.9, tx: -0.2 }); friendRig.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
-    return fit(ptsBox([[-2.6, 0.4, -5.2], [2.6, 4.9, -1.0]]), { yaw: lerp(-0.14, 0.14, k), pitch: 0.08, zoom: 1.1, roll: sh * 0.7 });
-  }, ov: (u) => { if (u < 0.14) flash(0.55 * (1 - u / 0.14)); speed(W / 2, H * 0.35, 32); bigLabel('BIG HIT!!', 152, '#ff4d4d', -0.05, 80); } },
-
-  // 15. Bro, watch out! (21.75 - 22.70)
-  { t0: 21.75, t1: 22.70, label: 'BRO WATCH OUT', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('DANGER!', 'WATCH OUT!', '#991b1b', '#fde047');
-    put(guy, -0.6, 0, -1.6, 0.1, lerp(1.26, 1.48, k)); guy.pose({ aLx: -1.3, aLz: 0.6, aRz: 0.5 }); guy.face({ eyes: 'wide', mouth: 'open', sweat: true });
-    return fit(boxOf([guy]), { yaw: lerp(0.24, -0.06, k), pitch: 0.06, zoom: 1.22 });
-  }, ov: () => bigLabel('BRO! #1', 152, '#ffd21f', 0.05, 78) },
-
-  // 16. Bro, heal me! (22.70 - 23.30)
-  { t0: 22.70, t1: 23.30, label: 'BRO HEAL ME', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    put(friendRig, 0.5, 0, -1.6, -0.1, lerp(1.28, 1.56, k)); friendRig.pose({ aLx: -1.4, aRx: -1.4, aLz: 0.45, aRz: 0.45 }); friendRig.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
-    return fit(boxOf([friendRig]), { yaw: lerp(-0.28, 0.08, k), pitch: 0.04, zoom: 1.22 });
-  }, ov: () => bigLabel('BRO! #2', 152, '#3fe0ff', -0.05, 78) },
-
-  // 17. Bro, jump! (23.30 - 23.82)
-  { t0: 23.30, t1: 23.82, label: 'BRO JUMP', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    const sc = lerp(1.5, 1.72, k);
-    put(guy, -1.25, 0.35 * Math.sin(k * PI), -1.4, 0.2, sc); guy.pose({ aLz: 1.0, aRz: 1.0 }); guy.face({ eyes: 'wide', mouth: 'open' });
-    put(friendRig, 1.25, 0.35 * Math.sin(k * PI), -1.4, -0.2, sc); friendRig.pose({ aLz: 1.0, aRz: 1.0 }); friendRig.face({ eyes: 'wide', mouth: 'open' });
-    return fit(boxOf([guy, friendRig]), { yaw: lerp(0.16, -0.16, k), pitch: 0.06, zoom: 1.15 });
-  }, ov: () => bigLabel('BRO! #3', 152, '#ff8a30', 0.05, 78) },
-
-  // 18. Bro, bro, bro! (23.82 - 24.68)
-  { t0: 23.82, t1: 24.68, label: 'BRO BRO BRO', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    const sc = lerp(1.72, 2.25, k);
-    put(guy, -1.45, 0, -1.2, 0.15, sc); guy.pose({ aLx: -2.0, aRx: -2.0 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
-    put(friendRig, 1.45, 0, -1.2, -0.15, sc); friendRig.pose({ aLx: -2.0, aRx: -2.0 }); friendRig.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
-    return fit(boxOf([guy, friendRig]), { yaw: lerp(-0.18, 0.18, k), pitch: 0.04, zoom: 1.15, roll: Math.sin(t * 20) * 0.08 });
-  }, ov: (u) => { if (u < 0.12) flash(0.5 * (1 - u / 0.12)); speed(W / 2, H * 0.35, 38); bigLabel('BRO BRO BRO!', 152, '#ff4d4d', -0.06, 68); } },
-
-  // 19. Suddenly we shot past the ceiling fan. (24.68 - 26.50)
-  { t0: 24.68, t1: 26.50, label: 'CEILING FAN', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
-    fanBlades.rotation.y = t * 14;
-    const sc = lerp(1.9, 2.45, ss(0, 1, k));
-    put(guy, -1.7, 0, -0.6, 0.12, sc); guy.pose({ aLx: -2.3, aRx: -2.3 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(friendRig, 1.7, 0, -0.6, -0.12, sc); friendRig.pose({ aLx: -2.3, aRx: -2.3 }); friendRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    return fit(ptsBox([[-3.5, 3.0, -1.5], [3.5, 7.6, 1.0]]), { yaw: lerp(0.18, -0.1, k), pitch: 0.02, zoom: 1.12 });
-  }, ov: () => { speed(W / 2, H * 0.35, 28, 'rgba(255,255,255,0.45)'); bigLabel('WHOOSH!!', 152, '#3fe0ff', 0.05, 80); } },
-
-  // 20. Our heads smashed through the roof. (26.50 - 28.00)
-  { t0: 26.50, t1: 28.00, label: 'SMASH ROOF', fn: (u, t, k) => {
-    town.visible = false; roofWorld.visible = true; mood('day');
-    const sc = lerp(2.2, 2.8, ss(0, 0.7, k));
-    put(guy, -1.85, 0.2, 1.5, 0.1, sc); guy.pose({ aLz: 0.9, aRz: 0.9 }); guy.face({ eyes: 'wide', mouth: 'open', sweat: true });
-    put(friendRig, 1.85, 0.2, 1.5, -0.1, sc); friendRig.pose({ aLz: 0.9, aRz: 0.9 }); friendRig.face({ eyes: 'wide', mouth: 'open', sweat: true });
-    put(roofDebris, 0, 6.4 + k * 0.8, 1.5, k * 1.4, 1.15);
-    return fit(ptsBox([[-3.8, 4.4, 0], [3.8, 9.6, 3.2]]), { yaw: lerp(-0.22, 0.1, k), pitch: 0.08, zoom: 1.14, roll: Math.sin(t * 24) * 0.05 });
-  }, ov: (u) => { if (u < 0.16) flash(0.7 * (1 - u / 0.16)); speed(W / 2, H * 0.35, 36); bigLabel('SMASH!!', 155, '#ffd21f', -0.06, 86); } },
-
-  // 21. Birds stared at us in pure shock. (28.00 - 29.62)
-  { t0: 28.00, t1: 29.62, label: 'BIRDS SHOCK', fn: (u, t, k) => {
-    town.visible = false; roofWorld.visible = true; mood('day');
-    put(guy, -1.85, 0.2, 1.5, 0.1, 2.75); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(friendRig, 1.85, 0.2, 1.5, -0.1, 2.75); friendRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(birdA, 0.0, 7.5 + Math.sin(t * 4) * 0.12, 5.2, 1.35, 1.6); birdA.pose(Math.sin(t * 14) * 0.45);
-    put(birdB, 1.65, 8.85 + Math.cos(t * 4) * 0.12, 5.0, -1.35, 1.55); birdB.pose(Math.cos(t * 15) * 0.45);
-    put(birdC, -1.65, 8.85 + Math.sin(t * 3) * 0.12, 5.0, 1.35, 1.55); birdC.pose(Math.sin(t * 16) * 0.45);
-    return fit(ptsBox([[-3.5, 5.2, 0.8], [3.5, 9.6, 5.8]]), { yaw: lerp(0.28, -0.12, k), pitch: 0.08, zoom: 1.16 });
-  }, ov: () => bigLabel('PURE SHOCK!', 152, '#3fe0ff', 0.04, 72) },
-
-  // 22. Mom ran outside screaming at two giants stuck in the house. (29.62 - 32.40)
-  { t0: 29.62, t1: 32.40, label: 'MOM SCREAMS', fn: (u, t, k) => {
-    town.visible = false; roofWorld.visible = true; mood('day');
-    put(guy, -1.85, 0.2, 1.5, 0.1, 2.75); guy.pose({ aLz: 0.7, aRz: 0.7 }); guy.face({ eyes: 'wide', mouth: 'wavy', sweat: true });
-    put(friendRig, 1.85, 0.2, 1.5, -0.1, 2.75); friendRig.pose({ aLz: 0.7, aRz: 0.7 }); friendRig.face({ eyes: 'wide', mouth: 'wavy', sweat: true });
-    put(momRig, 0, 0, 8.6, PI, 0.95); momRig.pose({ aLx: -2.2, aRx: -2.2, hx: -0.55 }); momRig.face({ eyes: 'wide', mouth: 'laugh', brow: 'angry' });
-    return fit(boxOf([momRig, guy, friendRig]), { yaw: lerp(0.24, -0.06, k), pitch: 0.14, zoom: 1.14, fov: 46 });
-  }, ov: () => bigLabel('GIANTS!!', 152, '#ff6b81', -0.05, 82) },
-
-  // 23. So we had a genius idea. (32.40 - 33.52)
-  { t0: 32.40, t1: 33.52, label: 'GENIUS IDEA', fn: (u, t, k) => {
-    town.visible = false; roofWorld.visible = true; mood('day');
-    put(guy, -1.85, 0.2, 1.5, 0.35, 2.75); guy.face({ eyes: 'happy', mouth: 'grin' });
-    put(friendRig, 1.85, 0.2, 1.5, -0.35, 2.75); friendRig.face({ eyes: 'happy', mouth: 'grin' });
-    return fit(ptsBox([[-3.4, 5.8, 0.5], [3.4, 9.2, 3.0]]), { yaw: lerp(-0.18, 0.12, k), pitch: 0.06, zoom: 1.16 });
-  }, ov: () => bigLabel('IDEA!!', 152, '#ffd21f', 0.05, 84) },
-
-  // 24. If bro makes us grow, maybe sir makes us shrink. (33.52 - 35.70)
-  { t0: 33.52, t1: 35.70, label: 'MAYBE SIR', fn: (u, t, k) => {
-    town.visible = false; roofWorld.visible = true; mood('day');
-    put(guy, -1.85, 0.2, 1.5, 0.25, 2.75); guy.pose({ aLx: -1.1, aRx: -1.1, aLz: 0.3, aRz: 0.3 }); guy.face({ mouth: 'smile', brow: 'up' });
-    put(friendRig, 1.85, 0.2, 1.5, -0.25, 2.75); friendRig.pose({ aLx: -1.1, aRx: -1.1, aLz: 0.3, aRz: 0.3 }); friendRig.face({ mouth: 'smile', brow: 'up' });
-    return fit(ptsBox([[-3.4, 5.8, 0.5], [3.4, 9.2, 3.0]]), { yaw: lerp(0.26, -0.1, k), pitch: 0.08, zoom: 1.18 });
-  }, ov: () => bigLabel('TRY "SIR"!', 152, '#3fe0ff', -0.04, 76) },
-
-  // 25. We yelled, sorry, sir! Excuse me, sir! Nice game, sir! (35.70 - 38.30)
-  { t0: 35.70, t1: 38.30, label: 'SORRY SIR', fn: (u, t, k) => {
-    town.visible = false; roofWorld.visible = true; mood('day');
-    const sc = lerp(2.75, 1.65, ss(0, 1, k));
-    put(guy, -1.85, 1.6, 1.5, 0.1, sc); guy.pose({ aLx: -1.6, aRx: -1.6, aLz: 0.4, aRz: 0.4 }); guy.face({ eyes: 'wide', mouth: 'open' });
-    put(friendRig, 1.85, 1.6, 1.5, -0.1, sc); friendRig.pose({ aLx: -1.6, aRx: -1.6, aLz: 0.4, aRz: 0.4 }); friendRig.face({ eyes: 'wide', mouth: 'open' });
-    return fit(ptsBox([[-3.5, 4.4, 0.5], [3.5, 9.0, 2.8]]), { yaw: lerp(-0.2, 0.18, k), pitch: 0.12, zoom: 1.16 });
-  }, ov: () => bigLabel('SORRY, SIR!', 152, '#6ee06e', 0.05, 74) },
-
-  // 26. Sir, sir, sir! Boom! (38.30 - 39.25)
-  { t0: 38.30, t1: 39.25, label: 'SIR BOOM', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; setTV('SHRINK!', 'OH NO!', '#1e2948', '#3fe0ff');
-    const sc = lerp(1.15, 0.35, ss(0, 0.9, k));
-    put(guy, -1.0, 0, -1.4, 0.1, sc); guy.pose({ aLz: 1.0, aRz: 1.0 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(friendRig, 1.0, 0, -1.4, -0.1, sc); friendRig.pose({ aLz: 1.0, aRz: 1.0 }); friendRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    return fit(ptsBox([[-2.2, 0, -2.5], [2.2, 3.6, -0.2]]), { yaw: lerp(0.18, -0.18, k), pitch: 0.1, zoom: 1.16 });
-  }, ov: (u) => { if (u < 0.14) flash(0.65 * (1 - u / 0.14)); speed(W / 2, H * 0.4, 34); bigLabel('SIR SIR SIR!', 152, '#ffd21f', -0.06, 72); } },
-
-  // 27. We shrunk down through the floor, smaller than the couch, smaller than a shoe. (39.25 - 41.92)
-  { t0: 39.25, t1: 41.92, label: 'SO TINY', fn: (u, t, k) => {
-    town.visible = false; floorRoom.visible = true;
-    put(giantShoe, 1.35, 0, -0.5, -0.45, 1.0);
-    put(guy, -1.45, 0, 1.1, 0.55, 0.28); guy.pose({ aLz: 0.7, aRz: 0.7, hx: -0.4 }); guy.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    put(friendRig, -0.65, 0, 1.2, 0.35, 0.28); friendRig.pose({ aLz: 0.7, aRz: 0.7, hx: -0.4 }); friendRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    return fit(boxOf([giantShoe, guy, friendRig]), { yaw: lerp(-0.18, 0.16, k), pitch: 0.1, zoom: 1.18, fov: 44 });
-  }, ov: () => bigLabel('SO TINY!', 152, '#3fe0ff', 0.04, 78) },
-
-  // 28. Now we live inside the hamster cage, and our hamster is the boss. (41.92 - END)
-  { t0: 41.92, t1: END, label: 'HAMSTER BOSS', fn: (u, t, k) => {
-    town.visible = false; cageWorld.visible = true; mood('gold');
-    cageWheel.rotation.z = t * 1.4;
-    // Giant boss hamster towering over the tiny boys
-    put(ham, 0, 0, -0.6, 0, 8.6);
-    ham.pose({ hy: Math.sin(t * 2) * 0.15 });
-    ham.face({ eyes: 'normal', brow: 'angry', mouth: 'grin' });
-    put(guy, -1.85, 0, 1.5, 0.65, 0.48); guy.pose({ aLx: -1.8, aRx: -1.8, hx: -0.4 }); guy.face({ eyes: 'wide', mouth: 'wavy', sweat: true });
-    put(friendRig, 1.85, 0, 1.5, -0.65, 0.48); friendRig.pose({ aLx: -1.8, aRx: -1.8, hx: -0.4 }); friendRig.face({ eyes: 'wide', mouth: 'wavy', sweat: true });
-    return fit(boxOf([ham, guy, friendRig]), { yaw: lerp(-0.22, 0.22, k), pitch: 0.1, zoom: lerp(1.16, 1.3, k) });
-  }, ov: () => bigLabel('NEW BOSS!', 152, '#ffd21f', -0.04, 80) },
+  // 24. ဖိနပ်ရောင်းစားနေရပြီ။ (40.94 - END)
+  { t0: 40.94, t1: END, label: 'SELLING SHOES', fn: (u, t, k) => {
+    acad.visible = false; mood('gold');
+    put(shoeShop, 0, 0, -2.4, 0, 0.95);
+    put(momRig, -1.6, 0, 2.2, 0.15); momRig.pose({ aLx: -1.1, aLz: 0.35 }); momRig.face({ eyes: 'happy', mouth: 'grin' });
+    attach(slipRed, momRig.hands[0], 0, 0.15, 0.25);
+    put(guy, 0, 0, 2.4, 0); guy.pose({ aLx: -1.2, aRx: -1.2, aLz: 0.4, aRz: 0.4 }); guy.face({ eyes: 'happy', mouth: 'laugh' });
+    put(dadRig, 1.6, 0, 2.2, -0.15); dadRig.pose({ aRx: -1.1, aRz: 0.35 }); dadRig.face({ eyes: 'happy', mouth: 'grin' });
+    attach(slipBlue, dadRig.hands[1], 0, 0.15, 0.25);
+    return fit(boxOf([shoeShop, momRig, guy, dadRig]), { yaw: lerp(-0.18, 0.18, k), pitch: 0.1, zoom: lerp(1.14, 1.28, k), fov: 46 });
+  }, ov: () => bigLabel('SOLD!!', 148, '#6ee06e', 0.04, 84) },
 ];
 
 function renderOne(t) {
@@ -466,4 +387,7 @@ window.SHOTS = SHOT_LIST.map(s => [s.t0, s.t1]);
 window.BOARD = SHOT_LIST.map(s => ({ t: +(s.t0 + (s.t1 - s.t0) * 0.5).toFixed(2), label: s.label }));
 window.renderFrame = renderOne;
 window.ready = false;
-document.fonts.load('900 96px InterB').catch(() => {}).finally(() => { window.ready = true; });
+Promise.all([
+  document.fonts.load('900 96px InterB'),
+  document.fonts.load('700 54px "Noto Sans Myanmar"')
+]).catch(() => {}).finally(() => { window.ready = true; });
