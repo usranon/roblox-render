@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "align = audio+SFX, board = preview, render = full MP4"
+        description: "align (EN), align_mm (Burmese), board, render"
         required: true
-        default: "align"
+        default: "align_mm"
         type: choice
         options:
           - align
+          - align_mm
           - board
           - render
       parts:
@@ -57,6 +58,37 @@ jobs:
           path: data.js
           retention-days: 1
 
+  align_mm:
+    if: ${{ inputs.mode == 'align_mm' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install Python deps
+        run: pip install --quiet numpy
+      - name: Trim pauses, align Burmese phrases & add SFX
+        run: |
+          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.14:stop_threshold=-40dB" voice_fast.wav
+          python3 align_mm.py voice_fast.wav script.json --tail "${{ inputs.tail }}"
+          python3 sfx.py
+          rm -f voice_fast.wav vo.wav sfx_tmp.wav
+      - name: Save data.js and mix.wav to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js mix.wav
+          git diff --cached --quiet || (git commit -m "Align Burmese audio -> data.js + mix.wav" && git push)
+      - name: Upload data.js
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-js
+          path: data.js
+          retention-days: 1
+
   prep:
     if: ${{ inputs.mode == 'board' || inputs.mode == 'render' }}
     runs-on: ubuntu-latest
@@ -68,8 +100,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install ffmpeg & Burmese font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core && fc-cache -f
       - name: Install npm deps
         run: npm install --no-audit --no-fund
       - name: Cache Playwright browsers
@@ -125,8 +157,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install ffmpeg & Burmese font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core && fc-cache -f
       - name: Install npm deps
         run: npm install --no-audit --no-fund
       - name: Cache Playwright browsers
