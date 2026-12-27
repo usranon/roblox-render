@@ -4,24 +4,61 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "board = preview sheet, render = full MP4"
+        description: "align = audio+SFX, board = preview, render = full MP4"
         required: true
-        default: "board"
+        default: "align"
         type: choice
         options:
+          - align
           - board
           - render
       parts:
         description: "Parallel workers for render (1-20)"
         required: false
         default: "10"
+      tail:
+        description: "Extra seconds after voice ends"
+        required: false
+        default: "1.0"
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 jobs:
+  align:
+    if: ${{ inputs.mode == 'align' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install Python deps
+        run: pip install --quiet pocketsphinx numpy
+      - name: Trim pauses, align audio & add SFX
+        run: |
+          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.14:stop_threshold=-40dB" voice_fast.wav
+          python3 align.py voice_fast.wav script.json --tail "${{ inputs.tail }}"
+          python3 sfx.py
+          rm -f voice_fast.wav vo.wav vo16.wav sfx_tmp.wav words.json
+      - name: Save data.js and mix.wav to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js mix.wav
+          git diff --cached --quiet || (git commit -m "Align audio -> data.js + mix.wav" && git push)
+      - name: Upload data.js
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-js
+          path: data.js
+          retention-days: 1
+
   prep:
+    if: ${{ inputs.mode == 'board' || inputs.mode == 'render' }}
     runs-on: ubuntu-latest
     outputs:
       total_frames: ${{ steps.meta.outputs.total_frames }}
@@ -57,7 +94,7 @@ jobs:
             const shots = fs.readFileSync("shots.js", "utf8");
             const ad = parseFloat((data.match(/AUDIO_DUR\s*=\s*([\d.]+)/) || [])[1]);
             const tm = shots.match(/AUDIO_DUR\s*\+\s*([\d.]+)/);
-            const tail = tm ? parseFloat(tm[1]) : 1.0;
+            const tail = tm ? parseFloat(tm[1]) : parseFloat("${{ inputs.tail }}" || "1.0");
             const total = Math.round((ad + tail) * 30);
             const n = Math.max(1, Math.min(20, parseInt("${{ inputs.parts }}" || "10", 10)));
             const arr = Array.from({ length: n }, (_, i) => i);
