@@ -400,12 +400,44 @@ function proj(p) { const v = p.clone().project(camera); return [(v.x + 1) / 2 * 
 function caption(t) {
   let i = -1; while (i + 1 < WORDS.length && WORDS[i + 1][0] <= t + 0.02) i++;
   if (i < 0 || t > WORDS[i][1] + 0.6) return;
-  const [start, , word, who] = WORDS[i], txt = word.toUpperCase(), g = octx;
-  let px = 96; const font = () => { g.font = `900 ${px}px InterB, Arial Black, sans-serif`; };
-  font(); while (g.measureText(txt).width > W - 100) { px -= 4; font(); }
-  const s = 1 + 0.18 * Math.max(0, 1 - (t - start) / 0.12);
+  const [start, , word, who] = WORDS[i], g = octx;
+  const isMM = /[\u1000-\u109F]/.test(word);
+  const txt = isMM ? word : word.toUpperCase();
+  const s = 1 + (isMM ? 0.08 : 0.18) * Math.max(0, 1 - (t - start) / 0.12);
   g.save(); g.translate(W / 2, 930); g.scale(s, s); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  g.lineWidth = 20; g.strokeStyle = '#121218'; g.strokeText(txt, 0, 0); g.fillStyle = who === 'C' ? '#3fe0ff' : '#ffd21f'; g.fillText(txt, 0, 0); g.restore();
+  const fill = who === 'C' ? '#3fe0ff' : '#ffd21f';
+  if (!isMM) {
+    let px = 96; const font = () => { g.font = `900 ${px}px InterB, "Noto Sans Myanmar", Arial Black, sans-serif`; };
+    font(); while (g.measureText(txt).width > W - 100 && px > 32) { px -= 4; font(); }
+    g.lineWidth = 20; g.strokeStyle = '#121218'; g.strokeText(txt, 0, 0); g.fillStyle = fill; g.fillText(txt, 0, 0);
+  } else {
+    let px = 54, lines = [txt];
+    const maxW = W - 90;
+    const setF = () => { g.font = `700 ${px}px "Noto Sans Myanmar", InterB, sans-serif`; };
+    const wrap = (str) => {
+      const parts = str.split(/\s+/).filter(Boolean);
+      if (parts.length <= 1) return [str];
+      const out = [''];
+      for (const p of parts) {
+        const cur = out[out.length - 1];
+        const test = cur ? cur + ' ' + p : p;
+        if (cur && g.measureText(test).width > maxW) out.push(p);
+        else out[out.length - 1] = test;
+      }
+      return out;
+    };
+    setF();
+    if (g.measureText(txt).width > maxW) {
+      lines = wrap(txt);
+      while ((lines.length > 2 || lines.some(l => g.measureText(l).width > maxW)) && px > 30) {
+        px -= 3; setF(); lines = wrap(txt);
+      }
+    }
+    const lh = px * 1.65, y0 = -((lines.length - 1) * lh) / 2;
+    g.lineWidth = Math.max(10, Math.round(px * 0.28)); g.strokeStyle = '#121218';
+    lines.forEach((l, idx) => { const y = y0 + idx * lh; g.strokeText(l, 0, y); g.fillStyle = fill; g.fillText(l, 0, y); });
+  }
+  g.restore();
 }
 function vignette() { const g = octx, gr = g.createRadialGradient(W / 2, H * 0.45, H * 0.3, W / 2, H * 0.45, H * 0.75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.32)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 function speed(cx = W / 2, cy = H * 0.4, n = 46, col = 'rgba(255,255,255,0.55)') { const g = octx; g.strokeStyle = col; for (let i = 0; i < n; i++) { const a = hash(i + 200) * 2 * PI, r0 = 260 + hash(i + 300) * 200, r1 = r0 + 160 + hash(i + 400) * 260; g.lineWidth = 2 + hash(i + 500) * 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); } }
