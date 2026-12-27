@@ -16,6 +16,10 @@ on:
         required: false
         default: "10"
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   prep:
     runs-on: ubuntu-latest
@@ -148,3 +152,14 @@ jobs:
           name: final-video
           path: final.mp4
           retention-days: 1
+      - name: Delete temporary part artifacts
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | startswith("part-")) | .id' | \
+            while read -r id; do
+              echo "Deleting artifact $id"
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+            done
