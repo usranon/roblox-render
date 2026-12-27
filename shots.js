@@ -136,6 +136,7 @@ for (let i = 0; i < 16; i++) {
 function hideCustom() {
   town.visible = true;
   acad.visible = true;
+  clock.visible = false;
   sky.visible = true;
   banner.visible = false;
   livingRoom.visible = false;
