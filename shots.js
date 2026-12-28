@@ -159,24 +159,20 @@ const potProp = prop(new THREE.Group());
   const bw = M(RB(15, 7.2, 0.3, 0.02), 0xfef3c7, 0); bw.position.set(0, 3.6, -5.2); kitchen.add(bw);
   const lw = M(RB(0.3, 7.2, 13, 0.02), 0xfde68a, 0); lw.position.set(-7.3, 3.6, 0); kitchen.add(lw);
   const rw = M(RB(0.3, 7.2, 13, 0.02), 0xfde68a, 0); rw.position.set(7.3, 3.6, 0); kitchen.add(rw);
-  // window on back wall
   const wf = M(RB(3.0, 2.2, 0.16, 0.04), 0xffffff, 0); wf.position.set(3.4, 3.8, -5.02); kitchen.add(wf);
   const ws = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.75), basic(0x1e3a5f)); ws.position.set(3.4, 3.8, -4.92); kitchen.add(ws);
-  // tall white fridge
   const fr = M(RB(2.3, 4.8, 1.8, 0.12), 0xf8fafc, 0); fr.position.set(-3.2, 2.4, -4.0); kitchen.add(fr);
   const h1 = M(RB(0.12, 0.9, 0.14, 0.03), 0x9ca3af, 0); h1.position.set(-2.35, 3.5, -3.05); kitchen.add(h1);
   const h2 = M(RB(0.12, 1.2, 0.14, 0.03), 0x9ca3af, 0); h2.position.set(-2.35, 1.8, -3.05); kitchen.add(h2);
-  // snack cabinet & counter
   const ctr = M(RB(4.6, 1.45, 1.6, 0.08), 0x92400e, 0); ctr.position.set(0.4, 0.72, -4.0); kitchen.add(ctr);
   const cab = M(RB(3.8, 2.1, 1.2, 0.08), 0xb45309, 0); cab.position.set(0.4, 3.9, -4.2); kitchen.add(cab);
-  // hanging ceiling bulb
   const cord = M(new THREE.CylinderGeometry(0.05, 0.05, 1.8, 8), 0x1f2937, 0); cord.position.y = -0.9; ceilingBulb.add(cord);
   const blb = new THREE.Mesh(SPH(0.42, 14), basic(0xfef08a)); blb.position.y = -1.85; ceilingBulb.add(blb);
-  ceilingBulb.position.set(0, 7.2, -1.0);
+  ceilingBulb.position.set(0, 6.4, -1.0);
   kitchen.add(ceilingBulb);
 }
 
-// ---------- street world ----------
+// ---------- street world (with front + side windows) ----------
 const streetWorld = new THREE.Group(); scene.add(streetWorld);
 const litWins = [];
 {
@@ -190,6 +186,11 @@ const litWins = [];
     for (const wz of [z - 1.3, z + 1.3]) {
       const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.5), basic(0x1e293b));
       wn.rotation.y = x < 0 ? PI / 2 : -PI / 2; wn.position.set(faceX, 2.6, wz); streetWorld.add(wn); litWins.push(wn);
+    }
+    // front (+Z) windows so wide shots clearly glow!
+    for (const wx of [x - 1.5, x + 1.5]) {
+      const wf = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), basic(0x1e293b));
+      wf.position.set(wx, 2.6, z + 3.14); streetWorld.add(wf); litWins.push(wf);
     }
   });
 }
@@ -304,8 +305,8 @@ const SHOT_LIST = [
   // 11. မီးဖိုချောင်ထဲမှာ အာလူးကြော်ထုပ် ... သတိရသွားတယ်။ (22.08 - 25.02)
   { t0: 22.08, t1: 25.02, label: 'CHIPS DREAM', fn: (u, t, k) => {
     town.visible = false; kitchen.visible = true;
-    put(chipBag, 0, 2.2 + Math.sin(t * 4) * 0.15, -1.2, t * 1.4, 2.0);
-    return fit(boxOf([chipBag]), { yaw: lerp(-0.24, 0.24, k), pitch: 0.08, zoom: 1.45 });
+    put(chipBag, 0, 2.2 + Math.sin(t * 4) * 0.15, -1.2, Math.sin(t * 2.5) * 0.35, 2.0);
+    return fit(boxOf([chipBag]), { yaw: lerp(-0.2, 0.2, k), pitch: 0.08, zoom: 1.45 });
   } },
 
   // 12. ငါ ခြေဖျားထောက်ပြီး / တိတ်တိတ်လေး ဆင်းလာတယ်။ (25.02 - 27.11)
@@ -333,8 +334,8 @@ const SHOT_LIST = [
   // 15. အာလူးကြော်ထုပ်လေး တွေ့ပြီ။ / စိတ်ထဲမှာ အရမ်း ပျော်သွားတယ်။ (31.40 - 34.29)
   { t0: 31.40, t1: 34.29, label: 'FOUND CHIPS', fn: (u, t, k) => {
     town.visible = false; kitchen.visible = true;
-    put(guy, 0, 0, -1.0, 0); guy.pose({ aLx: -1.65, aRx: -1.65, aLz: 0.2, aRz: 0.2 });
-    attach(chipBag, guy.hands[0], 0.78, 0.0, 0.15); guy.face({ eyes: 'happy', mouth: 'laugh', blush: true });
+    put(guy, 0, 0, -1.0, 0); guy.pose({ aLx: -1.55, aRx: -1.55, aLz: 0.25, aRz: 0.25 });
+    put(chipBag, 0, 2.55 + Math.sin(t * 6) * 0.06, -0.45, 0, 1.0); guy.face({ eyes: 'happy', mouth: 'laugh', blush: true });
     return fit(boxOf([guy, chipBag]), { yaw: lerp(-0.2, 0.14, k), pitch: 0.06, zoom: 1.24 });
   }, ov: () => nightTint(0.14) },
 
@@ -350,9 +351,9 @@ const SHOT_LIST = [
   // 17. ဖောက်! လို့ မြည်လိုက်တာ / ဗုံးပေါက်သလို အကျယ်ကြီး မြည်သွားတယ်။ (38.83 - 41.88)
   { t0: 38.83, t1: 41.88, label: 'BAG POP BOOM', fn: (u, t, k) => {
     town.visible = false; kitchen.visible = true;
-    put(guy, 0, 0, -1.0, 0); guy.pose({ aLz: 1.15, aRz: 1.15, tx: -0.25 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
-    put(chipBag, 0, 2.2 + k * 0.8, -0.2, k * 6, 1.25);
-    return fit(boxOf([guy, chipBag]), { yaw: lerp(-0.22, 0.14, k), pitch: 0.06, zoom: 1.22, roll: (hash(Math.floor(t * 22)) - 0.5) * 0.1 });
+    put(guy, -0.35, 0, -1.0, 0.15); guy.pose({ aLz: 1.15, aRz: 1.15, tx: -0.22 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
+    put(chipBag, 1.15, 2.25 + k * 0.75, -0.35, k * 4, 1.15);
+    return fit(boxOf([guy, chipBag]), { yaw: lerp(-0.22, 0.14, k), pitch: 0.06, zoom: 1.24, roll: (hash(Math.floor(t * 22)) - 0.5) * 0.1 });
   }, ov: (u) => { if (u < 0.2) flash(0.8 * (1 - u / 0.2)); soundRings(W / 2, H * 0.4, u, 'rgba(255,210,40,0.85)'); speed(W / 2, H * 0.36, 40); sfxPop('ဖောက်!', u, 165, '#ff4d4d', -0.06, 80); } },
 
   // 18. ငါ လန့်ပြီး ခြေတစ်လှမ်း ဆုတ်လိုက်တာ / ဒုန်း! ကြမ်းပြင်ကြီး တုန်သွားတယ်။ (41.88 - 45.13)
@@ -382,15 +383,16 @@ const SHOT_LIST = [
   { t0: 49.76, t1: 52.42, label: 'UNCLE WAKES', fn: (u, t, k) => {
     town.visible = false; streetWorld.visible = true; mood('day');
     litWins[0].material.color.setHex(0xfef08a); litWins[1].material.color.setHex(0xfef08a);
-    put(uncleRig, -4.6, 0, -2.5, 1.4); uncleRig.pose({ aLx: -1.6, aRx: -1.4 }); uncleRig.face({ eyes: 'wide', mouth: 'laugh' });
-    return fit(ptsBox([[-6.5, 0, -5.5], [-2.5, 4.4, 0]]), { yaw: lerp(-0.28, -0.05, k), pitch: 0.08, zoom: 1.18 });
-  }, ov: () => nightTint(0.2) },
+    litWins[2].material.color.setHex(0xfef08a); litWins[3].material.color.setHex(0xfef08a);
+    put(uncleRig, -4.4, 0, -2.2, 0.72); uncleRig.pose({ aLx: -1.6, aRx: -1.4 }); uncleRig.face({ eyes: 'wide', mouth: 'laugh' });
+    return fit(ptsBox([[-6.5, 0, -5.5], [-2.4, 4.4, 0.4]]), { yaw: lerp(-0.22, 0.02, k), pitch: 0.08, zoom: 1.18 });
+  }, ov: () => nightTint(0.14) },
 
   // 22. တစ်လမ်းလုံးက အိမ်တွေ / မီးတွေ အကုန် လင်းကုန်ပြီ။ (52.42 - 54.45)
   { t0: 52.42, t1: 54.45, label: 'STREET LIGHTS ON', fn: (u, t, k) => {
     town.visible = false; streetWorld.visible = true; mood('day');
-    litWins.forEach((w, i) => w.material.color.setHex(k > i * 0.08 ? 0xfef08a : 0x1e293b));
-    return fit(ptsBox([[-9.5, 0, -14], [9.5, 6.2, 0]]), { yaw: lerp(-0.18, 0.18, k), pitch: 0.2, zoom: 1.1, fov: 48 });
+    litWins.forEach((w, i) => w.material.color.setHex(k > i * 0.04 ? 0xfef08a : 0x1e293b));
+    return fit(ptsBox([[-10.2, 0, -14], [10.2, 5.8, 0.5]]), { yaw: lerp(-0.18, 0.18, k), pitch: 0.24, zoom: 1.1, fov: 50 });
   }, ov: () => nightTint(0.2) },
 
   // 23. မိုးပေါ်က ငှက်တွေပါ လန့်ပြီး / ပျံပြေးကုန်ကြတယ်။ (54.45 - 56.76)
@@ -409,21 +411,21 @@ const SHOT_LIST = [
     put(guy, 0, 0, -1.0, 0); guy.pose({ aLx: 0.55, aRx: 0.55, aLz: 0.2, aRz: 0.2 });
     put(chipBag, 0.25, 1.35, -1.55, 0.2, 0.9); guy.face({ mouth: 'grin', sweat: true, brow: 'up' });
     return fit(boxOf([guy]), { yaw: lerp(-0.24, 0.22, k), pitch: 0.08, zoom: 1.28 });
-  }, ov: () => nightTint(0.22) },
+  }, ov: () => nightTint(0.2) },
 
   // 25. အဲ့ဒီအချိန် လှေကားပေါ်ကနေ ... ဒုန်း! ဒုန်း! ဒုန်း! (59.30 - 63.46)
   { t0: 59.30, t1: 63.46, label: 'HEAVY FOOTSTEPS', fn: (u, t, k) => {
     town.visible = false; kitchen.visible = true;
     put(guy, 0, 0, -0.6, -0.35); guy.pose({ aLz: 0.4, aRz: 0.4 }); guy.face({ eyes: 'wide', mouth: 'wavy', sweat: true });
     return fit(boxOf([guy]), { yaw: lerp(0.2, -0.14, k), pitch: 0.06, zoom: 1.3, roll: (hash(Math.floor(t * 16)) - 0.5) * 0.06 });
-  }, ov: (u) => { nightTint(0.24); shakeLines(); sfxPop('ဒုန်း!', u, 165, '#ff4d4d', -0.05, 80); } },
+  }, ov: (u) => { nightTint(0.22); shakeLines(); sfxPop('ဒုန်း!', u, 165, '#ff4d4d', -0.05, 80); } },
 
   // 26. အဖေ ဆင်းလာပြီ။ / မျက်နှာကြီးက နီရဲနေတယ်။ (63.46 - 65.51)
   { t0: 63.46, t1: 65.51, label: 'ANGRY DAD', fn: (u, t, k) => {
     town.visible = false; kitchen.visible = true;
     put(dadRig, 0, 0, -1.0, 0); dadRig.pose({ aLz: 0.65, aRz: 0.65, tx: 0.14 }); dadRig.face({ brow: 'angry', mouth: 'frown', blush: true });
     return fit(headBox(dadRig), { yaw: lerp(-0.18, 0.14, k), pitch: 0.02, zoom: 1.34 });
-  }, ov: () => nightTint(0.18) },
+  }, ov: () => nightTint(0.1) },
 
   // 27. မီးဖိုချောင် မီးကို ဖွင့်လိုက်ပြီး ... ငါ့ကို စိုက်ကြည့်ပြီး မေးတယ်။ (65.51 - 70.56)
   { t0: 65.51, t1: 70.56, label: 'LIGHTS ON', fn: (u, t, k) => {
@@ -443,9 +445,9 @@ const SHOT_LIST = [
   // 29. ဂရူးးးး! လို့ မြည်လိုက်တာ / အိမ်က မီးလုံးတွေပါ ခါသွားတယ်။ (74.81 - 77.33)
   { t0: 74.81, t1: 77.33, label: 'DAD RUMBLE', fn: (u, t, k) => {
     town.visible = false; kitchen.visible = true;
-    ceilingBulb.rotation.z = Math.sin(t * 16) * 0.42;
+    ceilingBulb.rotation.z = Math.sin(t * 16) * 0.48;
     put(dadRig, -0.2, 0, -1.0, 0.1); dadRig.pose({ aLx: -0.9, aRx: -0.9, aLz: -0.15, aRz: -0.15 }); dadRig.face({ eyes: 'wide', mouth: 'o', sweat: true });
-    return fit(ptsBox([[-2.2, 0.6, -2.0], [2.2, 6.2, 0.2]]), { yaw: lerp(-0.18, 0.14, k), pitch: 0.06, zoom: 1.15, roll: Math.sin(t * 22) * 0.05 });
+    return fit(ptsBox([[-2.2, 0.6, -2.0], [2.2, 5.4, 0.2]]), { yaw: lerp(-0.18, 0.14, k), pitch: 0.06, zoom: 1.15, roll: Math.sin(t * 22) * 0.05 });
   }, ov: (u) => { soundRings(W / 2, H * 0.48, u, 'rgba(255,140,40,0.85)'); sfxPop('ဂရူးးး!', u, 165, '#ff8a30', -0.05, 80); } },
 
   // 30. အဖေ့ဗိုက်က ထွက်လာတဲ့ / ဗိုက်ဆာသံကြီး ဖြစ်နေတယ်။ (77.33 - 79.37)
