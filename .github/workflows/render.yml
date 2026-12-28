@@ -43,9 +43,9 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install Python deps
         run: pip install --quiet pocketsphinx numpy
-      - name: Trim pauses, align audio & add SFX
+      - name: Trim pauses, pitch 1.2x, align audio & add SFX
         run: |
-          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.20:stop_threshold=-40dB" voice_fast.wav
+          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.20:stop_threshold=-40dB,aresample=44100,asetrate=52920,aresample=44100,atempo=0.833333" voice_fast.wav
           python3 align.py voice_fast.wav script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f voice_fast.wav vo.wav vo16.wav sfx_tmp.wav words.json
@@ -74,9 +74,9 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install Python deps
         run: pip install --quiet numpy
-      - name: Trim pauses, align Burmese phrases & add SFX
+      - name: Trim pauses, pitch 1.2x, align Burmese phrases & add SFX
         run: |
-          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.20:stop_threshold=-40dB" voice_fast.wav
+          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.20:stop_threshold=-40dB,aresample=44100,asetrate=52920,aresample=44100,atempo=0.833333" voice_fast.wav
           python3 align_mm.py voice_fast.wav script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f voice_fast.wav vo.wav sfx_tmp.wav
