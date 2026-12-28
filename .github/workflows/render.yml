@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "align (EN), align_mm (Burmese), board, render"
+        description: "align_en, align_mm, board, render"
         required: true
         default: "align_mm"
         type: choice
