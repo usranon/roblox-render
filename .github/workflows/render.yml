@@ -45,7 +45,7 @@ jobs:
         run: pip install --quiet pocketsphinx numpy
       - name: Trim pauses, align audio & add SFX
         run: |
-          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.14:stop_threshold=-40dB" voice_fast.wav
+          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.20:stop_threshold=-40dB" voice_fast.wav
           python3 align.py voice_fast.wav script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f voice_fast.wav vo.wav vo16.wav sfx_tmp.wav words.json
@@ -56,10 +56,10 @@ jobs:
           git add data.js mix.wav
           git diff --cached --quiet || (git commit -m "Align audio -> data.js + mix.wav" && git push)
       - name: Upload data.js
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: data-js
           path: data.js
+          archive: false
           retention-days: 1
 
   align_mm:
@@ -76,7 +76,7 @@ jobs:
         run: pip install --quiet numpy
       - name: Trim pauses, align Burmese phrases & add SFX
         run: |
-          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.14:stop_threshold=-40dB" voice_fast.wav
+          ffmpeg -y -v error -i voice.wav -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.20:stop_threshold=-40dB" voice_fast.wav
           python3 align_mm.py voice_fast.wav script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f voice_fast.wav vo.wav sfx_tmp.wav
@@ -87,10 +87,10 @@ jobs:
           git add data.js mix.wav
           git diff --cached --quiet || (git commit -m "Align Burmese audio -> data.js + mix.wav" && git push)
       - name: Upload data.js
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: data-js
           path: data.js
+          archive: false
           retention-days: 1
 
   prep:
@@ -142,10 +142,10 @@ jobs:
         run: node film-render.js board
       - name: Upload storyboard
         if: ${{ inputs.mode == 'board' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: storyboard
           path: board/sheet.jpg
+          archive: false
           retention-days: 1
 
   render_part:
@@ -224,10 +224,10 @@ jobs:
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "${SAFE}.mp4"
           ls -lh "${SAFE}.mp4"
       - name: Upload video
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.outname.outputs.name }}
           path: ${{ steps.outname.outputs.name }}.mp4
+          archive: false
           retention-days: 1
       - name: Delete temporary part artifacts
         if: success()
