@@ -134,6 +134,7 @@ const throne = prop(new THREE.Group());
 
 // ---------- room & world sets ----------
 const livingRoom = new THREE.Group(); scene.add(livingRoom);
+const tvFrame = M(RB(4.8, 2.95, 0.24, 0.06), 0x1e2028, 0);
 const tvMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.55), basic(0xd8d8d8, { map: tvTex }));
 {
   const fl = M(RB(15, 0.2, 13, 0.02), 0xc99c6d, 0); fl.position.set(0, -0.1, 0); livingRoom.add(fl);
@@ -142,7 +143,7 @@ const tvMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.55), basic(0xd8d8d8
   const bw = M(RB(15, 7.2, 0.3, 0.02), 0xf3e8ce, 0); bw.position.set(0, 3.6, -5.4); livingRoom.add(bw);
   const lw = M(RB(0.3, 7.2, 13, 0.02), 0xe6dac0, 0); lw.position.set(-7.3, 3.6, 0); livingRoom.add(lw);
   const rw = M(RB(0.3, 7.2, 13, 0.02), 0xe6dac0, 0); rw.position.set(7.3, 3.6, 0); livingRoom.add(rw);
-  const tvFrame = M(RB(4.8, 2.95, 0.24, 0.06), 0x1e2028, 0); tvFrame.position.set(0, 3.2, -5.18); livingRoom.add(tvFrame);
+  tvFrame.position.set(0, 3.2, -5.18); livingRoom.add(tvFrame);
   tvMesh.position.set(0, 3.2, -5.04); livingRoom.add(tvMesh);
   const sf = M(RB(4.6, 0.72, 1.45, 0.14), 0x3b82f6, 0); sf.position.set(0, 0.42, -3.5); livingRoom.add(sf);
   const sb = M(RB(4.6, 1.08, 0.35, 0.12), 0x2563eb, 0); sb.position.set(0, 1.02, -4.08); livingRoom.add(sb);
@@ -190,9 +191,17 @@ function hideCustom() {
   sky.visible = true;
   banner.visible = false;
   livingRoom.visible = false;
+  tvFrame.visible = false;
+  tvMesh.visible = false;
   kitchen.visible = false;
   classroom.visible = false;
   streetWorld.visible = false;
+}
+
+function showTV(line1, line2, bg, fg) {
+  tvFrame.visible = true;
+  tvMesh.visible = true;
+  setTV(line1, line2, bg, fg);
 }
 
 // ---------- 27 shots timed to Burmese data.js (51.34s + 1.0s = 52.34s) ----------
@@ -213,7 +222,7 @@ const SHOT_LIST = [
     put(EX[1], 0, 0, 2.0, 0); EX[1].pose({ aRx: -1.6, aRz: 0.5, lR: -0.4 }); EX[1].face({ eyes: 'wide', mouth: 'open' });
     put(EX[2], 1.6, 0, 1.4, -0.35); EX[2].pose({ aLx: -1.2, aRx: -1.2 }); EX[2].face({ eyes: 'wide', mouth: 'o' });
     return fit(boxOf([EX[0], EX[1], EX[2]]), { yaw: lerp(0.18, -0.14, k), pitch: 0.1, zoom: 1.18, fov: 42 });
-  }, ov: (u) => { freezeTint(0.18); if (u < 0.14) flash(0.55 * (1 - u / 0.14), '180,235,255'); sfxText('FREEZE!', 155, '#3fe0ff', -0.05, 84); } },
+  }, ov: (u) => { freezeTint(0.18); if (u < 0.14) flash(0.55 * (1 - u / 0.14), '180,235,255'); sfxText('FREEZE!', 160, '#3fe0ff', -0.05, 84); } },
 
   // 3. အမေက ဟင်းချက်ရင်း / ခဏလေးလို့ ပြောမိတယ်။ (5.01 - 6.78)
   { t0: 5.01, t1: 6.78, label: 'MOM COOKING', fn: (u, t, k) => {
@@ -228,7 +237,7 @@ const SHOT_LIST = [
     put(momRig, -1.0, 0, -1.3, 0.5); momRig.pose({ aLx: -1.1, aLz: 0.35 }); momRig.face({ eyes: 'wide', mouth: 'o' });
     put(frozenSteam, 0.3, 2.0, -2.4, 0, 1.1);
     return fit(ptsBox([[-1.9, 0.8, -3.2], [1.4, 4.1, -0.8]]), { yaw: lerp(0.22, -0.08, k), pitch: 0.08, zoom: 1.18 });
-  }, ov: (u) => { freezeTint(0.18); if (u < 0.12) flash(0.5 * (1 - u / 0.12), '180,235,255'); sfxText('CLANG!', 155, '#ffd21f', 0.05, 84); } },
+  }, ov: (u) => { freezeTint(0.18); if (u < 0.12) flash(0.5 * (1 - u / 0.12), '180,235,255'); sfxText('CLANG!', 160, '#ffd21f', 0.05, 84); } },
 
   // 5. ဆရာမက စာသင်ရင်း / ခဏလေးလို့ အော်လိုက်တယ်။ (8.97 - 10.80)
   { t0: 8.97, t1: 10.80, label: 'TEACHER CALLS', fn: (u, t, k) => {
@@ -245,7 +254,7 @@ const SHOT_LIST = [
       put(r, (i - 1) * 1.65, 0, -0.3, 0); r.pose({ aLx: -2.0, aRz: 0.3 }); r.face({ eyes: 'wide', mouth: 'o' });
     });
     return fit(boxOf([teachRig, EX[0], EX[2], EX[4]]), { yaw: lerp(0.18, -0.16, k), pitch: 0.12, zoom: 1.16, fov: 44 });
-  }, ov: () => { freezeTint(0.2); sfxText('FREEZE!', 155, '#3fe0ff', -0.05, 82); } },
+  }, ov: () => { freezeTint(0.2); sfxText('FREEZE!', 160, '#3fe0ff', -0.05, 82); } },
 
   // 7. အဖေက လက်ဖက်ရည် သောက်ရင်း / ခဏလေးလို့ ပြောလိုက်တော့ (13.36 - 15.65)
   { t0: 13.36, t1: 15.65, label: 'DAD TEA', fn: (u, t, k) => {
@@ -263,7 +272,7 @@ const SHOT_LIST = [
     put(teaCup, 0.85, 2.35, -0.4, 0, 1.25); teaCup.rotation.z = -1.1;
     put(teaDrops, 1.0, 1.75, -0.4, 0, 1.15);
     return fit(boxOf([dadRig, teaCup, teaDrops]), { yaw: lerp(0.18, -0.1, k), pitch: 0.06, zoom: 1.22 });
-  }, ov: (u) => { freezeTint(0.18); if (u < 0.12) flash(0.5 * (1 - u / 0.12), '180,235,255'); sfxText('ZAP!', 155, '#ffd21f', 0.06, 86); } },
+  }, ov: (u) => { freezeTint(0.18); if (u < 0.12) flash(0.5 * (1 - u / 0.12), '180,235,255'); sfxText('ZAP!', 170, '#ffd21f', 0.06, 86); } },
 
   // 9. ဒါနဲ့ လူတွေက အဲ့ဒီစကားကို / ကြောက်လို့ မပြောရဲကြဘူး။ (17.64 - 19.98)
   { t0: 17.64, t1: 19.98, label: 'SCARED TOWN', fn: (u, t, k) => {
@@ -277,7 +286,7 @@ const SHOT_LIST = [
 
   // 10. ဒါပေမယ့် ဒီနေ့ည / ငါ့ဘော်ဒါနဲ့ ဂိမ်းဆော့နေတယ်။ (19.98 - 22.07)
   { t0: 19.98, t1: 22.07, label: 'GAMING NIGHT', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; mood('atk'); setTV('FINAL BOSS', 'HP 9999', '#1e2948', '#ffd21f');
+    town.visible = false; livingRoom.visible = true; showTV('FINAL BOSS', 'HP 9999', '#1e2948', '#ffd21f');
     put(guy, -0.95, 0, -1.8, 0.15); guy.pose({ aLx: -0.95, aRx: -0.95, tx: 0.15 }); attach(ctrlA, guy.hands[0], 0.22, 0.08, 0.24); guy.face({ brow: 'angry', mouth: 'grin' });
     put(friendRig, 0.95, 0, -1.8, -0.15); friendRig.pose({ aLx: -0.95, aRx: -0.95, tx: 0.15 }); attach(ctrlB, friendRig.hands[0], 0.22, 0.08, 0.24); friendRig.face({ brow: 'angry', mouth: 'grin' });
     return fit(ptsBox([[-2.6, 0.3, -5.2], [2.6, 4.9, -1.0]]), { yaw: lerp(-0.16, 0.16, k), pitch: 0.1, zoom: 1.12 });
@@ -285,7 +294,7 @@ const SHOT_LIST = [
 
   // 11. ဖိုင်နယ်ဘော့စ်ကို နိုင်တော့မယ်။ (22.07 - 23.58)
   { t0: 22.07, t1: 23.58, label: 'ALMOST WIN', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true; mood('atk'); setTV('BOSS 1 HP!', 'HIT IT!', '#7f1d1d', '#fde047');
+    town.visible = false; livingRoom.visible = true; showTV('BOSS 1 HP!', 'HIT IT!', '#7f1d1d', '#fde047');
     put(guy, -0.85, 0, -1.4, 0.1); guy.pose({ aLx: -1.1, aRx: -1.1 }); guy.face({ eyes: 'wide', mouth: 'laugh' });
     put(friendRig, 0.85, 0, -1.4, -0.1); friendRig.pose({ aLx: -1.1, aRx: -1.1 }); friendRig.face({ eyes: 'wide', mouth: 'laugh' });
     return fit(boxOf([guy, friendRig]), { yaw: lerp(0.18, -0.14, k), pitch: 0.06, zoom: 1.2 });
@@ -312,7 +321,7 @@ const SHOT_LIST = [
     put(momRig, 0, 0, -0.6, 0); momRig.pose({ aLx: -1.2, aLz: 0.3, lL: -0.4 });
     attach(riceBowl, momRig.hands[0], 0, 0.1, 0.25); momRig.face({ eyes: 'wide', mouth: 'o' });
     return fit(boxOf([momRig]), { yaw: lerp(-0.18, 0.12, k), pitch: 0.06, zoom: 1.24 });
-  }, ov: (u) => { freezeTint(0.22); if (u < 0.14) flash(0.6 * (1 - u / 0.14), '180,235,255'); speed(W / 2, H * 0.35, 32); sfxText('FREEZE!', 155, '#3fe0ff', -0.05, 86); } },
+  }, ov: (u) => { freezeTint(0.22); if (u < 0.14) flash(0.6 * (1 - u / 0.14), '180,235,255'); speed(W / 2, H * 0.35, 32); sfxText('FREEZE!', 160, '#3fe0ff', -0.05, 86); } },
 
   // 15. ညီလေးက ထပ်လာခေါ်တော့ / ခဏလေး! လို့ ထပ်အော်တယ်။ (28.70 - 30.68)
   { t0: 28.70, t1: 30.68, label: 'BRO CALLS', fn: (u, t, k) => {
@@ -327,7 +336,7 @@ const SHOT_LIST = [
     town.visible = false; livingRoom.visible = true;
     put(broRig, 0, 0.25, -0.5, 0.2, 0.88); broRig.pose({ aLz: 0.8, aRz: 0.8, lL: -0.6, lR: 0.4 }); broRig.face({ eyes: 'wide', mouth: 'o' });
     return fit(boxOf([broRig]), { yaw: lerp(-0.2, 0.14, k), pitch: 0.06, zoom: 1.28 });
-  }, ov: (u) => { freezeTint(0.22); if (u < 0.14) flash(0.6 * (1 - u / 0.14), '180,235,255'); sfxText('ZAP!', 155, '#ffd21f', 0.06, 86); } },
+  }, ov: (u) => { freezeTint(0.22); if (u < 0.14) flash(0.6 * (1 - u / 0.14), '180,235,255'); sfxText('ZAP!', 160, '#ffd21f', 0.06, 86); } },
 
   // 17. အဖေကပါ စိတ်ဆိုးပြီး ဝင်လာတော့ (31.72 - 33.13)
   { t0: 31.72, t1: 33.13, label: 'ANGRY DAD', fn: (u, t, k) => {
@@ -342,22 +351,21 @@ const SHOT_LIST = [
     put(guy, 0, 0, -0.8, Math.sin(t * 24) * 0.06);
     guy.pose({ aLx: -2.2, aRx: -2.2, aLz: 0.45, aRz: 0.45 }); guy.face({ eyes: 'wide', mouth: 'laugh', sweat: true });
     return fit(headBox(guy), { yaw: lerp(-0.16, 0.16, k), pitch: 0.02, zoom: 1.32, roll: Math.sin(t * 16) * 0.1 });
-  }, ov: (u) => { if (u < 0.15) flash(0.65 * (1 - u / 0.15), '180,235,255'); speed(W / 2, H * 0.35, 40); sfxText('BOOM!', 155, '#ff4d4d', -0.06, 90); } },
+  }, ov: (u) => { if (u < 0.15) flash(0.65 * (1 - u / 0.15), '180,235,255'); speed(W / 2, H * 0.35, 40); sfxText('BOOM!', 160, '#ff4d4d', -0.06, 90); } },
 
   // 19. ဟာ! အိမ်အပြင်က လူတွေရော / လမ်းပေါ်က ကားတွေရော (35.27 - 37.26)
   { t0: 35.27, t1: 37.26, label: 'STREET FROZEN', fn: (u, t, k) => {
     town.visible = false; streetWorld.visible = true; mood('day');
-    put(carRed, -2.8, 0, 1.5, 0, 1.0);
-    put(carBlue, 2.8, 0, -2.5, PI, 1.0);
-    put(EX[0], -5.8, 0, 3.2, 0.8); EX[0].pose({ lL: -0.45, aRx: -0.8 }); EX[0].face({ eyes: 'wide', mouth: 'o' });
-    put(EX[2], 5.6, 0, 1.2, -0.8); EX[2].pose({ aLx: -1.4 }); EX[2].face({ eyes: 'wide', mouth: 'o' });
-    return fit(boxOf([carRed, carBlue, EX[0], EX[2]]), { yaw: lerp(-0.22, 0.2, k), pitch: 0.22, zoom: 1.15, fov: 48 });
-  }, ov: () => { freezeTint(0.18); sfxText('WHOOSH!', 155, '#3fe0ff', 0.05, 80); } },
+    put(carRed, -2.5, 0, 1.4, 0, 1.05);
+    put(carBlue, 2.5, 0, -1.8, PI, 1.05);
+    put(EX[0], -5.2, 0, 2.8, 0.8); EX[0].pose({ lL: -0.45, aRx: -0.8 }); EX[0].face({ eyes: 'wide', mouth: 'o' });
+    put(EX[2], 5.0, 0, 1.0, -0.8); EX[2].pose({ aLx: -1.4 }); EX[2].face({ eyes: 'wide', mouth: 'o' });
+    return fit(boxOf([carRed, carBlue, EX[0], EX[2]]), { yaw: lerp(-0.2, 0.18, k), pitch: 0.18, zoom: 1.08, fov: 46 });
+  }, ov: () => { freezeTint(0.18); sfxText('WHOOSH!', 160, '#3fe0ff', 0.05, 80); } },
 
   // 20. မိုးပေါ်က ငှက်တွေပါ / လေထဲမှာ ရပ်ကုန်ပြီ။ (37.26 - 39.08)
   { t0: 37.26, t1: 39.08, label: 'BIRDS FROZEN', fn: (u, t, k) => {
     town.visible = false; streetWorld.visible = true; mood('day');
-    // Completely frozen motionless birds mid-flap!
     put(birdA, -1.8, 8.2, 0, 0.8, 1.75); birdA.pose(0.45);
     put(birdB, 0.2, 9.4, -1.0, -0.7, 1.75); birdB.pose(-0.35);
     put(birdC, 2.1, 7.9, 0.4, -0.9, 1.75); birdC.pose(0.5);
@@ -366,7 +374,7 @@ const SHOT_LIST = [
 
   // 21. ငါ့ဘော်ဒါတောင် လက်ထဲ ခလုတ်ကိုင်ရင်း / မလှုပ်နိုင်တော့ဘူး။ (39.08 - 41.74)
   { t0: 39.08, t1: 41.74, label: 'FRIEND FROZEN', fn: (u, t, k) => {
-    town.visible = false; livingRoom.visible = true;
+    town.visible = false; livingRoom.visible = true; showTV('PAUSED', '', '#1e3a5f', '#3fe0ff');
     put(friendRig, -0.95, 0, -1.2, 0.25); friendRig.pose({ aLx: -1.0, aRx: -1.0 }); attach(ctrlB, friendRig.hands[0], 0.22, 0.08, 0.24); friendRig.face({ eyes: 'wide', mouth: 'o' });
     put(guy, 0.95, 0, -1.0, -0.75); guy.pose({ aLx: -1.2, aLz: 0.3 + Math.sin(t * 9) * 0.14 }); guy.face({ brow: 'up', mouth: 'wavy', sweat: true });
     return fit(boxOf([friendRig, guy]), { yaw: lerp(-0.18, 0.14, k), pitch: 0.08, zoom: 1.2 });
@@ -394,7 +402,7 @@ const SHOT_LIST = [
     put(cat, 0, lerp(0.02, 0.82, ss(0, 0.6, k)) + hop, lerp(-1.2, -3.4, ss(0, 0.6, k)), 0, 1.8);
     cat.pose({ wing: 0.35 + Math.sin(t * 10) * 0.2 }); cat.face({ eyes: 'happy', mouth: 'laugh' });
     return fit(ptsBox([[-2.2, 0, -4.4], [2.2, 3.4, -1.0]]), { yaw: lerp(0.2, -0.14, k), pitch: 0.12, zoom: 1.15 });
-  }, ov: () => sfxText('BOING!', 155, '#ffd21f', -0.05, 84) },
+  }, ov: () => sfxText('BOING!', 160, '#ffd21f', -0.05, 84) },
 
   // 25. မုန့်တွေ အကုန် ယူစားပြီး (46.60 - 47.74)
   { t0: 46.60, t1: 47.74, label: 'CAT SNACKS', fn: (u, t, k) => {
@@ -412,20 +420,18 @@ const SHOT_LIST = [
     const cy = lerp(4.2, 0.82 + 0.90 * sc, ss(0, 0.55, k));
     put(catCrown, 0, cy, -3.4 + 0.12 * sc, t * 1.5, sc * 0.92);
     return fit(boxOf([cat, catCrown]), { yaw: lerp(0.18, -0.1, k), pitch: 0.08, zoom: 1.4 });
-  }, ov: (u) => { if (u > 0.35 && u < 0.55) flash(0.45 * (1 - (u - 0.35) / 0.2)); sfxText('DING!', 155, '#facc15', 0.05, 86); } },
+  }, ov: (u) => { if (u > 0.35 && u < 0.55) flash(0.45 * (1 - (u - 0.35) / 0.2)); sfxText('DING!', 160, '#facc15', 0.05, 86); } },
 
   // 27. အခုတော့ ကြောင်လေးကပဲ တစ်မြို့လုံးကို အုပ်ချုပ်နေရပြီ။ (48.79 - END)
   { t0: 48.79, t1: END, label: 'CAT RULES TOWN', fn: (u, t, k) => {
     acad.visible = false; mood('gold');
-    put(throne, 0, 0, -1.2, 0, 1.15);
-    const sc = 2.4;
-    put(cat, 0, 0.95, -0.8, 0, sc); cat.pose({ wing: 0.25 + Math.sin(t * 4) * 0.1 }); cat.face({ brow: 'angry', mouth: 'grin' });
-    put(catCrown, 0, 0.95 + 0.90 * sc, -0.8 + 0.12 * sc, 0, sc * 0.92);
-    put(guy, -2.5, 0, 1.2, 0.85); guy.pose({ aLx: -1.3, aRx: -1.3 }); guy.face({ eyes: 'wide', mouth: 'o' });
-    put(momRig, 2.5, 0, 1.2, -0.85); momRig.pose({ aLx: -1.2, aRx: -1.2 }); momRig.face({ eyes: 'wide', mouth: 'o' });
-    put(dadRig, -3.5, 0, -0.8, 1.1); dadRig.pose({ aLx: -1.4 }); dadRig.face({ eyes: 'wide', mouth: 'o' });
-    put(friendRig, 3.5, 0, -0.8, -1.1); friendRig.pose({ aRx: -1.4 }); friendRig.face({ eyes: 'wide', mouth: 'o' });
-    return fit(boxOf([throne, cat, catCrown, guy, momRig]), { yaw: lerp(-0.2, 0.2, k), pitch: 0.12, zoom: lerp(1.16, 1.32, k), fov: 46 });
+    put(throne, 0, 0, -1.0, 0, 1.25);
+    const sc = 2.6;
+    put(cat, 0, 1.02, -0.6, 0, sc); cat.pose({ wing: 0.25 + Math.sin(t * 4) * 0.1 }); cat.face({ brow: 'angry', mouth: 'grin' });
+    put(catCrown, 0, 1.02 + 0.90 * sc, -0.6 + 0.12 * sc, 0, sc * 0.92);
+    put(guy, -2.0, 0, 1.3, 0.85); guy.pose({ aLx: -1.3, aRx: -1.3 }); guy.face({ eyes: 'wide', mouth: 'o' });
+    put(momRig, 2.0, 0, 1.3, -0.85); momRig.pose({ aLx: -1.2, aRx: -1.2 }); momRig.face({ eyes: 'wide', mouth: 'o' });
+    return fit(boxOf([throne, cat, catCrown, guy, momRig]), { yaw: lerp(-0.18, 0.18, k), pitch: 0.12, zoom: lerp(1.08, 1.22, k), fov: 44 });
   } },
 ];
 
