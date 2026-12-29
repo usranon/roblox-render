@@ -207,7 +207,7 @@ CUES = [
     ("crashed", 0, 0.0, sfx_crash, 0.28),
     ("collapsed", 0, 0.0, sfx_rumble, 0.24),
     ("bent", 0, 0.0, sfx_boing_soft, 0.18),
-    ("dodgeball", 0, 0.08, sfx_whoosh, 0.20),
+    ("dodge", 0, 0.08, sfx_whoosh, 0.20),
     ("hinges", 0, 0.0, sfx_clang, 0.26),
     ("kettle", 0, 0.1, sfx_hiss, 0.16),
     ("crater", 0, 0.0, sfx_thud, 0.24),
