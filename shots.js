@@ -117,12 +117,10 @@ const C_RICH = human({ name: 'rich', skin: 0xffeae0, shirt: 0x8f3448, pants: 0x2
 const C_COP = human({ name: 'cop', skin: 0xfff0ea, shirt: 0x33538c, pants: 0x273b66, hair: 0x3a2a24, hairStyle: 'cap', capCol: 0x284374, longSleeve: true });
 
 function makeFirefighter(i) {
-  const r = human({ name: 'ff' + i, skin: 0xffe8da, shirt: 0x2f3448, sash: 0xf5d038, pants: 0x282d40, hair: 0x2a1e18, hairStyle: 'cap', capCol: 0xd93f3b, longSleeve: true });
-  return r;
+  return human({ name: 'ff' + i, skin: 0xffe8da, shirt: 0x2f3448, sash: 0xf5d038, pants: 0x282d40, hair: 0x2a1e18, hairStyle: 'cap', capCol: 0xd93f3b, longSleeve: true });
 }
 const C_FF1 = makeFirefighter(1), C_FF2 = makeFirefighter(2), C_FF3 = makeFirefighter(3);
 
-// Register all custom cast into scene
 const CAST = [C_HERO_KID, C_BULLY, C_TEEN, C_TEEN_ZAP, C_HERO, C_HERO_TORN, C_MOM, C_DAD, C_DOC, C_MAYA, C_MAYA_OLD, C_KELLER, C_SCI, C_RICH, C_COP, C_FF1, C_FF2, C_FF3];
 CAST.forEach(a => scene.add(a.root));
 
@@ -260,18 +258,14 @@ let clinicNeedles, clinicScan;
   const bw = paneledWall(22, 8.5, 0x7cb8b6, 0xe8c4b0); bw.position.set(0, 0, -6); S_CLINIC.add(bw);
   const lw = paneledWall(18, 8.5, 0x7cb8b6, 0xe8c4b0); lw.rotation.y = PI / 2; lw.position.set(-10, 0, 0); S_CLINIC.add(lw);
   const rw = paneledWall(18, 8.5, 0x7cb8b6, 0xe8c4b0); rw.rotation.y = -PI / 2; rw.position.set(10, 0, 0); S_CLINIC.add(rw);
-  // exam bed
   S_CLINIC.add(matBox(4.2, 0.4, 2.0, 0xffffff, 0, 1.0, -2.5, 0.08));
   S_CLINIC.add(matBox(4.0, 0.7, 1.7, 0xb8ccd8, 0, 0.45, -2.5, 0.05));
   S_CLINIC.add(matBox(1.0, 0.25, 1.6, 0xd8f0ff, -1.5, 1.32, -2.5, 0.08));
-  // poster + door + sign
   const sg = sign('CHECK-UP CLINIC', 5.2, 1.05, '#ffffff', '#31215a', 110); sg.position.set(-5.0, 5.2, -5.78); S_CLINIC.add(sg);
   clinicScan = sign('SCAN: 100% CLEAN', 4.6, 2.8, '#1e2c44', '#6ee8ff', 92); clinicScan.position.set(5.2, 4.4, -5.78); S_CLINIC.add(clinicScan);
-  // needle tray
   const tray = matBox(2.4, 0.14, 1.4, 0xd8e4ee, 2.3, 1.3, 0.2, 0.04); S_CLINIC.add(tray);
   S_CLINIC.add(matBox(0.16, 1.26, 0.16, 0x8ea0b2, 2.3, 0.63, 0.2, 0.03));
   clinicNeedles = new THREE.Group(); clinicNeedles.position.set(2.3, 1.8, 0.2); S_CLINIC.add(clinicNeedles);
-  // cute hanging star string lights
   for (let i = -4; i <= 4; i++) {
     const bulb = new THREE.Mesh(SPH(0.14, 10), basic(0xfff4b0)); bulb.position.set(i * 1.9, 6.8 - Math.cos(i * 0.4) * 0.3, -5.5); S_CLINIC.add(bulb);
   }
@@ -279,18 +273,16 @@ let clinicNeedles, clinicScan;
 
 // 3) COZY KITCHEN / HOME / CAFE
 const S_HOME = regSet('home');
-let homeMug, homeShards, homeNapkin, homeTable, homeBandage, homeKettle;
+let homeMug, homeShards, homeNapkin, homeTable, homeBandage, homeKettle, homeNail;
 {
   S_HOME.add(tileFloor(22, 18, '#f8e6ce', '#ecd0aa', 8));
   const bw = paneledWall(22, 8.2, 0xf6de98, 0xe8b98c); bw.position.set(0, 0, -6); S_HOME.add(bw);
   const lw = paneledWall(18, 8.2, 0xf6de98, 0xe8b98c); lw.rotation.y = PI / 2; lw.position.set(-10, 0, 0); S_HOME.add(lw);
   const rw = paneledWall(18, 8.2, 0xf6de98, 0xe8b98c); rw.rotation.y = -PI / 2; rw.position.set(10, 0, 0); S_HOME.add(rw);
-  // sunny window
   const win = matBox(4.8, 3.0, 0.16, 0x9edbff, 0, 4.7, -5.78, 0.08); S_HOME.add(win);
   S_HOME.add(matBox(5.1, 0.22, 0.28, 0xffffff, 0, 6.2, -5.74, 0.04));
   S_HOME.add(matBox(5.1, 0.22, 0.28, 0xffffff, 0, 3.2, -5.74, 0.04));
   S_HOME.add(matBox(0.2, 3.1, 0.24, 0xffffff, 0, 4.7, -5.74, 0.03));
-  // kitchen counter + table
   S_HOME.add(matBox(9.0, 1.45, 1.6, 0xffffff, 0, 0.72, -4.7, 0.08));
   S_HOME.add(matBox(9.3, 0.16, 1.8, 0xc89a72, 0, 1.48, -4.7, 0.04));
   homeTable = new THREE.Group(); homeTable.position.set(0, 0, -0.2);
@@ -306,6 +298,7 @@ let homeMug, homeShards, homeNapkin, homeTable, homeBandage, homeKettle;
   const kh = M(new THREE.TorusGeometry(0.32, 0.06, 8, 16, PI), 0x31215a, 0); kh.position.y = 0.75; homeKettle.add(kh);
   const ks = M(new THREE.CylinderGeometry(0.06, 0.1, 0.42, 10), 0xd4dde8, 0); ks.rotation.z = -0.9; ks.position.set(0.5, 0.5, 0); homeKettle.add(ks);
   S_HOME.add(homeKettle);
+  homeNail = matBox(0.5, 0.26, 0.08, 0x8e5638, 0, 0.13, -0.2, 0.02); S_HOME.add(homeNail);
 }
 
 // 4) SCHOOL GYM
@@ -316,11 +309,10 @@ let gymDoor, gymBall;
   const bw = paneledWall(26, 9.5, 0xe8f0f6, 0x6ea8c8); bw.position.set(0, 0, -7); S_GYM.add(bw);
   const lw = paneledWall(20, 9.5, 0xe8f0f6, 0x6ea8c8); lw.rotation.y = PI / 2; lw.position.set(-12, 0, 0); S_GYM.add(lw);
   const rw = paneledWall(20, 9.5, 0xe8f0f6, 0x6ea8c8); rw.rotation.y = -PI / 2; rw.position.set(12, 0, 0); S_GYM.add(rw);
-  // center line + hoop
   const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 18), basic(0xffffff)); ln.rotation.x = -PI / 2; ln.position.y = 0.02; S_GYM.add(ln);
   S_GYM.add(matBox(3.4, 2.2, 0.14, 0xffffff, 0, 6.2, -6.4, 0.04));
   const exSg = sign('EXIT', 2.4, 0.85, '#2ca85c', '#ffffff', 180); exSg.position.set(7.5, 5.1, -6.78); S_GYM.add(exSg);
-  S_GYM.add(matBox(2.5, 4.4, 0.25, 0x31215a, 7.5, 2.2, -6.82, 0.04)); // dark doorway
+  S_GYM.add(matBox(2.5, 4.4, 0.25, 0x31215a, 7.5, 2.2, -6.82, 0.04));
   gymDoor = matBox(2.3, 4.2, 0.18, 0xb8c8d8, 7.5, 2.1, -6.68, 0.04); S_GYM.add(gymDoor);
   gymBall = M(SPH(0.42, 18), 0xec4848, 0); S_GYM.add(gymBall);
 }
@@ -330,13 +322,10 @@ const S_CANYON = regSet('canyon');
 let canyonCrater;
 {
   const low = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), toon(0xd8a876)); low.rotation.x = -PI / 2; low.position.y = -0.02; low.receiveShadow = true; S_CANYON.add(low);
-  // high cliff ledge on left
   S_CANYON.add(matBox(14, 10, 14, 0xd98f5c, -10.5, 5.0, -4, 0.2));
   S_CANYON.add(matBox(14.2, 1.2, 14.2, 0xe8b27c, -10.5, 10.2, -4, 0.18));
-  // back layered cliffs
   S_CANYON.add(matBox(40, 16, 6, 0xc87a4e, 4, 8, -18, 0.25));
   S_CANYON.add(matBox(30, 11, 5, 0xde9a66, 12, 5.5, -14, 0.25));
-  // cute impact crater
   canyonCrater = new THREE.Group(); canyonCrater.position.set(2.5, 0.05, -2.5);
   const ring = M(new THREE.TorusGeometry(1.75, 0.36, 10, 28), 0xc88e5c, 0); ring.rotation.x = PI / 2; canyonCrater.add(ring);
   const hole = new THREE.Mesh(new THREE.CircleGeometry(1.65, 24), basic(0x8e5c3a)); hole.rotation.x = -PI / 2; hole.position.y = 0.02; canyonCrater.add(hole);
@@ -358,12 +347,12 @@ let crossTruck, crossTruckDent, crossAmbu, crossEggs;
 {
   const rd = new THREE.Mesh(new THREE.PlaneGeometry(60, 18), toon(0x465066)); rd.rotation.x = -PI / 2; rd.receiveShadow = true; S_CROSS.add(rd);
   for (let i = -3; i <= 3; i++) S_CROSS.add(matBox(0.95, 0.04, 5.2, 0xf2f4f8, i * 1.65, 0.03, 0, 0.01));
-  S_CROSS.add(matBox(60, 0.3, 12, 0xa8b0c0, 0, 0.15, -10.5, 0.04)); // sidewalk
+  S_CROSS.add(matBox(60, 0.3, 12, 0xa8b0c0, 0, 0.15, -10.5, 0.04));
   for (let i = -2; i <= 2; i++) S_CROSS.add(matBox(7, 8, 5, [0x7c8ca8, 0xa88a96, 0x86a89c, 0xa89c80, 0x7084a4][i + 2], i * 8, 4, -14.5, 0.12));
   const makeTruck = dented => {
     const t = new THREE.Group();
-    t.add(matBox(3.4, 2.5, 2.6, 0xf6c94c, -1.8, 1.65, 0, 0.14)); // box
-    t.add(matBox(1.8, 1.9, 2.4, 0xffffff, 0.9, 1.35, 0, 0.12)); // cab
+    t.add(matBox(3.4, 2.5, 2.6, 0xf6c94c, -1.8, 1.65, 0, 0.14));
+    t.add(matBox(1.8, 1.9, 2.4, 0xffffff, 0.9, 1.35, 0, 0.12));
     t.add(matBox(0.3, 0.45, dented ? 1.8 : 2.5, dented ? 0x626c82 : 0x9aa4b8, dented ? 1.68 : 1.92, 0.65, 0, 0.06));
     if (dented) {
       const dent = matBox(0.45, 0.7, 0.95, 0x3a4256, 1.82, 0.72, 0, 0.08); dent.rotation.y = 0.25; t.add(dent);
@@ -375,7 +364,6 @@ let crossTruck, crossTruckDent, crossAmbu, crossEggs;
   };
   crossTruck = makeTruck(false); S_CROSS.add(crossTruck);
   crossTruckDent = makeTruck(true); S_CROSS.add(crossTruckDent);
-  // ambulance
   crossAmbu = new THREE.Group();
   crossAmbu.add(matBox(4.8, 2.6, 2.5, 0xffffff, 0, 1.6, 0, 0.15));
   crossAmbu.add(matBox(4.84, 0.45, 2.52, 0xe84a4a, 0, 1.4, 0, 0.04));
@@ -393,7 +381,7 @@ let fireFlames, fireHeli;
 {
   const g = new THREE.Mesh(new THREE.PlaneGeometry(70, 60), toon(0x46404a)); g.rotation.x = -PI / 2; g.receiveShadow = true; S_FIRE.add(g);
   S_FIRE.add(matBox(15, 9.5, 6, 0x704238, 0, 4.75, -7, 0.14));
-  S_FIRE.add(matBox(3.4, 4.2, 0.4, 0x1a0c0a, 0, 2.1, -3.9, 0.06)); // doorway
+  S_FIRE.add(matBox(3.4, 4.2, 0.4, 0x1a0c0a, 0, 2.1, -3.9, 0.06));
   fireFlames = new THREE.Group();
   for (let i = 0; i < 18; i++) {
     const x = (hash(i + 1) - 0.5) * 14, y = 1.5 + hash(i + 2) * 8.2, z = -3.7 + (hash(i + 3) - 0.5) * 1.4;
@@ -414,7 +402,6 @@ const S_OFFICE = regSet('office');
 let officeBadge;
 {
   S_OFFICE.add(tileFloor(22, 18, '#364460', '#2b3750', 8));
-  // skyline backdrop behind glass window
   for (let i = -5; i <= 5; i++) {
     const h = 4 + hash(i + 12) * 10;
     S_OFFICE.add(matBox(2.0, h, 1.6, 0x1f2844, i * 2.4, h / 2 - 1, -11, 0.06));
@@ -426,7 +413,6 @@ let officeBadge;
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(24, 9), basic(0x88b8ff, { transparent: true, opacity: 0.12 }));
   glass.position.set(0, 4.5, -5.8); S_OFFICE.add(glass);
   for (const x of [-8, -3, 3, 8]) S_OFFICE.add(matBox(0.26, 9, 0.26, 0x22263c, x, 4.5, -5.8, 0.02));
-  // sleek table
   S_OFFICE.add(matBox(6.8, 0.22, 2.2, 0x1e2236, 0, 1.25, -0.5, 0.06));
   for (const x of [-2.8, 2.8]) S_OFFICE.add(matBox(0.32, 1.25, 1.4, 0x424a68, x, 0.62, -0.5, 0.04));
   officeBadge = makeBadge(); S_OFFICE.add(officeBadge);
@@ -439,10 +425,8 @@ let foundryGlass, foundryGlassBroken, foundryRemote, foundryCoins, foundryCables
   S_FOUNDRY.add(tileFloor(28, 22, '#3c404e', '#323644', 10));
   const bw = paneledWall(28, 11, 0x524852, 0x3b3540); bw.position.set(0, 0, -8); S_FOUNDRY.add(bw);
   for (const x of [-9, -3, 3, 9]) S_FOUNDRY.add(matBox(0.8, 11, 0.8, 0x2c2d3c, x, 5.5, -5.5, 0.05));
-  // upper catwalk
   S_FOUNDRY.add(matBox(22, 0.35, 3.2, 0x484d60, 0, 4.2, -5.2, 0.05));
   S_FOUNDRY.add(matBox(22, 0.14, 0.14, 0x727a92, 0, 5.3, -3.7, 0.02));
-  // skylight
   foundryGlass = matBox(12, 0.15, 6, 0x9cd4ff, 0, 9.2, -1, 0.02); S_FOUNDRY.add(foundryGlass);
   foundryGlassBroken = new THREE.Group();
   for (let i = 0; i < 20; i++) {
@@ -451,7 +435,6 @@ let foundryGlass, foundryGlassBroken, foundryRemote, foundryCoins, foundryCables
     s.rotation.set(hash(i + 3) * 3, hash(i + 4) * 3, 0); foundryGlassBroken.add(s);
   }
   S_FOUNDRY.add(foundryGlassBroken);
-  // coins & cables
   foundryCoins = new THREE.Group();
   for (let i = 0; i < 18; i++) {
     const c = M(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 12), 0xc8d2e2, 0);
@@ -473,19 +456,13 @@ const S_DAM = regSet('dam');
 let damWater, damGate, damGirder, damTown, damBlast;
 {
   S_DAM.add(new THREE.Mesh(new THREE.PlaneGeometry(80, 60), toon(0x2d3848)).rotateX(-PI / 2));
-  // massive dam wall
   S_DAM.add(matBox(26, 12, 3.6, 0x7c8698, 0, 6, -5, 0.14));
   S_DAM.add(matBox(26.4, 0.7, 4.2, 0x5c6678, 0, 12.2, -5, 0.1));
-  // steel sluice gate
   damGate = matBox(5.2, 4.2, 0.55, 0x424d60, 0, 2.5, -2.9, 0.06); S_DAM.add(damGate);
-  // rushing water column
   damWater = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 11), basic(0x88d4ff, { transparent: true, opacity: 0.72, side: THREE.DoubleSide }));
   damWater.position.set(0, 5.2, -2.2); S_DAM.add(damWater);
-  // sheared girder beam
   damGirder = matBox(4.8, 0.42, 0.42, 0x5e6a82, -2.8, 0.9, -1.6, 0.04); S_DAM.add(damGirder);
-  // blast flash ball
   damBlast = new THREE.Mesh(SPH(2.8, 20), basic(0xffb844, { transparent: true, opacity: 0.9 })); damBlast.position.set(0, 2.6, -2.6); S_DAM.add(damBlast);
-  // distant warm yellow glowing valley town lights
   damTown = new THREE.Group(); damTown.position.set(0, 0, 8);
   for (let i = 0; i < 20; i++) {
     const bx = (hash(i + 1) - 0.5) * 18, bz = hash(i + 2) * 8;
@@ -507,10 +484,10 @@ function hideAll() {
     scene.add(a.root); a.pose(); a.face({});
   });
   Object.values(SETS).forEach(s => s.visible = false);
-  // hide toggleable props
   hillWallIntact.visible = hillWallBroken.visible = hillBike.visible = hillBikeFold.visible = false;
   clinicNeedles.visible = clinicScan.visible = false;
-  homeMug.visible = homeShards.visible = homeNapkin.visible = homeBandage.visible = homeKettle.visible = false;
+  homeMug.visible = homeShards.visible = homeNapkin.visible = homeBandage.visible = homeKettle.visible = homeNail.visible = false;
+  homeNail.scale.set(1, 1, 1); homeNail.position.set(0, 0.13, -0.2);
   homeTable.visible = true;
   crossTruck.visible = crossTruckDent.visible = crossAmbu.visible = crossEggs.visible = false;
   fireFlames.visible = fireHeli.visible = false;
@@ -567,7 +544,7 @@ const SHOTS = [
   // === AGE 14: TESTING LIMITS (83.35 - 115.89) ===
   S(83.35, 86.53, (k, t) => { showSet(S_HOME, 'warm'); put(C_TEEN, 0, 0, -1.0); C_TEEN.face({ eyes: 'sparkle', mouth: 'smirk', brow: 'up' }); return panCam([-1.4, 2.4, 5.2], [0.4, 2.2, 4.2], [0, 2.0, -1.0], [0, 2.0, -1.0], k, 34); }),
   S(86.53, 90.62, (k, t) => { showSet(S_HOME, 'warm'); homeKettle.visible = true; homeKettle.position.set(0, 1.48, -0.4); put(C_TEEN, 0, 0, -1.4); C_TEEN.face({ eyes: 'normal', mouth: 'smile' }); C_TEEN.pose({ aLz: 0.65, aRz: 0.65 }); return panCam([2.4, 2.3, 3.8], [1.6, 2.1, 2.8], [0, 1.8, -0.8], [0, 1.8, -0.8], k, 34); }),
-  S(90.62, 96.37, (k, t) => { showSet(S_HOME, 'warm'); put(C_TEEN, 0, 0, -0.5); C_TEEN.face({ eyes: 'half', mouth: 'tiny' }); const nail = matBox(0.5, Math.max(0.03, 0.25 * (1 - k)), 0.08, 0x8e5638, 0, 0.03, -0.2, 0.02); S_HOME.add(nail); setTimeout(() => S_HOME.remove(nail), 0); return panCam([-2.2, 1.0, 2.6], [-1.6, 0.85, 1.8], [0, 0.45, -0.3], [0, 0.35, -0.3], k, 32); }),
+  S(90.62, 96.37, (k, t) => { showSet(S_HOME, 'warm'); homeNail.visible = true; const sy = Math.max(0.14, 1 - k * 0.86); homeNail.scale.set(1 + k * 0.4, sy, 1); homeNail.position.set(0, 0.13 * sy, -0.2); put(C_TEEN, 0, 0, -0.5); C_TEEN.face({ eyes: 'half', mouth: 'tiny' }); return panCam([-2.2, 1.0, 2.6], [-1.6, 0.85, 1.8], [0, 0.45, -0.3], [0, 0.35, -0.3], k, 32); }),
   S(96.37, 103.70, (k, t) => { showSet(S_CANYON, 'canyon'); put(C_TEEN, lerp(-6.5, -2.5, k), 10.8, -2.8); C_TEEN.face({ eyes: 'normal', mouth: 'smile', brow: 'up' }); return panCam([-1.2, 14.5, 10], [-3.2, 12.6, 7.5], [-4.5, 10.5, -2.8], [-3.5, 10.0, -2.8], k, 42); }),
   S(103.70, 108.50, (k, t) => { showSet(S_CANYON, 'canyon'); canyonCrater.visible = k > 0.55; const y = k < 0.55 ? lerp(10.8, 0.0, k / 0.55) : 0.0; put(C_TEEN, 2.5, y, -2.5); C_TEEN.face({ eyes: 'wide', mouth: 'o' }); C_TEEN.pose({ aLz: 1.4, aRz: 1.4 }); return { cam: shakeCam(panCam([6.5, 6.2, 10.5], [5.8, 2.8, 7.2], [2.5, 4.0, -2.5], [2.5, 1.2, -2.5], k, 40), k > 0.52 && k < 0.72 ? 0.25 : 0, t), ov: () => { if (k > 0.52) sfxPop('BOOM!', (k - 0.52) / 0.48, 165, '#ffe038'); } }; }),
   S(108.50, 115.89, (k, t) => { showSet(S_CANYON, 'canyon'); canyonCrater.visible = true; put(C_TEEN, 2.5, 0, -2.5); C_TEEN.face({ eyes: 'happy', mouth: 'grin', blush: true }); C_TEEN.pose({ aLz: Math.sin(t * 8) * 0.25 + 0.3, aRz: Math.cos(t * 8) * 0.25 + 0.3 }); return panCam([4.6, 2.2, 3.6], [3.6, 2.0, 2.4], [2.5, 1.7, -2.5], [2.5, 1.8, -2.5], k, 34); }),
@@ -585,7 +562,7 @@ const SHOTS = [
   S(168.93, 174.22, (k, t) => { showSet(S_OFFICE, 'night'); put(C_HERO, 0, 0, -1.4); C_HERO.face({ eyes: 'half', mouth: 'flat', blush: false }); return panCam([0, 2.4, 6.2], [0, 2.2, 4.6], [0, 2.0, -1.4], [0, 2.0, -1.4], k, 34); }),
   S(174.22, 182.73, (k, t) => { showSet(S_CROSS, 'rain'); crossTruck.visible = true; crossEggs.visible = true; put(C_HERO, 0, 0, 0.2); C_HERO.face({ eyes: 'wide', mouth: 'o' }); crossEggs.position.set(0.35, 1.15, 0.45); crossTruck.position.set(lerp(-10.5, -2.4, k), 0, 0.1); return { cam: panCam([6.5, 3.2, 8.8], [4.5, 2.6, 6.8], [-1.2, 1.5, 0.2], [0, 1.5, 0.2], k, 40), ov: () => drawRain(t, 0.42, 95) }; }),
   S(182.73, 185.00, (k, t) => { showSet(S_CROSS, 'rain'); crossTruckDent.visible = true; crossTruckDent.position.set(-2.2, 0, 0.1); put(C_HERO, 0.6, 0, 0.2); C_HERO.face({ eyes: 'normal', mouth: 'tiny' }); return { cam: shakeCam(cam([3.8, 2.0, 5.2], [-0.4, 1.2, 0.2], 36), 0.24 * Math.max(0, 1 - k * 2.2), t), ov: () => { sfxPop('CRUNCH!', k, 155, '#ff7a30', -0.06, 120); drawRain(t, 0.35, 75); } }; }),
-  S(185.00, 191.82, (k, t) => { showSet(S_CROSS, 'rain'); crossTruckDent.visible = true; crossTruckDent.position.set(-3.2, 0, 0.1); crossEggs.visible = true; put(C_HERO, lerp(0.5, 2.2, k), 0, 0.2); crossEggs.position.set(ler(0.5, 2.2, k) + 0.3, 1.2, 0.55); C_HERO.face({ eyes: 'happy', mouth: 'smile' }); return { cam: panCam([3.5, 1.8, 4.6], [4.2, 1.6, 3.8], [1.4, 1.3, 0.2], [2.2, 1.3, 0.3], k, 34), ov: () => drawRain(t, 0.32, 70) }; }),
+  S(185.00, 191.82, (k, t) => { showSet(S_CROSS, 'rain'); crossTruckDent.visible = true; crossTruckDent.position.set(-3.2, 0, 0.1); crossEggs.visible = true; const hx = lerp(0.5, 2.2, k); put(C_HERO, hx, 0, 0.2); crossEggs.position.set(hx + 0.3, 1.2, 0.55); C_HERO.face({ eyes: 'happy', mouth: 'smile' }); return { cam: panCam([3.5, 1.8, 4.6], [4.2, 1.6, 3.8], [1.4, 1.3, 0.2], [2.2, 1.3, 0.3], k, 34), ov: () => drawRain(t, 0.32, 70) }; }),
   S(191.82, 198.69, (k, t) => { showSet(S_CROSS, 'rain'); crossAmbu.visible = true; crossAmbu.position.set(5.4, 0, -2.5); crossEggs.visible = true; put(C_HERO, 1.5, 0, 0.2); crossEggs.position.set(1.85, 1.15, 0.5); put(C_MAYA, lerp(-1.2, 0.1, k), 0, 0.4); C_MAYA.face({ eyes: 'wide', mouth: 'talk', brow: 'up', sweat: true }); C_MAYA.pose({ aRz: 0.9 }); return { cam: panCam([-1.4, 2.2, 6.2], [0.8, 2.1, 5.4], [0.8, 1.7, 0.2], [1.2, 1.7, 0.2], k, 36), ov: () => drawRain(t, 0.32, 70) }; }),
   S(198.69, 202.35, (k, t) => { showSet(S_CROSS, 'rain'); crossAmbu.visible = true; crossAmbu.position.set(5.4, 0, -2.5); put(C_HERO, 1.5, 0, 0.2); put(C_MAYA, 0.1, 0, 0.4); C_HERO.face({ eyes: 'half', mouth: 'smile' }); C_MAYA.face({ eyes: 'angry', mouth: 'talk', brow: 'angry' }); return { cam: panCam([0.8, 2.1, 5.4], [1.4, 2.0, 4.6], [0.8, 1.8, 0.2], [0.8, 1.8, 0.2], k, 32), ov: () => drawRain(t, 0.28, 60) }; }),
 
@@ -601,23 +578,23 @@ const SHOTS = [
   // === WAREHOUSE FIRE & PUBLIC REVEAL (247.90 - 293.71) ===
   S(247.90, 254.33, (k, t) => { showSet(S_FIRE, 'fire'); fireFlames.visible = true; fireFlames.children.forEach((f, i) => f.scale.y = 0.8 + 0.35 * Math.sin(t * 11 + i)); return { cam: shakeCam(panCam([-5, 3.8, 12], [-2, 3.2, 9.5], [0, 3.2, -5.5], [0, 3.2, -5.5], k, 42), 0.14 * Math.max(0, 1 - k * 2), t), ov: () => sfxPop('BOOM!', k, 155, '#ff9a2e', -0.08, 126) }; }),
   S(254.33, 261.56, (k, t) => { showSet(S_FIRE, 'fire'); fireFlames.visible = true; fireFlames.children.forEach((f, i) => f.scale.y = 0.85 + 0.4 * Math.sin(t * 13 + i)); put(C_FF1, -1.5, 0, -3.2); put(C_FF2, 1.5, 0, -3.2); C_FF1.face({ eyes: 'wide', mouth: 'o', sweat: true }); C_FF2.face({ eyes: 'wide', mouth: 'o', sweat: true }); return panCam([4.8, 2.8, 6.2], [2.4, 2.4, 4.8], [0, 2.4, -4.0], [0, 2.4, -3.6], k, 38); }),
-  S(261.56, 269.96, (k, t) => { showSet(S_FIRE, 'fire'); fireFlames.visible = true; fireHeli.visible = true; fireHeli.position.set(ler(-8, 6, k), 9.2, -2); fireHeli.getObjectByName('rotor').rotation.y = t * 24; put(C_HERO, 0, 0, lerp(-3.6, 2.0, k)); C_HERO.face({ eyes: 'normal', mouth: 'flat' }); return panCam([-4.5, 4.5, 11.2], [0.5, 2.8, 8.8], [0, 3.2, -2.5], [0, 2.0, 0.5], k, 40); }),
-  S(269.96, 279.16, (k, t) => { showSet(S_FIRE, 'fire'); fireFlames.visible = true; put(C_HERO_TORN, 0, 0, lerp(-1.5, 2.6, k)); put(C_FF1, -1.4, 0.9, lerp(-1.5, 2.6, k)); put(C_FF2, 1.4, 0.9, lerp(-1.5, 2.6, k)); put(C_FF3, 2.4, 0, lerp(-1.5, 2.6, k)); C_HERO_TORN.face({ eyes: 'normal', mouth: 'smile' }); C_HERO_TORN.pose({ aLz: 1.0, aRz: 1.0 }); C_FF1.face({ eyes: 'closed', mouth: 'o' }); C_FF2.face({ eyes: 'closed', mouth: 'o' }); C_FF3.face({ eyes: 'wide', mouth: 'o', sweat: true }); return panCam([0, 2.5, 9.6], [0, 2.3, 8.2], [0, 1.9, 0.5], [0, 1.9, 1.8], k, 38); }),
+  S(261.56, 269.96, (k, t) => { showSet(S_FIRE, 'fire'); fireFlames.visible = true; fireHeli.visible = true; fireHeli.position.set(lerp(-8, 6, k), 9.2, -2); fireHeli.getObjectByName('rotor').rotation.y = t * 24; put(C_HERO, 0, 0, lerp(-3.6, 2.0, k)); C_HERO.face({ eyes: 'normal', mouth: 'flat' }); return panCam([-4.5, 4.5, 11.2], [0.5, 2.8, 8.8], [0, 3.2, -2.5], [0, 2.0, 0.5], k, 40); }),
+  S(269.96, 279.16, (k, t) => { showSet(S_FIRE, 'fire'); fireFlames.visible = true; const rz = lerp(-1.5, 2.6, k); put(C_HERO_TORN, 0, 0, rz); put(C_FF1, -1.4, 0.9, rz); put(C_FF2, 1.4, 0.9, rz); put(C_FF3, 2.4, 0, rz); C_HERO_TORN.face({ eyes: 'normal', mouth: 'smile' }); C_HERO_TORN.pose({ aLz: 1.0, aRz: 1.0 }); C_FF1.face({ eyes: 'closed', mouth: 'o' }); C_FF2.face({ eyes: 'closed', mouth: 'o' }); C_FF3.face({ eyes: 'wide', mouth: 'o', sweat: true }); return panCam([0, 2.5, 9.6], [0, 2.3, 8.2], [0, 1.9, 0.5], [0, 1.9, 1.8], k, 38); }),
   S(279.16, 287.79, (k, t) => { showSet(S_CLINIC, 'room'); setNeedles(true); put(C_SCI, -1.8, 0, -1.2); put(C_HERO, 0.8, 0, -1.2); C_SCI.face({ eyes: 'wide', mouth: 'o', sweat: true }); C_HERO.face({ eyes: 'half', mouth: 'flat' }); return panCam([-1.4, 2.4, 5.8], [0.2, 2.2, 4.6], [-0.4, 1.9, -1.2], [-0.2, 1.9, -1.2], k, 34); }),
   S(287.79, 293.71, (k, t) => { showSet(S_OFFICE, 'night'); put(C_RICH, -1.8, 0, -1.6); put(C_HERO, 1.6, 0, -1.6); C_RICH.face({ eyes: 'sparkle', mouth: 'grin' }); C_RICH.pose({ aLz: 1.1, aRz: 1.1 }); C_HERO.face({ eyes: 'half', mouth: 'flat' }); return panCam([0, 2.6, 6.8], [0, 2.4, 5.4], [0, 2.0, -1.6], [0, 2.0, -1.6], k, 36); }),
 
   // === KELLER & THE GLASS MEETING ROOM (293.71 - 334.59) ===
   S(293.71, 301.17, (k, t) => { showSet(S_OFFICE, 'night'); put(C_KELLER, -2.0, 0, -1.8); put(C_HERO, 2.0, 0, -1.8); C_KELLER.face({ eyes: 'half', mouth: 'smirk' }); C_HERO.face({ eyes: 'normal', mouth: 'flat' }); return panCam([0, 3.2, 9.2], [0, 2.7, 7.2], [0, 2.2, -2.2], [0, 2.1, -1.8], k, 40); }),
-  S(301.17, 307.72, (k, t) => { showSet(S_OFFICE, 'night'); officeBadge.visible = true; officeBadge.position.set(ler(-0.9, 0.2, k), 1.4, -0.5); return panCam([0, 2.4, 3.6], [0.1, 2.0, 2.2], [0, 1.35, -0.5], [0.15, 1.35, -0.5], k, 32); }),
+  S(301.17, 307.72, (k, t) => { showSet(S_OFFICE, 'night'); officeBadge.visible = true; officeBadge.position.set(lerp(-0.9, 0.2, k), 1.4, -0.5); return panCam([0, 2.4, 3.6], [0.1, 2.0, 2.2], [0, 1.35, -0.5], [0.15, 1.35, -0.5], k, 32); }),
   S(307.72, 310.83, (k, t) => { showSet(S_OFFICE, 'night'); put(C_HERO, 0, 0, -1.6); C_HERO.face({ eyes: 'normal', mouth: 'talk' }); return fit(headBox(C_HERO), { yaw: -0.06, pitch: 0.04, zoom: 1.15 }); }),
   S(310.83, 319.03, (k, t) => { showSet(S_OFFICE, 'night'); put(C_KELLER, 0, 0, -1.6); C_KELLER.face({ eyes: 'half', mouth: 'smirk', brow: 'flat' }); C_KELLER.pose({ aRz: 0.55 }); return fit(headBox(C_KELLER), { yaw: 0.08, pitch: 0.04, zoom: 1.15 }); }),
   S(319.03, 327.09, (k, t) => { showSet(S_HOME, 'warm'); put(C_MAYA, 0, 0, -1.0); C_MAYA.face({ eyes: 'happy', mouth: 'laugh', blush: true }); return { cam: panCam([0, 2.2, 4.6], [0, 2.1, 3.8], [0, 2.0, -1.0], [0, 2.0, -1.0], k, 32), ov: () => softTint('rgba(255,220,165,0.16)') }; }),
   S(327.09, 329.07, (k, t) => { showSet(S_OFFICE, 'night'); put(C_HERO, 0, 0, -1.6); C_HERO.face({ eyes: 'angry', mouth: 'flat', brow: 'angry' }); return fit(headBox(C_HERO), { yaw: -0.05, pitch: 0.02, zoom: 1.08 }); }),
-  S(329.07, 334.59, (k, t) => { showSet(S_OFFICE, 'night'); officeBadge.visible = true; officeBadge.position.set(ler(0.2, -1.1, k), 1.4, -0.5); put(C_KELLER, -1.8, 0, -1.8); C_KELLER.face({ eyes: 'half', mouth: 'flat', brow: 'flat' }); return panCam([0, 2.5, 5.4], [-0.8, 2.3, 4.4], [-0.8, 1.8, -1.4], [-1.2, 1.8, -1.5], k, 34); }),
+  S(329.07, 334.59, (k, t) => { showSet(S_OFFICE, 'night'); officeBadge.visible = true; officeBadge.position.set(lerp(0.2, -1.1, k), 1.4, -0.5); put(C_KELLER, -1.8, 0, -1.8); C_KELLER.face({ eyes: 'half', mouth: 'flat', brow: 'flat' }); return panCam([0, 2.5, 5.4], [-0.8, 2.3, 4.4], [-0.8, 1.8, -1.4], [-1.2, 1.8, -1.5], k, 34); }),
 
   // === STEEL FOUNDRY TRAP (334.59 - 397.28) ===
   S(334.59, 347.98, (k, t) => { showSet(S_FOUNDRY, 'night'); foundryGlass.visible = true; put(C_HERO, 0, 0, 0); C_HERO.face({ eyes: 'normal', mouth: 'flat' }); return { cam: panCam([-6.5, 3.8, 10.5], [-2.5, 2.8, 8.2], [0, 2.0, 0], [0, 2.0, 0], k, 40), ov: () => drawRain(t, 0.35, 80) }; }),
-  S(347.98, 353.41, (k, t) => { showSet(S_FOUNDRY, 'night'); foundryGlass.visible = true; foundryCoins.visible = true; put(C_HERO, 0, 0, 0); C_HERO.face({ eyes: 'half', mouth: 'flat' }); return { cam: shakeCam(cam([2.8, 1.5, 4.6], [0, 1.0, 0], 34), 0.1 * (1 - k * 0.6), t), ov: () => { sfxPop('PING!', k, 150, '#d8f0ff', 0.08, 108); } }; }),
+  S(347.98, 353.41, (k, t) => { showSet(S_FOUNDRY, 'night'); foundryGlass.visible = true; foundryCoins.visible = true; put(C_HERO, 0, 0, 0); C_HERO.face({ eyes: 'half', mouth: 'flat' }); return { cam: shakeCam(cam([2.8, 1.5, 4.6], [0, 1.0, 0], 34), 0.1 * (1 - k * 0.6), t), ov: () => sfxPop('PING!', k, 150, '#d8f0ff', 0.08, 108) }; }),
   S(353.41, 356.83, (k, t) => { showSet(S_FOUNDRY, 'night'); foundryGlass.visible = true; foundryCables.visible = true; put(C_HERO, 0, 0, 0); C_HERO.face({ eyes: 'normal', mouth: 'flat' }); foundryCables.position.y = k * 0.3; return { cam: shakeCam(cam([-3.2, 2.1, 5.2], [0, 1.8, 0], 36), 0.16 * (1 - k), t), ov: () => sfxPop('SNAP!', k, 150, '#ffe038') }; }),
   S(356.83, 365.11, (k, t) => { showSet(S_FOUNDRY, 'night'); foundryGlassBroken.visible = true; foundryGlassBroken.position.y = -k * 2.2; put(C_HERO, 0, 0, 0); C_HERO.face({ eyes: 'blink', mouth: 'flat' }); return { cam: shakeCam(panCam([0, 2.2, 7.6], [0, 2.4, 6.2], [0, 3.6, -1], [0, 2.0, 0], k, 42), 0.2 * Math.max(0, 1 - k * 1.6), t), ov: () => { if (k < 0.2) flash(0.38 * (1 - k / 0.2)); sfxPop('CRASH!', k, 155, '#6ff4ff'); } }; }),
   S(365.11, 373.49, (k, t) => { showSet(S_FOUNDRY, 'night'); put(C_KELLER, 0, 4.35, -4.8); C_KELLER.face({ eyes: 'half', mouth: 'smirk' }); return panCam([-2.2, 5.8, 2.8], [0.4, 5.6, 1.4], [0, 6.0, -4.8], [0, 6.0, -4.8], k, 34); }),
@@ -632,8 +609,8 @@ const SHOTS = [
   S(428.01, 432.74, (k, t) => { showSet(S_DAM, 'storm'); damWater.visible = true; put(C_HERO_TORN, 0, 0, -2.0); C_HERO_TORN.face({ eyes: 'closed', mouth: 'wavy', brow: 'angry', sweat: true }); return { cam: shakeCam(fit(headBox(C_HERO_TORN), { yaw: 0.12, pitch: 0.04, zoom: 1.1 }), 0.12, t), ov: () => drawRain(t, 0.45, 100) }; }),
   S(432.74, 443.60, (k, t) => { showSet(S_HOME, 'warm'); homeNapkin.visible = true; homeNapkin.position.set(0, 2.0, 0); homeNapkin.rotation.x = 0; return { cam: panCam([0, 2.0, 5.2], [0, 2.0, 3.8], [0, 2.0, 0], [0, 2.0, 0], k, 32), ov: () => softTint('rgba(255,225,170,0.18)') }; }),
   S(443.60, 449.19, (k, t) => { showSet(S_DAM, 'storm'); damWater.visible = true; damGirder.position.set(-2.4, 0.6, -1.2); damGirder.rotation.y = 0.25; return { cam: panCam([-5.2, 2.8, 3.4], [-3.8, 2.2, 2.2], [-2.2, 0.9, -1.4], [-2.2, 0.7, -1.4], k, 36), ov: () => drawRain(t, 0.4, 95) }; }),
-  S(449.19, 457.10, (k, t) => { showSet(S_DAM, 'storm'); damWater.visible = true; damGirder.position.set(ler(-2.4, 0, k), lerp(0.6, 1.4, k), -2.2); damGirder.rotation.z = lerp(0, 0.55, k); damGate.rotation.z = lerp(0.14, 0, k); put(C_HERO_TORN, lerp(-1.8, -0.6, k), 0, -1.5); C_HERO_TORN.face({ eyes: 'angry', mouth: 'open', brow: 'angry' }); C_HERO_TORN.pose({ aLz: 1.4, aRz: 1.4 }); return { cam: shakeCam(panCam([4.2, 2.4, 4.6], [2.8, 2.2, 3.8], [-0.4, 1.6, -2.2], [0, 1.8, -2.6], k, 38), 0.14, t), ov: () => { drawRain(t, 0.42, 100); sfxPop('CLANG!', Math.max(0, (k - 0.5) / 0.5), 155, '#ffe038'); } }; }),
-  S(457.10, 468.02, (k, t) => { showSet(S_DAM, 'fire'); damBlast.visible = k < 0.72; damBlast.scale.setScalar(ler(0.5, 2.2, Math.min(1, k * 1.6))); put(C_HERO_TORN, 0, 0, -1.4); C_HERO_TORN.face({ eyes: 'closed', mouth: 'wavy', brow: 'angry' }); return { cam: shakeCam(cam([5.2, 2.6, 6.2], [0, 2.2, -2.2], 42), 0.28 * (1 - k * 0.6), t), ov: () => { if (k < 0.3) flash(0.55 * (1 - k / 0.3), '255,220,160'); sfxPop('KA-BOOM!', k, 155, '#ff8828', -0.07, 130); } }; }),
+  S(449.19, 457.10, (k, t) => { showSet(S_DAM, 'storm'); damWater.visible = true; damGirder.position.set(lerp(-2.4, 0, k), lerp(0.6, 1.4, k), -2.2); damGirder.rotation.z = lerp(0, 0.55, k); damGate.rotation.z = lerp(0.14, 0, k); put(C_HERO_TORN, lerp(-1.8, -0.6, k), 0, -1.5); C_HERO_TORN.face({ eyes: 'angry', mouth: 'open', brow: 'angry' }); C_HERO_TORN.pose({ aLz: 1.4, aRz: 1.4 }); return { cam: shakeCam(panCam([4.2, 2.4, 4.6], [2.8, 2.2, 3.8], [-0.4, 1.6, -2.2], [0, 1.8, -2.6], k, 38), 0.14, t), ov: () => { drawRain(t, 0.42, 100); sfxPop('CLANG!', Math.max(0, (k - 0.5) / 0.5), 155, '#ffe038'); } }; }),
+  S(457.10, 468.02, (k, t) => { showSet(S_DAM, 'fire'); damBlast.visible = k < 0.72; damBlast.scale.setScalar(lerp(0.5, 2.2, Math.min(1, k * 1.6))); put(C_HERO_TORN, 0, 0, -1.4); C_HERO_TORN.face({ eyes: 'closed', mouth: 'wavy', brow: 'angry' }); return { cam: shakeCam(cam([5.2, 2.6, 6.2], [0, 2.2, -2.2], 42), 0.28 * (1 - k * 0.6), t), ov: () => { if (k < 0.3) flash(0.55 * (1 - k / 0.3), '255,220,160'); sfxPop('KA-BOOM!', k, 155, '#ff8828', -0.07, 130); } }; }),
   S(468.02, 481.10, (k, t) => { showSet(S_DAM, 'night'); damTown.visible = true; return panCam([0, 7.6, 2.0], [0, 4.6, 5.2], [0, 1.2, 11.0], [0, 1.2, 11.5], k, 40); }),
   S(481.10, 490.10, (k, t) => { showSet(S_DAM, 'night'); put(C_HERO_TORN, 0, lerp(-0.6, 0.1, k), 1.8); C_HERO_TORN.face({ eyes: 'half', mouth: 'flat', blush: false }); return panCam([-3.0, 2.2, 6.2], [-1.8, 1.9, 5.0], [0, 1.6, 1.8], [0, 1.8, 1.8], k, 34); }),
   S(490.10, 500.78, (k, t) => { showSet(S_DAM, 'night'); put(C_HERO_TORN, 0, 0, 1.8); C_HERO_TORN.face({ eyes: 'wide', mouth: 'wavy', brow: 'sad' }); C_HERO_TORN.pose({ aLz: 0.9 + Math.sin(t * 28) * 0.06, aRz: 0.9 + Math.cos(t * 26) * 0.06 }); return panCam([0, 2.2, 4.8], [0, 2.1, 4.0], [0, 1.9, 1.8], [0, 1.9, 1.8], k, 30); }),
@@ -642,7 +619,7 @@ const SHOTS = [
   // === EPILOGUE: DAWN, DECADES & BLUE BANDAGE (508.42 - END) ===
   S(508.42, 518.30, (k, t) => { showSet(S_DAM, 'dawn'); put(C_KELLER, -0.8, 0, 1.4); put(C_COP, 1.2, 0, 1.4); C_KELLER.face({ eyes: 'wide', mouth: 'flat', brow: 'sad' }); C_COP.face({ eyes: 'normal', mouth: 'flat' }); C_COP.pose({ aRz: 0.55 }); return panCam([-2.2, 2.4, 6.2], [0.2, 2.2, 5.2], [0.1, 1.8, 1.4], [0.1, 1.8, 1.4], k, 36); }),
   S(518.30, 523.59, (k, t) => { showSet(S_OFFICE, 'dawn'); put(C_HERO, 0, 0, -1.2); C_HERO.face({ eyes: 'normal', mouth: 'smile' }); C_HERO.pose({ aLz: 0.65 }); return panCam([1.6, 2.4, 5.4], [0.2, 2.2, 4.6], [0, 1.9, -1.2], [0, 1.9, -1.2], k, 34); }),
-  S(523.59, 533.08, (k, t) => { showSet(S_CROSS, 'dawn'); put(C_HERO, -0.8, 0, lerp(-1.5, 1.5, k)); put(C_MAYA, 0.8, 0, lerp(-1.5, 1.5, k)); C_HERO.face({ eyes: 'happy', mouth: 'smile', blush: true }); C_MAYA.face({ eyes: 'happy', mouth: 'smile', blush: true }); return panCam([0, 2.6, 8.2], [0, 2.3, 6.8], [0, 1.8, 0], [0, 1.8, 1.2], k, 38); }),
+  S(523.59, 533.08, (k, t) => { showSet(S_CROSS, 'dawn'); const hz = lerp(-1.5, 1.5, k); put(C_HERO, -0.8, 0, hz); put(C_MAYA, 0.8, 0, hz); C_HERO.face({ eyes: 'happy', mouth: 'smile', blush: true }); C_MAYA.face({ eyes: 'happy', mouth: 'smile', blush: true }); return panCam([0, 2.6, 8.2], [0, 2.3, 6.8], [0, 1.8, 0], [0, 1.8, 1.2], k, 38); }),
   S(533.08, 544.46, (k, t) => { showSet(S_HOME, 'warm'); put(C_HERO, -1.3, 0, -1.0); put(C_MAYA_OLD, 1.3, 0, -1.0); C_HERO.face({ eyes: 'happy', mouth: 'smile', blush: true }); C_MAYA_OLD.face({ eyes: 'happy', mouth: 'smile', blush: true }); return panCam([-1.8, 2.5, 6.2], [1.6, 2.3, 5.6], [0, 1.9, -1.0], [0, 1.9, -1.0], k, 36); }),
   S(544.46, 551.02, (k, t) => { showSet(S_HOME, 'warm'); homeMug.visible = true; homeMug.position.set(1.2, lerp(1.75, 0.15, Math.max(0, (k - 0.5) / 0.5)), -0.3); homeMug.rotation.z = Math.max(0, (k - 0.5) * 3.0); put(C_HERO, 0, 0, -1.4); C_HERO.face({ eyes: 'wide', mouth: 'o' }); return panCam([1.2, 2.2, 4.8], [1.2, 1.5, 3.6], [0.8, 1.3, -0.5], [1.2, 0.7, -0.3], k, 34); }),
   S(551.02, 555.18, (k, t) => { showSet(S_HOME, 'warm'); homeShards.visible = true; homeShards.position.set(1.2, 0.02, -0.3); return { cam: panCam([1.2, 2.2, 2.8], [1.2, 1.6, 2.0], [1.2, 0.1, -0.3], [1.2, 0.1, -0.3], k, 32), ov: () => sfxPop('CRASH!', k, 155, '#8ee0ff', 0.07, 108) }; }),
