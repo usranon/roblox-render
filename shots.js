@@ -68,7 +68,7 @@ const tube = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 20);
 const arc = (r, t, a = PI) => new THREE.TorusGeometry(r, t, 8, 24, a);
 
 // cel shading + indigo ink outline
-const INK = 0x24125a;
+const INK = 0x1b1448;
 const celRamp = new THREE.DataTexture(new Uint8Array([168, 172, 182, 204, 232, 248, 255, 255]), 8, 1, THREE.RedFormat);
 celRamp.minFilter = celRamp.magFilter = THREE.LinearFilter; celRamp.needsUpdate = true;
 const inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
@@ -76,7 +76,25 @@ inkMat.onBeforeCompile = sh => {
   sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\ntransformed += normalize(normal) * 0.028 * clamp(-(modelViewMatrix * vec4(position, 1.0)).z / 5.0, 1.0, 2.4) / vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));');
 };
-const celMat = (color, r, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: celRamp, ...extra });
+const rimU = { value: new THREE.Color(0.25, 0.18, 0.1) };
+const celMat = (color, r, extra = {}) => {
+  const m = new THREE.MeshToonMaterial({ color, gradientMap: celRamp, ...extra });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.rimCol = rimU;
+    sh.fragmentShader = 'uniform vec3 rimCol;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      gl_FragColor.rgb *= mix(vec3(0.78, 0.74, 0.93), vec3(1.0), smoothstep(-0.65, 0.15, normal.x * 0.6 + normal.y));
+      gl_FragColor.rgb += rimCol * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);`);
+  };
+  return m;
+};
+const inks = {};
+function inkFor(c) {
+  const hsl = {}; c.getHSL(hsl);
+  const col = hsl.l > 0.7 ? new THREE.Color(INK) : c.clone().multiplyScalar(0.22).lerp(new THREE.Color(INK), 0.35);
+  const key = col.getHexString();
+  if (!inks[key]) { inks[key] = inkMat.clone(); inks[key].color.copy(col); inks[key].onBeforeCompile = inkMat.onBeforeCompile; }
+  return inks[key];
+}
 function ink(group) {
   const list = [];
   group.traverse(m => {
@@ -84,7 +102,7 @@ function ink(group) {
     m.geometry.computeBoundingSphere();
     if (m.geometry.boundingSphere.radius > 0.075 && !m.userData.noInk) list.push(m);
   });
-  list.forEach(m => m.add(new THREE.Mesh(m.geometry, inkMat)));
+  list.forEach(m => m.add(new THREE.Mesh(m.geometry, inkFor(m.material.color))));
 }
 
 // sculpted one-piece hair with a shaped hairline and strand lines
@@ -133,7 +151,10 @@ function dress(body, o, shirt) {
   const inner = std(0xf4e6cc, 1), seam = std(0xf7f0e4, 1), gold = std(0xe0a840, 1);
   const flat = (w, h, m, x, y, z, rz = 0) => { const p = part(body, RB(w, h, 0.035, 0.012), m, x, y, z); p.rotation.z = rz; p.userData.noInk = h < 0.2; return p; };
   if (o.hoodie) {
-    flat(0.4, 0.2, shirt, 0, 1.22, 0.285);
+    flat(0.42, 0.22, shirt, 0, 1.22, 0.29);
+    for (let i = 0; i < 9; i++) [1.31, 1.13].forEach(y => flat(0.028, 0.008, seam, -0.18 + i * 0.045, y, 0.312));
+    for (let i = 0; i < 12; i++) flat(0.012, 0.03, gold, 0, 1.36 + i * 0.038, 0.292);
+    [-0.07, 0.07].forEach(x => flat(0.04, 0.06, seam, x, 1.47, 0.3));
     [-0.07, 0.07].forEach(x => flat(0.022, 0.28, seam, x, 1.63, 0.29));
     part(body, arc(0.24, 0.085, PI * 2), shirt, 0, 1.82, -0.06).rotation.x = PI / 2 - 0.25;
     return;
@@ -150,6 +171,7 @@ function dress(body, o, shirt) {
 }
 
 function human3D(o) {
+  if (o.mc) o = { ...o, hoodie: o.hoodie || o.shirt, hairStyle: 'none', sweater: false, longSleeve: true };
   const std = celMat;
   const height = 2.75;
   const root = new THREE.Group(); root.name = o.name;
@@ -188,7 +210,8 @@ function human3D(o) {
     const elbow = new THREE.Group(); elbow.position.y = -0.32; p.add(elbow);
     part(elbow, ball(0.12), shirt); part(elbow, tube(0.12, 0.13, 0.24), sleeveEnd ? shirt : skin, 0, -0.12, 0);
     part(elbow, arc(0.115, 0.032, PI * 2), shirt, 0, -0.24, 0).rotation.x = PI / 2;
-    const hand = new THREE.Group(); hand.position.y = -0.34; hand.scale.setScalar(1.5); hand.rotation.y = -side * 0.35; elbow.add(hand);
+    if (o.hoodie) for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; part(elbow, ball(0.012), basic(0xeef2ff), Math.cos(a) * 0.135, -0.19, Math.sin(a) * 0.135); }
+    const hand = new THREE.Group(); hand.position.y = -0.34; hand.scale.setScalar(1.28); hand.rotation.y = -side * 0.35; elbow.add(hand);
     part(hand, ball(0.1), skin, 0, 0, 0, 1, 1.1, 0.75);
     [-0.069, -0.023, 0.023, 0.069].forEach((x, i) => {
       const fg = new THREE.Group(); fg.position.set(x, -0.075, 0); fg.rotation.z = x * 1.6; hand.add(fg);
@@ -202,24 +225,21 @@ function human3D(o) {
   };
   const armL = arm(-1), armR = arm(1);
 
-  const head = new THREE.Group(); head.position.y = 1.86; head.scale.setScalar(1.1); body.add(head);
+  const head = new THREE.Group(); head.position.y = 1.86; head.scale.setScalar(1.04); body.add(head);
   const R = 0.56;
-  part(head, ball(R), skin, 0, 0.56, 0, 1, 0.98, 0.94);
-  [-1, 1].forEach(s => part(head, ball(0.11), skin, s * 0.55, 0.52, 0, 0.55, 1, 0.8));
-  part(head, ball(0.055), skin, 0, 0.45, 0.53);
+  part(head, ball(R), skin, 0, 0.56, 0, 1, o.mc ? 1 : 0.98, o.mc ? 1 : 0.94);
+  if (!o.mc) [-1, 1].forEach(s => part(head, ball(0.11), skin, s * 0.55, 0.52, 0, 0.55, 1, 0.8));
+  if (!o.mc) part(head, ball(0.055), skin, 0, 0.45, 0.53);
 
   const eyes = [-1, 1].map(s => {
     const g = new THREE.Group(); g.position.set(s * 0.2, 0.57, 0.47); head.add(g);
     const open = new THREE.Group(); g.add(open);
-    part(open, ball(0.14), std(0xffffff), 0, 0, 0, 1, 1.02, 0.5);
-    part(open, ball(0.09), std(0x5b2fa6), 0, -0.012, 0.045, 1, 1.1, 0.5);
-    part(open, ball(0.052), std(INK), 0, -0.012, 0.075, 1, 1.15, 0.45);
-    part(open, ball(0.027), basic(0xffffff), 0.033, 0.028, 0.098);
-    part(open, ball(0.012), basic(0xffffff), -0.03, -0.045, 0.1);
-    part(open, arc(0.14, 0.012, PI * 2), basic(INK), 0, 0, 0.02).scale.set(1, 1.02, 1);
-    const lid = part(open, ball(0.148, 0, PI * 2, 0, PI / 2), skin, 0, 0, 0, 1.02, 1.05, 0.82);
+    part(open, ball(0.085), basic(INK), 0, 0, 0.04, 1, 1.35, 0.5);
+    part(open, ball(0.028), basic(0xffffff), 0.026, 0.047, 0.083);
+    part(open, ball(0.013), basic(0xffffff), -0.026, -0.044, 0.085);
+    const lid = part(open, ball(0.098, 0, PI * 2, 0, PI / 2), skin, 0, 0, 0.035, 1.05, 1.4, 0.8);
     lid.userData.noInk = true;
-    part(lid, arc(0.148, 0.022), basic(INK)).rotation.x = PI / 2;
+    part(lid, arc(0.098, 0.016), basic(INK)).rotation.x = PI / 2;
     const shut = part(g, arc(0.11, 0.022), basic(INK), 0, 0, 0.07);
     const brow = part(head, arc(0.15, 0.027, PI * 0.5), basic(INK), s * 0.21, 0.66, 0.53);
     brow.geometry.rotateZ(PI / 4); brow.geometry.translate(0, -0.13, 0);
@@ -227,7 +247,7 @@ function human3D(o) {
     return { s, g, open, lid, shut, brow, blush };
   });
 
-  const lip = std(0x9a3550, 0.4);
+  const lip = basic(INK);
   const mouths = {
     smile: part(head, arc(0.11, 0.02), lip, 0, 0.33, 0.5),
     frown: part(head, arc(0.1, 0.02), lip, 0, 0.23, 0.495),
@@ -266,13 +286,13 @@ function human3D(o) {
       p.open.visible = !closed; p.shut.visible = closed;
       p.shut.rotation.z = e === 'happy' ? 0 : PI;
       p.g.scale.setScalar(e === 'wide' || e === 'sparkle' ? 1.18 : 1);
-      p.lid.visible = e !== 'wide' && e !== 'sparkle';
+      p.lid.visible = e === 'half' || e === 'angry';
       p.lid.rotation.set(e === 'half' ? 0.2 : e === 'angry' ? 0.1 : -0.35, 0, e === 'angry' ? p.s * 0.35 : 0);
       p.brow.position.y = br === 'up' ? 0.85 : br === 'angry' ? 0.75 : 0.8;
       p.brow.rotation.z = br === 'angry' ? p.s * 0.38 : br === 'sad' ? -p.s * 0.32 : 0;
       p.blush.visible = !!f.blush;
     });
-    const key = { laugh: 'grin', open: 'grin', talk: 'o', tiny: 'flat', smirk: 'smile' }[f.mouth] || f.mouth || 'smile';
+    const key = { wavy: 'frown', laugh: 'grin', open: 'grin', talk: 'o', tiny: 'flat', smirk: 'smile' }[f.mouth] || f.mouth || 'smile';
     Object.entries(mouths).forEach(([n, m]) => m.visible = n === key);
     mouths.smile.rotation.z = f.mouth === 'smirk' ? PI + 0.25 : PI;
     mouths.flat.scale.x = f.mouth === 'tiny' ? 0.55 : 1;
@@ -295,18 +315,12 @@ function human3D(o) {
   return { root, head, face, pose };
 }
 
-const C_HERO_KID = human3D({ name: 'kid', skin: 0xfff8fa, shirt: 0x4b8ef5, pants: 0x434d7a, shoe: 0x3b4266, hair: 0x5c382a, hairStyle: 'messy' });
+const C_HERO_KID = human3D({ mc: true, name: 'kid', skin: 0xfff8fa, shirt: 0x4b8ef5, pants: 0x434d7a, shoe: 0x3b4266, hair: 0x5c382a, hairStyle: 'messy' });
 const C_BULLY = human3D({ name: 'bully', skin: 0xffe9dc, shirt: 0xf07a3c, pants: 0x4a455a, hair: 0x3e2a20, hairStyle: 'cap', capCol: 0xe64848 });
-const C_TEEN = human3D({ name: 'teen', skin: 0xfff8fa, shirt: 0x3d82d6, hoodie: 0x2c60a8, pants: 0x3a4060, hair: 0x5c382a, hairStyle: 'messy' });
-const C_TEEN_ZAP = human3D({ name: 'teenzap', skin: 0xfff8fa, shirt: 0x3d82d6, hoodie: 0x2c60a8, pants: 0x3a4060, hair: 0x5c382a, hairStyle: 'none' });
-// spiky static-shock hair for the lightning scene
-for (let i = 0; i < 22; i++) {
-  const a = i / 22 * PI * 2, dir = new V3(Math.cos(a), Math.sin(a) * 0.8 + 0.35, -0.25).normalize();
-  const spike = part(C_TEEN_ZAP.head, new THREE.ConeGeometry(0.15, 0.55, 12), std(0x5c382a, 0.5), dir.x * 0.65, 0.62 + dir.y * 0.65, dir.z * 0.65);
-  spike.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir);
-}
-const C_HERO = human3D({ name: 'hero', skin: 0xfff8fa, shirt: 0x3d6fc8, sweater: true, pants: 0x313854, shoe: 0x282d46, hair: 0x5c382a, hairStyle: 'messy', longSleeve: true });
-const C_HERO_TORN = human3D({ name: 'herotorn', skin: 0xf4eef2, shirt: 0x45536e, sweater: true, pants: 0x2e334a, shoe: 0x282d46, hair: 0x4f3024, hairStyle: 'messy', longSleeve: true });
+const C_TEEN = human3D({ mc: true, name: 'teen', skin: 0xfff8fa, shirt: 0x3d82d6, hoodie: 0x2c60a8, pants: 0x3a4060, hair: 0x5c382a, hairStyle: 'messy' });
+const C_TEEN_ZAP = human3D({ mc: true, name: 'teenzap', skin: 0xfff8fa, shirt: 0x3d82d6, hoodie: 0x2c60a8, pants: 0x3a4060, hair: 0x5c382a, hairStyle: 'none' });
+const C_HERO = human3D({ mc: true, name: 'hero', skin: 0xfff8fa, shirt: 0x3d6fc8, sweater: true, pants: 0x313854, shoe: 0x282d46, hair: 0x5c382a, hairStyle: 'messy', longSleeve: true });
+const C_HERO_TORN = human3D({ mc: true, name: 'herotorn', skin: 0xf4eef2, shirt: 0x45536e, sweater: true, pants: 0x2e334a, shoe: 0x282d46, hair: 0x4f3024, hairStyle: 'messy', longSleeve: true });
 const C_MOM = human3D({ name: 'mom', skin: 0xfff5f5, shirt: 0xc28be8, sweater: true, pants: 0x564d78, hair: 0x6e3f32, hairStyle: 'long', longSleeve: true });
 const C_DAD = human3D({ name: 'dad', skin: 0xffefe6, shirt: 0x5c8f6e, sweater: true, pants: 0x43485e, hair: 0x382824, hairStyle: 'slick', glasses: 0xdca024, mustache: 0x382824, longSleeve: true });
 const C_DOC = human3D({ name: 'doc', skin: 0xfff2ee, shirt: 0xf6f8fc, sweater: true, pants: 0x546888, hair: 0xe6e4f2, hairStyle: 'grandpa', glasses: 0xdca024, beard: 0xeae8f4, longSleeve: true });
@@ -522,6 +536,9 @@ const setMood = k => {
   sunDisc.visible = k === 'bright';
   if (day) hemi.groundColor.set(0x8c8c90);
   scene.fog = k === 'bright' ? new THREE.Fog(0xcfe6fb, 70, 420) : null;
+  const dark = ['night', 'storm', 'rain'].includes(k);
+  rimU.value.setRGB(...(dark ? [0.4, 0.65, 1.25] : [0.22, 0.15, 0.08]));
+  if (day) { sun.color.set(0xffd6a0); sun.intensity = 2.4; hemi.color.set(0xd9d4ff); hemi.groundColor.set(0x76658f); sun.position.set(-14, 17, 13); }
 };
 
 // ---------- realistic bicycle, vehicles and set dressing ----------
@@ -635,13 +652,12 @@ let hillWallIntact, hillWallBroken, hillBike, hillBikeFold;
   buildStreet(S_HILL);
   const makeWall = broken => {
     const w = new THREE.Group(); w.position.set(0, 0, -9);
-    for (let r = 0; r < 6; r++) for (let c = -4; c <= 4; c++) {
-      if (broken && r < 4 && Math.abs(c) < 2) continue;
-      const b = matBox(1.18, 0.62, 0.72, (r + c) % 2 ? 0xc85d4b : 0xb85242, c * 1.24 + (r % 2) * 0.3, 0.32 + r * 0.66, 0, 0.05);
-      w.add(b);
+    for (let r = 0; r < 13; r++) for (let c = -9; c <= 9; c++) {
+      if (broken && r < 8 && Math.abs(c) < 4) continue;
+      w.add(matBox(0.57, 0.27, 0.4, [0xa4594b, 0x96503f, 0xad6656][(r * 3 + c + 30) % 3], c * 0.6 + (r % 2) * 0.28, 0.15 + r * 0.3, 0, 0.02));
     }
-    if (broken) for (let i = 0; i < 16; i++) {
-      const b = matBox(0.9, 0.48, 0.56, i % 2 ? 0xc85d4b : 0xb85242, (hash(i) - 0.5) * 4.8, 0.24, -1.6 - hash(i + 4) * 3.2, 0.05);
+    if (broken) for (let i = 0; i < 60; i++) {
+      const b = matBox(0.54, 0.25, 0.36, i % 2 ? 0xa4594b : 0x96503f, (hash(i) - 0.5) * 4.8, 0.13, -0.8 - hash(i + 4) * 4, 0.02);
       b.rotation.set(hash(i + 2) * 0.3, hash(i + 3) * 3, 0); w.add(b);
     }
     return w;
@@ -1049,6 +1065,86 @@ const SHOTS = [
   S(583.73, 594.82, (k, t) => { showSet(S_HOME, 'warm'); homeBandage.visible = true; homeBandage.position.set(-0.3, 1.55, -0.4); put(C_HERO, -0.9, 0, -1.0); put(C_MAYA_OLD, 0.9, 0, -1.0); C_HERO.face({ eyes: 'happy', mouth: 'smile', blush: true }); C_MAYA_OLD.face({ eyes: 'happy', mouth: 'smile', blush: true }); return panCam([0, 2.2, 4.4], [0, 3.1, 7.6], [0, 1.9, -1.0], [0, 2.1, -1.0], k, 36); }),
 ];
 
+// ---------- cinematic post: floor reflections, depth of field, bloom, off-axis camera ----------
+const rtOpt = { type: THREE.HalfFloatType };
+const mainRT = new THREE.WebGLRenderTarget(W * 1.5, H * 1.5, { ...rtOpt, samples: 4, depthTexture: new THREE.DepthTexture(W * 1.5, H * 1.5) });
+const mirRT = new THREE.WebGLRenderTarget(W / 2, H / 2, rtOpt);
+const mirCam = new THREE.PerspectiveCamera(), mirMat4 = new THREE.Matrix4(), floorClip = [new THREE.Plane(new V3(0, 1, 0), -0.02)];
+const reflMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { map: { value: mirRT.texture }, m: { value: mirMat4 } },
+  vertexShader: 'uniform mat4 m; varying vec4 v; void main(){ vec4 w = modelMatrix * vec4(position,1.); v = m * w; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: 'uniform sampler2D map; varying vec4 v; void main(){ vec2 u = v.xy / v.w; vec3 c = vec3(0.); for(int i=-2;i<=2;i++) c += texture2D(map, u + vec2(float(i)*.0015, float(i)*.003)).rgb; gl_FragColor = vec4(c/5., .17); }'
+});
+[S_HOME, S_GYM, S_CLINIC, S_OFFICE].forEach(set => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(22, 14), reflMat); p.rotation.x = -PI / 2; p.position.y = 0.015; set.add(p);
+});
+
+const postMat = new THREE.ShaderMaterial({
+  uniforms: { tex: { value: mainRT.texture }, dep: { value: mainRT.depthTexture }, focus: { value: 6 }, px: { value: new THREE.Vector2(1 / (W * 1.5), 1 / (H * 1.5)) } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: `
+    uniform sampler2D tex, dep; uniform float focus; uniform vec2 px; varying vec2 v;
+    float blurAt(vec2 u){ float d = texture2D(dep, u).r; float z = (0.05 * 1500.) / (1500. - d * (1500. - 0.05));
+      return clamp((z - focus * 1.3) / (focus * 1.4), 0., 1.) * 7.; }
+    void main(){
+      float r = blurAt(v); vec3 sum = texture2D(tex, v).rgb, glow = vec3(0.); float n = 1.;
+      for(int i = 0; i < 32; i++){
+        float a = float(i) * 2.39996, q = sqrt((float(i) + .5) / 32.); vec2 o = vec2(cos(a), sin(a)) * q;
+        vec2 u = v + o * r * px; float w = step(q * r, blurAt(u) + 1.);
+        sum += texture2D(tex, u).rgb * w; n += w;
+        glow += max(texture2D(tex, v + o * 26. * px).rgb - .9, 0.) * (1. - q);
+      }
+      gl_FragColor = vec4(sum / n + glow * .07, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+function drawFrame(c) {
+  const flip = v => new V3(v.x, -v.y, v.z), fwd = camera.getWorldDirection(new V3());
+  mirCam.position.copy(flip(camera.position));
+  mirCam.up.copy(flip(new V3(0, 1, 0).applyQuaternion(camera.quaternion)));
+  mirCam.lookAt(mirCam.position.clone().add(flip(fwd))); mirCam.updateMatrixWorld();
+  mirCam.projectionMatrix.copy(camera.projectionMatrix); mirCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+  mirMat4.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
+  reflMat.visible = false; renderer.clippingPlanes = floorClip; renderer.setRenderTarget(mirRT); renderer.render(scene, mirCam);
+  reflMat.visible = true; renderer.clippingPlanes = []; renderer.setRenderTarget(mainRT); renderer.render(scene, camera);
+  postMat.uniforms.focus.value = camera.position.distanceTo(c.look);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+}
+
+// swing head-on shots to a three-quarter view; drop some high cameras to a lower angle
+function offAxis(c, i) {
+  const d = c.pos.clone().sub(c.look), flat = Math.hypot(d.x, d.z);
+  if (d.z <= 0 || Math.abs(d.x) / flat > 0.2) return c;
+  d.applyAxisAngle(new V3(0, 1, 0), i % 2 ? 0.27 : -0.27);
+  if (i % 5 === 0 && d.y > 0.4) d.y *= 0.4;
+  return { ...c, pos: c.look.clone().add(d) };
+}
+
+// muted environment colours so the cast stands out
+{
+  const done = new Set(), hsl = {};
+  Object.values(SETS).forEach(set => set.traverse(o => {
+    const m = o.material;
+    if (!m || !m.color || done.has(m)) return;
+    done.add(m); m.color.getHSL(hsl); m.color.setHSL(hsl.h, hsl.s * 0.7, hsl.l);
+  }));
+}
+
+// wall architecture: wainscot, rails, skirting, switch, vent, notice board
+[[S_CLINIC, -5.77, 0x9fb8ad], [S_HOME, -5.77, 0xb9a58c], [S_GYM, -6.74, 0x8ea3b5]].forEach(([set, z, c]) => {
+  bx3(set, 22, 2.3, 0.04, c, 0, 1.15, z);
+  bx3(set, 22, 0.14, 0.12, 0xeee8da, 0, 2.34, z); bx3(set, 22, 0.28, 0.14, 0xd9d2c2, 0, 0.14, z);
+  for (let x = -10.5; x <= 10.5; x += 1.5) bx3(set, 0.05, 1.9, 0.07, 0xeee8da, x, 1.25, z);
+  bx3(set, 0.24, 0.34, 0.08, 0xf2efe8, 5.7, 3.0, z + 0.04); bx3(set, 0.07, 0.13, 0.1, 0x9a968c, 5.7, 3.0, z + 0.05);
+  for (let i = 0; i < 6; i++) bx3(set, 1.2, 0.05, 0.08, 0x8d9096, -5.8, 6.0 + i * 0.1, z + 0.05);
+  bx3(set, 2.1, 1.3, 0.08, 0x9b7a53, -3.2, 3.7, z + 0.03);
+  for (let i = 0; i < 5; i++) bx3(set, 0.34, 0.45, 0.1, [0xf3f0e6, 0xd8e3ea, 0xeeddb4][i % 3], -3.95 + i * 0.38, 3.7 + (i % 2 ? 0.18 : -0.16), z + 0.04);
+});
+
 // ---------- main render pipeline ----------
 function renderOne(t) {
   T = Math.max(0, Math.min(END, t));
@@ -1060,8 +1156,9 @@ function renderOne(t) {
   const k = clamp01((T - s[0]) / Math.max(0.001, s[1] - s[0]));
   const res = s[2](k, T);
   const cObj = res && res.cam ? res.cam : res;
-  applyCam(cObj);
-  renderer.render(scene, camera);
+  const shot = offAxis(cObj, SHOTS.indexOf(s));
+  applyCam(shot);
+  drawFrame(shot);
 
   // Full 1920x1080 2D overlay pass (scaled cleanly to out canvas)
   octx.setTransform(1, 0, 0, 1, 0, 0);
