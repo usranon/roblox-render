@@ -12,7 +12,7 @@ async function open(port) {
   const cpu = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const gpu = ['--ignore-gpu-blocklist', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])];
   let b; try { b = await chromium.launch({ args: process.env.CPU === '1' || process.platform === 'linux' ? cpu : gpu }); } catch (e) { b = await chromium.launch({ args: cpu }); }
-  const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   pg.on('pageerror', e => console.log('[err]', e.message));
   await pg.goto(`http://localhost:${port}/film.html`);
   await pg.waitForFunction('window.ready === true', null, { timeout: 180000 });
