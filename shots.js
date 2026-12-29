@@ -69,13 +69,14 @@ const arc = (r, t, a = PI) => new THREE.TorusGeometry(r, t, 8, 24, a);
 
 // cel shading + indigo ink outline
 const INK = 0x24125a;
-const celRamp = new THREE.DataTexture(new Uint8Array([150, 185, 255, 255]), 4, 1, THREE.RedFormat);
-celRamp.minFilter = celRamp.magFilter = THREE.NearestFilter; celRamp.needsUpdate = true;
+const celRamp = new THREE.DataTexture(new Uint8Array([168, 172, 182, 204, 232, 248, 255, 255]), 8, 1, THREE.RedFormat);
+celRamp.minFilter = celRamp.magFilter = THREE.LinearFilter; celRamp.needsUpdate = true;
 const inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
 inkMat.onBeforeCompile = sh => {
   sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\ntransformed += normalize(normal) * 0.022 / vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));');
+    '#include <begin_vertex>\ntransformed += normalize(normal) * 0.028 * clamp(-(modelViewMatrix * vec4(position, 1.0)).z / 5.0, 1.0, 2.4) / vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));');
 };
+const celMat = (color, r, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: celRamp, ...extra });
 function ink(group) {
   const list = [];
   group.traverse(m => {
@@ -86,12 +87,74 @@ function ink(group) {
   list.forEach(m => m.add(new THREE.Mesh(m.geometry, inkMat)));
 }
 
+// sculpted one-piece hair with a shaped hairline and strand lines
+function sculptHair(head, style, mat, color) {
+  const std = celMat;
+  const R = 0.56, line = std(new THREE.Color(color).offsetHSL(0, 0, 0.14), 1);
+  const limit = az => {
+    const c = Math.cos(az), front = Math.pow(Math.max(0, c), 4);
+    if (style === 'long') return PI * (0.82 - 0.52 * front + 0.05 * front * Math.sin(az * 2));
+    let v = 0.6 - 0.32 * front + 0.09 * Math.max(0, -c);
+    if (style === 'messy') v += 0.045 * front * Math.abs(Math.sin(az * 7));
+    if (style === 'slick') v += 0.035 * front * Math.sin(az * 3);
+    return PI * v;
+  };
+  const at = (az, v, grow = 1) => {
+    const t = v * limit(az), flare = style === 'long' ? 1 + 0.16 * Math.pow(v, 3) : 1;
+    const r = R * 1.09 * grow;
+    return new V3(Math.sin(t) * Math.sin(az) * r * flare, 0.58 + Math.cos(t) * r, Math.sin(t) * Math.cos(az) * r * flare - 0.01);
+  };
+  const geo = new THREE.SphereGeometry(1, 72, 24), uv = geo.attributes.uv, pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const p = at(uv.getX(i) * PI * 2 - PI, 1 - uv.getY(i));
+    pos.setXYZ(i, p.x, p.y, p.z);
+  }
+  geo.computeVertexNormals();
+  part(head, geo, mat);
+  for (let i = 0; i < 18; i++) {
+    const az = -PI + (i + 0.5) / 18 * PI * 2;
+    const pts = [0.18, 0.4, 0.6, 0.8, 0.95].map((v, j) => at(az + 0.28 * Math.sin(j * 0.8), v, 1.008));
+    part(head, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.007, 5), line).userData.noInk = true;
+  }
+  if (style === 'messy') [[-0.2, 0.3], [0.02, 0.36], [0.23, 0.28]].forEach(([x, z], i) => {
+    const lock = part(head, new THREE.ConeGeometry(0.15, 0.42, 20), mat, x, 1.18 + (i % 2) * 0.05, z - 0.1, 1, 1, 0.6);
+    lock.rotation.set(0.5, 0, -0.55 - i * 0.12);
+  });
+  if (style === 'bun') {
+    part(head, ball(0.25), mat, 0, 1.24, -0.12, 1.1, 0.9, 1);
+    [0.1, 0.17].forEach(r => part(head, arc(r, 0.008, PI * 1.5), line, 0, 1.25, 0.12).userData.noInk = true);
+    part(head, tube(0.018, 0.018, 0.75), std(0x8a4a2a), 0, 1.3, -0.1).rotation.z = 1.25;
+  }
+}
+
+// layered clothing: inner shirt, lapels, collar, pockets and stitching
+function dress(body, o, shirt) {
+  const std = celMat;
+  const inner = std(0xf4e6cc, 1), seam = std(0xf7f0e4, 1), gold = std(0xe0a840, 1);
+  const flat = (w, h, m, x, y, z, rz = 0) => { const p = part(body, RB(w, h, 0.035, 0.012), m, x, y, z); p.rotation.z = rz; p.userData.noInk = h < 0.2; return p; };
+  if (o.hoodie) {
+    flat(0.4, 0.2, shirt, 0, 1.22, 0.285);
+    [-0.07, 0.07].forEach(x => flat(0.022, 0.28, seam, x, 1.63, 0.29));
+    part(body, arc(0.24, 0.085, PI * 2), shirt, 0, 1.82, -0.06).rotation.x = PI / 2 - 0.25;
+    return;
+  }
+  const v = new THREE.Shape(); v.moveTo(-0.15, 0); v.lineTo(0.15, 0); v.lineTo(0, -0.44); v.closePath();
+  part(body, new THREE.ExtrudeGeometry(v, { depth: 0.03, bevelEnabled: false }), inner, 0, 1.84, 0.255);
+  [-1, 1].forEach(s => {
+    flat(0.1, 0.48, shirt, s * 0.115, 1.62, 0.295, s * 0.32);
+    flat(0.17, 0.08, inner, s * 0.1, 1.83, 0.25, -s * 0.45);
+    flat(0.17, 0.045, shirt, s * 0.2, 1.3, 0.285);
+    for (let i = 0; i < 5; i++) flat(0.008, 0.035, seam, s * 0.045, 1.36 - i * 0.08, 0.29);
+  });
+  [1.32, 1.17].forEach(y => part(body, ball(0.033), gold, 0, y, 0.295));
+}
+
 function human3D(o) {
-  const std = (color, r, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: celRamp, ...extra });
+  const std = celMat;
   const height = 2.75;
   const root = new THREE.Group(); root.name = o.name;
   const body = new THREE.Group(); body.scale.setScalar(height / 3.05); root.add(body);
-  const skin = std(0xf7f3ff, 1, { emissive: 0x2c2740 }), shirt = std(o.hoodie || o.shirt, 0.8), pants = std(o.pants, 0.85);
+  const skin = std(0xf7f3ff, 1, { emissive: 0x524c6c }), shirt = std(o.hoodie || o.shirt, 0.8), pants = std(o.pants, 0.85);
   const shoe = std(o.shoe || 0x2b2b35, 0.45), hair = std(o.hair, 0.5), dark = std(0x221a2c, 0.3), white = std(0xffffff, 0.25);
 
   const limb = (x, y, len, r, mat, endMat, isLeg) => {
@@ -115,7 +178,7 @@ function human3D(o) {
   part(body, ball(0.39), pants, 0, 1.04, 0, 1, 0.45, 0.72);
   part(body, arc(0.14, 0.035, PI * 2), std(0xffffff, 0.8), 0, 1.84, 0).rotation.x = PI / 2;
   part(body, tube(0.11, 0.12, 0.16), skin, 0, 1.88, 0);
-  if (o.sweater) for (let i = 0; i < 3; i++) part(body, ball(0.028), white, 0, 1.6 - i * 0.17, 0.27 + i * 0.008);
+  dress(body, o, shirt);
   if (o.sash) part(body, new THREE.BoxGeometry(0.09, 0.85, 0.05), std(o.sash, 0.4), 0, 1.4, 0.285).rotation.z = 0.65;
 
   const sleeveEnd = o.longSleeve || o.sweater || o.hoodie;
@@ -125,11 +188,14 @@ function human3D(o) {
     const elbow = new THREE.Group(); elbow.position.y = -0.32; p.add(elbow);
     part(elbow, ball(0.12), shirt); part(elbow, tube(0.12, 0.13, 0.24), sleeveEnd ? shirt : skin, 0, -0.12, 0);
     part(elbow, arc(0.115, 0.032, PI * 2), shirt, 0, -0.24, 0).rotation.x = PI / 2;
-    const hand = new THREE.Group(); hand.position.y = -0.33; elbow.add(hand);
+    const hand = new THREE.Group(); hand.position.y = -0.34; hand.scale.setScalar(1.5); hand.rotation.y = -side * 0.35; elbow.add(hand);
     part(hand, ball(0.1), skin, 0, 0, 0, 1, 1.1, 0.75);
-    [-0.066, -0.022, 0.022, 0.066].forEach((x, i) => {
-      part(hand, tube(0.027, 0.025, 0.11), skin, x, -0.12, 0).userData.noInk = false;
-      part(hand, ball(0.027), skin, x, -0.175, 0);
+    [-0.069, -0.023, 0.023, 0.069].forEach((x, i) => {
+      const fg = new THREE.Group(); fg.position.set(x, -0.075, 0); fg.rotation.z = x * 1.6; hand.add(fg);
+      const len = i === 0 || i === 3 ? 0.075 : 0.095;
+      part(fg, tube(0.029, 0.027, len), skin, 0, -len / 2, 0);
+      const tip = new THREE.Group(); tip.position.y = -len; tip.rotation.x = -0.45; fg.add(tip);
+      part(tip, ball(0.028), skin); part(tip, tube(0.027, 0.025, 0.06), skin, 0, -0.03, 0); part(tip, ball(0.025), skin, 0, -0.06, 0);
     });
     part(hand, ball(0.04), skin, -side * 0.11, -0.04, 0.02, 1, 1.9, 1).rotation.z = -side * 0.55;
     p.userData.elbow = elbow; return p;
@@ -149,6 +215,7 @@ function human3D(o) {
     part(open, ball(0.09), std(0x5b2fa6), 0, -0.012, 0.045, 1, 1.1, 0.5);
     part(open, ball(0.052), std(INK), 0, -0.012, 0.075, 1, 1.15, 0.45);
     part(open, ball(0.027), basic(0xffffff), 0.033, 0.028, 0.098);
+    part(open, ball(0.012), basic(0xffffff), -0.03, -0.045, 0.1);
     part(open, arc(0.14, 0.012, PI * 2), basic(INK), 0, 0, 0.02).scale.set(1, 1.02, 1);
     const lid = part(open, ball(0.148, 0, PI * 2, 0, PI / 2), skin, 0, 0, 0, 1.02, 1.05, 0.82);
     lid.userData.noInk = true;
@@ -176,10 +243,7 @@ function human3D(o) {
   // hair, hats, glasses, facial hair
   const cap = (mat, r = R * 1.07, cut = 0.42) => { const c = part(head, ball(r, 0, PI * 2, 0, PI * cut), mat, 0, 0.58, -0.02); c.rotation.x = -0.38; return c; };
   const style = o.hairStyle;
-  if (style === 'messy' || style === 'slick' || style === 'long' || style === 'bun') cap(hair);
-  if (style === 'messy') for (let i = 0; i < 9; i++) part(head, ball(0.17), hair, -0.38 + (i % 5) * 0.19, 1.02 + (i % 2) * 0.07, i < 5 ? 0.22 : -0.15, 1, 0.7, 1);
-  if (style === 'bun') part(head, ball(0.24), hair, 0, 1.17, -0.18);
-  if (style === 'long') { part(head, ball(0.55), hair, 0, 0.38, -0.2, 1.1, 1.25, 0.7); [-1, 1].forEach(s => part(head, ball(0.16), hair, s * 0.52, 0.35, 0.05, 0.8, 2.1, 1)); }
+  if (['messy', 'slick', 'long', 'bun'].includes(style)) sculptHair(head, style, hair, o.hair);
   if (style === 'grandpa') [-1, 1].forEach(s => part(head, ball(0.23), hair, s * 0.47, 0.72, -0.12));
   if (style === 'cap') { const c = std(o.capCol, 0.6); cap(c, R * 1.09, 0.38); part(head, tube(0.3, 0.3, 0.05), c, 0, 0.91, 0.46, 1.15, 1, 0.9); }
   if (o.hat === 'top') { const c = std(0x1c1a26, 0.35); part(head, tube(0.52, 0.52, 0.06), c, 0, 1.06, 0); part(head, tube(0.33, 0.33, 0.5), c, 0, 1.33, 0); }
