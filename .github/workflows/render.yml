@@ -45,7 +45,10 @@ jobs:
         run: pip install --quiet pocketsphinx numpy
       - name: Align audio & add SFX
         run: |
-          python3 align.py voice.wav script.json --tail "${{ inputs.tail }}"
+          SRC="voice.wav"
+          [ -f voice.mp3 ] && SRC="voice.mp3"
+          echo "Using audio file: $SRC"
+          python3 align.py "$SRC" script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f vo.wav vo16.wav sfx_tmp.wav words.json
       - name: Save data.js and mix.wav to repo
@@ -75,7 +78,10 @@ jobs:
         run: pip install --quiet numpy
       - name: Align Burmese phrases & add SFX
         run: |
-          python3 align_mm.py voice.wav script.json --tail "${{ inputs.tail }}"
+          SRC="voice.wav"
+          [ -f voice.mp3 ] && SRC="voice.mp3"
+          echo "Using audio file: $SRC"
+          python3 align_mm.py "$SRC" script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f vo.wav sfx_tmp.wav
       - name: Save data.js and mix.wav to repo
