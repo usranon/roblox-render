@@ -1,4 +1,4 @@
-// ==================== TOMORROW'S TOAST — FULL 3D WORLD UPGRADE (1920x1080) ====================
+// ==================== TOMORROW'S TOAST — FULL 3D CHARACTERS & WORLD (1920x1080) ====================
 const END = AUDIO_DUR + 1.0;
 const DUR = END;
 
@@ -84,7 +84,6 @@ const SIDINGS = ['#f2e8d4', '#d8e4f0', '#f4ddd0', '#e0ead8', '#eae2f2', '#f6e6be
 const BRICKS = [brickMat('#b85e4c'), brickMat('#a86854'), brickMat('#c2765a')];
 const STUCCO = [toon(0xf4f2ec), toon(0xe2e8ee), toon(0xf0eae0)];
 
-// leaf-painted volumetric foliage material (gives real organic texture on 3D trees!)
 function leafMat(base, hi, lo) {
   const tex = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -120,7 +119,7 @@ const backTileTex = canvasTex(256, 128, (g, w, h) => {
 });
 backTileTex.wrapS = backTileTex.wrapT = THREE.RepeatWrapping; backTileTex.repeat.set(4, 1.5);
 
-// ---------- volumetric 3D sculpted tree builders (ZERO flat cards!) ----------
+// ---------- volumetric 3D sculpted tree builders ----------
 function makeLeafClusterGeo(r, seed = 1) {
   let g = new THREE.IcosahedronGeometry(r, 1);
   const p = g.attributes.position, v = new V3();
@@ -143,7 +142,6 @@ function make3DTree(x, z, s = 1, type = 'green', idx = 0) {
       cn.position.y = 2.4 + i * 1.1; cn.rotation.y = i * 0.45 + idx; cn.castShadow = true; cn.receiveShadow = true; tr.add(cn);
     }
   } else {
-    // 2 angled branches
     for (const bs of [-1, 1]) {
       const br = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 1.35, 6), MAT_BARK);
       br.position.set(bs * 0.38, 2.25, 0.08 * bs); br.rotation.z = bs * -0.58; tr.add(br);
@@ -176,7 +174,6 @@ function makeHouse(x, z, ry, idx) {
   };
 
   if (style === 0) {
-    // Style 0: Classic Two-Story Colonial
     const w = 8.4, ht = 6.2, dp = 6.4;
     const b = M(RB(w, ht, dp, 0.06), 0xffffff, 0, SIDINGS[idx % SIDINGS.length]); b.position.y = ht / 2; h.add(b);
     const rf = M(new THREE.CylinderGeometry(0.1, w * 0.66, 2.8, 4), rCol, 0);
@@ -189,40 +186,34 @@ function makeHouse(x, z, ry, idx) {
     for (const wx of [-2.8, 2.8]) addWin(wx, 2.0, dp / 2 + 0.04);
     for (const wx of [-2.8, 0, 2.8]) addWin(wx, 4.6, dp / 2 + 0.04);
   } else if (style === 1) {
-    // Style 1: Cozy Red-Brick Cottage with steep gable & dormer
     const w = 7.4, ht = 4.2, dp = 6.2;
     const b = M(RB(w, ht, dp, 0.06), 0xffffff, 0, BRICKS[idx % BRICKS.length]); b.position.y = ht / 2; h.add(b);
-    const roofG = new THREE.ConeGeometry(w * 0.78, 3.6, 4);
-    const rf = M(roofG, 0x5c463c, 0); rf.rotation.y = PI / 4; rf.scale.set(1.1, 1, dp / w * 1.15); rf.position.y = ht + 1.7; h.add(rf);
-    // attic dormer
+    const rf = M(new THREE.ConeGeometry(w * 0.78, 3.6, 4), 0x5c463c, 0);
+    rf.rotation.y = PI / 4; rf.scale.set(1.1, 1, dp / w * 1.15); rf.position.y = ht + 1.7; h.add(rf);
     h.add(mkBox(1.7, 1.4, 1.6, 0xf2ece0, 0, ht + 1.1, dp / 2 - 1.1, 0.04));
     addWin(0, ht + 1.15, dp / 2 - 0.27, 0.9, 0.85, false);
     h.add(mkBox(1.1, 2.6, 1.1, 0x8e4c3e, -2.2, ht + 1.8, -0.5, 0.04));
     h.add(mkBox(1.3, 2.3, 0.16, 0x6b4428, 0, 1.2, dp / 2 + 0.05, 0.03));
     for (const wx of [-2.2, 2.2]) { addWin(wx, 2.1, dp / 2 + 0.04, 1.3, 1.2); h.add(mkBox(1.4, 0.3, 0.32, 0x6b4a30, wx, 1.38, dp / 2 + 0.18, 0.03)); }
   } else if (style === 2) {
-    // Style 2: Modern Flat-Roof Townhouse (two-tone stucco + cedar accent!)
     const w = 7.6, ht = 6.6, dp = 6.0;
     const b = M(RB(w, ht, dp, 0.04), 0xffffff, 0, STUCCO[idx % STUCCO.length]); b.position.y = ht / 2; h.add(b);
-    h.add(mkBox(w * 0.36, ht, 0.16, 0xb88050, w * 0.32, ht / 2, dp / 2 + 0.02, 0.02)); // cedar wood cladding
-    h.add(mkBox(w + 0.8, 0.34, dp + 1.1, 0x3a404e, 0, ht + 0.14, 0.3, 0.04)); // cantilevered flat roof
-    h.add(mkBox(w * 0.95, 0.22, 1.5, 0x4a5262, 0, 3.25, dp / 2 + 0.7, 0.03)); // canopy overhang
+    h.add(mkBox(w * 0.36, ht, 0.16, 0xb88050, w * 0.32, ht / 2, dp / 2 + 0.02, 0.02));
+    h.add(mkBox(w + 0.8, 0.34, dp + 1.1, 0x3a404e, 0, ht + 0.14, 0.3, 0.04));
+    h.add(mkBox(w * 0.95, 0.22, 1.5, 0x4a5262, 0, 3.25, dp / 2 + 0.7, 0.03));
     h.add(mkBox(1.3, 2.5, 0.14, 0x2f3542, 2.2, 1.3, dp / 2 + 0.06, 0.02));
     addWin(-1.6, 1.8, dp / 2 + 0.04, 3.2, 2.0, false);
     addWin(-1.2, 4.9, dp / 2 + 0.04, 3.8, 1.65, false);
   } else if (style === 3) {
-    // Style 3: Single-Story Bungalow + Attached Garage & Driveway!
     const w = 9.2, ht = 3.8, dp = 6.0;
     const b = M(RB(w, ht, dp, 0.06), 0xffffff, 0, SIDINGS[(idx + 2) % SIDINGS.length]); b.position.y = ht / 2; h.add(b);
     const rf = M(new THREE.ConeGeometry(w * 0.72, 2.5, 4), rCol, 0); rf.rotation.y = PI / 4; rf.scale.set(1.12, 1, dp / w * 1.15); rf.position.y = ht + 1.2; h.add(rf);
-    // white paneled garage door + paved driveway
     h.add(mkBox(3.1, 2.65, 0.12, 0xf6f6f2, 2.5, 1.35, dp / 2 + 0.04, 0.03));
     for (let gy = 0.65; gy < 2.5; gy += 0.62) h.add(mkBox(2.9, 0.05, 0.15, 0xc8ccd6, 2.5, gy, dp / 2 + 0.05, 0.01));
-    h.add(mkBox(3.2, 0.05, 5.2, 0xb6b8be, 2.5, 0.03, dp / 2 + 2.6, 0.01)); // driveway!
+    h.add(mkBox(3.2, 0.05, 5.2, 0xb6b8be, 2.5, 0.03, dp / 2 + 2.6, 0.01));
     h.add(mkBox(1.2, 2.25, 0.14, dCol, -1.2, 1.2, dp / 2 + 0.04, 0.03));
     addWin(-3.1, 2.0, dp / 2 + 0.04, 1.6, 1.2);
   } else {
-    // Style 4: Tall Narrow Victorian Townhome w/ round attic window
     const w = 6.4, ht = 7.1, dp = 6.4;
     const b = M(RB(w, ht, dp, 0.06), 0xffffff, 0, SIDINGS[(idx + 4) % SIDINGS.length]); b.position.y = ht / 2; h.add(b);
     h.add(mkBox(w + 0.18, 0.22, dp + 0.18, 0xffffff, 0, 3.6, 0, 0.02));
@@ -234,7 +225,6 @@ function makeHouse(x, z, ry, idx) {
     addWin(-1.5, 5.1, dp / 2 + 0.04, 1.0, 1.4); addWin(1.5, 5.1, dp / 2 + 0.04, 1.0, 1.4);
   }
 
-  // varied yard shrubs, fences & mailbox
   for (const bx of [-2.4, 2.4]) {
     const sh = new THREE.Mesh(LOBE_GEOS[(idx + (bx > 0 ? 1 : 0)) % LOBE_GEOS.length], MAT_LEAF_G[idx % MAT_LEAF_G.length]);
     sh.scale.set(0.95, 0.56, 0.65); sh.position.set(bx, 0.42, 3.7); sh.castShadow = true; h.add(sh);
@@ -290,7 +280,6 @@ skyNightObjs.add(new THREE.Mesh(SPH(5.2, 20), basic(0xf4f6ff))); skyNightObjs.ch
   skyNightObjs.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: false })));
 }
 
-// night glowing lamps + ground light pools!
 const lampGlowTex = canvasTex(128, 128, (g, w, h) => {
   const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
   gr.addColorStop(0, 'rgba(255,222,135,0.95)'); gr.addColorStop(0.32, 'rgba(255,195,95,0.38)'); gr.addColorStop(1, 'rgba(255,180,80,0)');
@@ -331,7 +320,7 @@ function setTimeOfDay(isNight, useFog = true) {
   }
 }
 
-// ---------- SHARED 400-METER NEIGHBORHOOD WORLD (front row + 2nd row + forest + skyline!) ----------
+// ---------- SHARED 400-METER NEIGHBORHOOD WORLD ----------
 const S_WORLD = new THREE.Group(); scene.add(S_WORLD);
 const streetBench = new THREE.Group();
 {
@@ -346,15 +335,13 @@ const streetBench = new THREE.Group();
     sw.position.set(0, 0.06, sz); sw.receiveShadow = true; S_WORLD.add(sw);
   }
 
-  // Front row of 5 distinct house styles down BOTH sides of the 400m street!
   let hi = 0;
   for (let x = -180; x <= 180; x += 15) {
     hi++;
     S_WORLD.add(makeHouse(x, -31.5, 0, hi));
-    if (Math.abs(x) > 12) S_WORLD.add(makeHouse(x, -4.8, PI, hi + 17));
+    if (Math.abs(x) > 16) S_WORLD.add(makeHouse(x, -4.8, PI, hi + 17));
   }
 
-  // SECOND ROW of varied houses behind BOTH sides so there is ALWAYS neighborhood depth!
   let bi = 100;
   for (let x = -165; x <= 165; x += 22) {
     bi++;
@@ -362,7 +349,6 @@ const streetBench = new THREE.Group();
     S_WORLD.add(makeHouse(x - 4, 16.0 + hash(bi + 3) * 5, PI, bi + 40));
   }
 
-  // Dense volumetric 3D woodland treeline behind BOTH rows!
   for (let x = -188; x <= 188; x += 14) {
     const tType = hash(x * 3.1) > 0.72 ? 'pink' : hash(x + 5) > 0.56 ? 'pine' : 'green';
     S_WORLD.add(make3DTree(x + (Math.abs(x) < 10 ? 9.5 : 6.0), -26.8, 0.96 + hash(x) * 0.28, tType, Math.abs(x)));
@@ -374,14 +360,12 @@ const streetBench = new THREE.Group();
     S_WORLD.add(make3DTree(x, 8.0 + hash(x + 8) * 4, 1.1 + hash(x + 5) * 0.35, hash(x + 3) > 0.6 ? 'pine' : 'green', Math.abs(x) + 31));
   }
 
-  // Distant town skyline + water tower + apartment blocks + layered rolling hills!
   const skyCols = [0x9eb2c8, 0xb0bed0, 0x8ea4bc, 0xc2ccd8];
   for (let i = -8; i <= 8; i++) {
     const bw = 9 + hash(i + 20) * 10, bh = 12 + hash(i + 30) * 18;
     const bld = M(new THREE.BoxGeometry(bw, bh, 8), skyCols[Math.abs(i) % 4], 0);
     bld.position.set(i * 22 + hash(i) * 6, bh / 2 - 1, -92 - hash(i + 5) * 20); S_WORLD.add(bld);
   }
-  // charming water tower silhouette in distance
   const wt = new THREE.Group(); wt.position.set(-28, 0, -82);
   for (const sx of [-1.4, 1.4]) for (const sz of [-1.4, 1.4]) wt.add(mkCyl(0.18, 0.24, 14, 0x627084, sx, 7, sz, 6));
   wt.add(mkCyl(3.4, 3.2, 5.2, 0xc6d4e2, 0, 16.5, 0, 14));
@@ -392,7 +376,6 @@ const streetBench = new THREE.Group();
     hl.scale.set(1.9, 0.62, 0.8); hl.position.set(i * 44, -6.0, -112 - hash(i) * 20); S_WORLD.add(hl);
   }
 
-  // parked cars along 400m street
   const carCols = [0xe65c52, 0x5c96d8, 0xf4c84c, 0x68b47c];
   for (let i = 0; i < 6; i++) {
     const cx = -95 + i * 38 + 8; if (Math.abs(cx - 4) < 18) continue;
@@ -405,7 +388,6 @@ const streetBench = new THREE.Group();
     S_WORLD.add(car);
   }
 
-  // glowing street lamps + painted GROUND pools + connecting overhead power lines!
   for (let x = -180; x <= 180; x += 14) {
     for (const lz of [-13.4, -23.6]) {
       const lp = new THREE.Group(); lp.position.set(x, 0, lz);
@@ -422,14 +404,13 @@ const streetBench = new THREE.Group();
     if (x < 180) { const wire = mkCyl(0.02, 0.02, 14.0, 0x2a2d3a, x + 7, 4.32, -13.4, 4); wire.rotation.z = PI / 2; S_WORLD.add(wire); }
   }
 
-  // bench cleanly positioned away from lamp poles
+  // bench cleanly positioned away from lamp poles (top surface y = 1.04, front edge z = -12.44)
   streetBench.position.set(6.4, 0.14, -12.8);
   streetBench.add(mkBox(2.9, 0.16, 0.72, 0xa86f42, 0, 0.82, 0, 0.04));
   streetBench.add(mkBox(2.9, 0.56, 0.12, 0xa86f42, 0, 1.32, -0.32, 0.04));
   for (const sx of [-1.2, 1.2]) for (const sz of [-0.26, 0.26]) streetBench.add(mkBox(0.12, 0.82, 0.12, 0x2d3244, sx, 0.41, sz, 0.02));
   S_WORLD.add(streetBench);
 
-  // footpath + finished front porch & lush backyard behind doorway!
   S_WORLD.add(mkBox(2.2, 0.08, 6.2, 0xd8d2c6, 0, 0.02, -9.2, 0.02));
   const porch = new THREE.Group(); porch.position.set(8.6, 0, -1.8);
   porch.add(mkBox(3.6, 0.24, 4.6, 0xc8b8a2, 0, 0.12, 0, 0.03));
@@ -443,7 +424,6 @@ const streetBench = new THREE.Group();
   }
   for (let fz = -4.5; fz <= 3.5; fz += 0.9) porch.add(mkBox(0.14, 1.15, 0.12, 0xf6f2e8, 3.8, 0.58, fz, 0.02));
   porch.add(mkBox(0.10, 0.10, 8.2, 0xf6f2e8, 3.8, 0.85, -0.5, 0.02));
-  // backyard garden shed + lush trees right behind doorway view!
   porch.add(mkBox(2.8, 2.6, 2.4, 0x9ea8b8, 6.6, 1.3, 1.4, 0.04));
   const sr = M(new THREE.ConeGeometry(2.3, 1.3, 4), 0x8e4c3e, 0); sr.rotation.y = PI / 4; sr.position.set(6.6, 3.2, 1.4); porch.add(sr);
   porch.add(make3DTree(6.8, -2.5, 1.05, 'green', 9));
@@ -585,14 +565,14 @@ const kitchenDoorPivot = new THREE.Group();
   S_KITCHEN.add(mkBox(1.5, 0.85, 0.12, 0x2e3444, -3.5, 0.78, -4.62, 0.03));
 }
 
-// ---------- EXACT theZia Ai LIT CAST ----------
+// ---------- TRUE 3D theZia Ai CAST ----------
 const BOY = human({ name: 'boy', skin: 0xffffff, shirt: 0xe64438, zipper: true, pants: 0x3b4868, shoe: 0x313a58, hairStyle: 'bald', scarf: 0x4ca6ef, small: true });
 const GRANDPA = human({ name: 'grandpa', skin: 0xffffff, shirt: 0xf4ecd6, vest: 0x5a8c60, pants: 0x4c4854, shoe: 0x3a3234, hair: 0xe2e4ec, hairStyle: 'grandpa', beard: 0xf4f4f8, scarf: 0x4ca6ef, faceDef: { brow: 'grandpa', eyes: 'normal', mouth: 'flat', my: 158 } });
 const NEIGHBOR = human({ name: 'neighbor', skin: 0xffffff, shirt: 0x7e5cb8, pants: 0x4a4864, shoe: 0x34324c, hairStyle: 'headscarf', scarfCol: 0x2a8f7a });
 const HERO_CAST = [BOY, GRANDPA, NEIGHBOR];
 HERO_CAST.forEach(a => scene.add(a.root));
 
-// ---------- CRISP FLAT-2D OUTLINED PROPS ----------
+// ---------- CRISP OUTLINED PROPS ----------
 const PUPPY = mkCard(1.06, 0.92, 260, 230, (g) => {
   outlineShape(g, () => { g.beginPath(); g.ellipse(66, 128, 28, 16, -0.6, 0, 2 * PI); }, '#c88648', DEF_OUT, 10);
   outlineShape(g, () => { g.beginPath(); g.ellipse(130, 148, 72, 54, 0, 0, 2 * PI); }, '#d99a5c', DEF_OUT, 11);
@@ -624,7 +604,8 @@ function makeToast(line1, line2 = '') {
   return mkCard(0.98, 1.00, 380, 390, (g, w, h) => {
     outlineShape(g, () => {
       g.beginPath(); g.moveTo(52, 122); g.quadraticCurveTo(26, 36, 190, 38);
-      g.quadraticCurveTo(354, 36, 328, 122); g.lineTo(314, 352); g.quadraticCurveTo(190, 366, 66, 352); g.closePath();
+      g.quadraticCurveTo(354, 36, 328, 122); g.lineTo(314, 352);
+      g.quadraticCurveTo(190, 366, 66, 352); g.closePath();
     }, '#eab870', '#8c5428', 18, () => { g.strokeStyle = 'rgba(130,78,30,0.18)'; g.lineWidth = 22; g.strokeRect(48, 56, w - 96, h - 104); });
     if (line1) {
       g.fillStyle = '#4a2810'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -680,7 +661,7 @@ function drawColdPuff(p3, t) {
   octx.beginPath(); octx.arc(x + ph * 34, y - ph * 14, 10 + ph * 14, 0, 2 * PI); octx.fill(); octx.restore();
 }
 
-// ---------- reset & snappy storyboard (ALL props upright & hugged cleanly!) ----------
+// ---------- reset & snappy storyboard (3D characters, true seated knees, upright props!) ----------
 function hideAll() {
   reset();
   S_WORLD.visible = true; S_KITCHEN.visible = true;
@@ -694,7 +675,7 @@ function hideAll() {
 const S = (t0, t1, fn) => [t0, t1, fn];
 const SHOTS = [
   S(0.00, 2.30, (k) => {
-    put(TOASTER, 0.0, 1.80, -1.2); put(BOY, -1.2, 0.28, -2.0, 0, 0.88);
+    put(TOASTER, 0.0, 1.80, -1.2); put(BOY, -1.2, 0.30, -2.05, 0, 0.88);
     BOY.pose({ sit: true }); BOY.face({ eyes: 'normal', mouth: 'flat' });
     return panCam([0.4, 2.9, 5.2], [0.0, 2.55, 3.9], [0, 2.6, -6.5], [0, 2.25, -4.0], k, 42);
   }),
@@ -708,9 +689,8 @@ const SHOTS = [
     put(TOAST_TUE, 0.0, bounce, -1.26);
     return { cam: panCam([0.0, 2.4, 1.85], [0.0, 2.48, 1.32], [0.0, 2.2, -1.2], [0.0, 2.42, -1.2], k, 34), ov: () => drawSteam(W / 2, H * 0.30, t, 4) };
   }),
-  // Eating cereal — SPOON held upright clearly right above bowl!
   S(5.61, 9.11, (k, t) => {
-    put(CEREAL, 0.36, 1.58, -0.78); put(BOY, -0.18, 0.32, -1.72, 0, 0.88);
+    put(CEREAL, 0.36, 1.58, -0.78); put(BOY, -0.18, 0.32, -1.78, 0, 0.88);
     BOY.face({ eyes: 'normal', mouth: 'flat', brow: 'flat' });
     const eat = Math.sin(t * 4.5) * 0.14;
     BOY.pose({ sit: true, aLz: 0.26, eL: -1.1 + eat, aRz: 0.14 });
@@ -719,77 +699,76 @@ const SHOTS = [
   }),
   S(9.11, 11.40, (k) => {
     put(TOASTER, 0.65, 1.80, -1.1); put(TOAST_TUE, 0.65, 2.52, -1.16);
-    put(BOY, -0.85, 0.32, -1.72, 0, 0.88); BOY.pose({ sit: true }); BOY.face({ eyes: 'normal', mouth: 'flat', brow: 'arch' });
+    put(BOY, -0.85, 0.32, -1.78, 0, 0.88); BOY.pose({ sit: true }); BOY.face({ eyes: 'normal', mouth: 'flat', brow: 'arch' });
     return panCam([-0.3, 2.6, 3.6], [0.2, 2.5, 2.7], [0.0, 2.25, -1.4], [0.35, 2.35, -1.2], k, 36);
   }),
   S(11.40, 13.86, (k, t) => {
     put(TOASTER, 0.0, 1.80, -1.1); put(TOAST_TUE, 0.0, 2.52, -1.16);
     return { cam: panCam([0.0, 2.5, 1.75], [0.0, 2.55, 1.28], [0.0, 2.48, -1.16], [0.0, 2.5, -1.16], k, 32), ov: () => drawSteam(W / 2, H * 0.25, t, 3) };
   }),
-  // 400m sunlit street showing 5 distinct house styles, volumetric 3D trees, back row + skyline!
   S(13.86, 16.81, (k) => {
     S_KITCHEN.visible = false; setTimeOfDay(false, true);
     return panCam([-14, 3.8, -16], [4, 4.2, -15], [16, 5.4, -28], [18, 5.8, -28], k, 46);
   }),
-  // Boy sighs holding upright spare scarf clearly above table!
   S(16.81, 20.25, (k) => {
-    put(BOY, 0.0, 0.34, -1.65, 0, 0.88); BOY.scarf.visible = true;
+    put(BOY, 0.0, 0.34, -1.72, 0, 0.88); BOY.scarf.visible = true;
     BOY.face({ eyes: 'closed', mouth: 'flat', brow: 'sad' });
     BOY.pose({ sit: true, aRz: 0.34, eR: -0.95, aLz: 0.18 });
-    put(SCARF_PROP, -0.45, 1.72, -1.15);
+    put(SCARF_PROP, -0.45, 1.72, -1.12);
     return panCam([-0.2, 2.45, 3.2], [0.1, 2.35, 2.45], [0.0, 2.1, -1.5], [0.0, 2.1, -1.5], k, 34);
   }),
-  // Night 400m street with warm glowing street lamps + ground light pools!
+  // Night walk — Boy faces walking direction (PI/2) showing crisp 3D head & sculpted back hoodie hood!
   S(20.25, 24.72, (k, t) => {
     S_KITCHEN.visible = false; setTimeOfDay(true, true);
     const bx = lerp(-9.0, 1.5, k);
-    put(BOY, bx, 0.14, -12.6, 0.10, 0.84); BOY.scarf.visible = true;
-    BOY.pose({ lL: Math.sin(t * 8) * 0.35, lR: -Math.sin(t * 8) * 0.35, aLz: 0.22 + Math.sin(t * 8) * 0.2, aRz: 0.22 - Math.sin(t * 8) * 0.2, eL: -0.2, eR: -0.2, y: Math.abs(Math.sin(t * 8)) * 0.04 });
+    put(BOY, bx, 0.14, -12.6, PI / 2, 0.84); BOY.scarf.visible = true;
+    BOY.pose({ lL: Math.sin(t * 8) * 0.38, lR: -Math.sin(t * 8) * 0.38, aLx: Math.sin(t * 8) * 0.28, aRx: -Math.sin(t * 8) * 0.28, eLx: -0.25, eRx: -0.25, y: Math.abs(Math.sin(t * 8)) * 0.04 });
     return panCam([bx - 5.2, 2.8, -18.5], [bx - 3.2, 2.5, -18.0], [bx + 3.2, 2.2, -13.5], [bx + 4.8, 2.1, -13.2], k, 42);
   }),
-  // Grandpa shivering on bench (bent-knee seated, zero pole behind head!)
+  // Grandpa shivering — TRUE 3D bent knees resting ON bench top (z=-12.82), shins hanging strictly IN FRONT!
   S(24.72, 27.79, (k, t) => {
     S_KITCHEN.visible = false; setTimeOfDay(true, true);
-    put(GRANDPA, 6.4, 0.26, -12.68); GRANDPA.scarf.visible = false;
+    put(GRANDPA, 6.4, 0.24, -12.82); GRANDPA.scarf.visible = false;
     GRANDPA.face({ eyes: 'closed', mouth: 'wavy', brow: 'grandpa' });
     GRANDPA.pose({ sit: true, aLz: 0.22, eL: -1.35 + Math.sin(t * 28) * 0.05, aRz: 0.22, eR: -1.35 + Math.cos(t * 26) * 0.05, tz: Math.sin(t * 24) * 0.025 });
-    return { cam: panCam([4.8, 2.4, -7.2], [5.7, 2.2, -8.4], [6.4, 1.85, -12.6], [6.4, 1.95, -12.6], k, 36), ov: () => drawColdPuff(new V3(6.6, 2.05, -12.5), t) };
+    return { cam: panCam([4.8, 2.4, -7.2], [5.7, 2.2, -8.4], [6.4, 1.85, -12.6], [6.4, 1.95, -12.6], k, 36), ov: () => drawColdPuff(new V3(6.6, 2.05, -12.3), t) };
   }),
-  // Handing spare scarf UPRIGHT between Boy and Grandpa!
+  // Handing spare scarf cleanly to Grandpa on the bench!
   S(27.79, 30.09, (k) => {
     S_KITCHEN.visible = false; setTimeOfDay(true, true);
-    put(BOY, 4.95, 0.14, -12.3, 0, 0.84); BOY.scarf.visible = true;
-    put(GRANDPA, 6.4, 0.26, -12.68); GRANDPA.scarf.visible = k > 0.50;
+    put(BOY, 4.65, 0.14, -12.1, 0.25, 0.84); BOY.scarf.visible = true;
+    put(GRANDPA, 6.4, 0.24, -12.82); GRANDPA.scarf.visible = k > 0.50;
     BOY.face({ eyes: 'happy', mouth: 'smile' }); GRANDPA.face({ eyes: 'happy', mouth: 'smile', brow: 'grandpa' });
     BOY.pose({ aLz: 0.85, eL: -0.22, aRz: 0.16 }); GRANDPA.pose({ sit: true, aRz: 0.45, eR: -0.55 });
-    if (k <= 0.50) put(SCARF_PROP, lerp(5.4, 6.0, k / 0.5), 1.48, -12.1);
+    if (k <= 0.50) put(SCARF_PROP, lerp(5.2, 5.95, k / 0.5), 1.48, -12.02);
     return panCam([5.5, 2.3, -7.4], [5.7, 2.2, -8.2], [5.7, 1.85, -12.5], [5.7, 1.85, -12.5], k, 36);
   }),
   S(30.09, 34.41, (k, t) => {
     put(TOASTER, 0.0, 1.80, -1.1); put(TOAST_WED, 0.0, lerp(1.9, 2.52, ease(Math.min(1, k * 2.5))), -1.16);
     return { cam: panCam([0.0, 2.5, 1.85], [0.0, 2.52, 1.28], [0.0, 2.48, -1.16], [0.0, 2.5, -1.16], k, 32), ov: () => drawSteam(W / 2, H * 0.26, t, 3) };
   }),
+  // Sunlit day walk — facing walking direction (PI/2)!
   S(34.41, 37.82, (k, t) => {
     S_KITCHEN.visible = false; setTimeOfDay(false, true);
     const bx = lerp(-24, -6, k);
-    put(BOY, bx, 0.14, -12.4, 0, 0.84);
-    BOY.pose({ lL: Math.sin(t * 9) * 0.35, lR: -Math.sin(t * 9) * 0.35, aLz: 0.22 + Math.sin(t * 9) * 0.18, aRz: 0.22 - Math.sin(t * 9) * 0.18, y: Math.abs(Math.sin(t * 9)) * 0.04 });
+    put(BOY, bx, 0.14, -12.4, PI / 2, 0.84);
+    BOY.pose({ lL: Math.sin(t * 9) * 0.38, lR: -Math.sin(t * 9) * 0.38, aLx: Math.sin(t * 9) * 0.28, aRx: -Math.sin(t * 9) * 0.28, eLx: -0.25, eRx: -0.25, y: Math.abs(Math.sin(t * 9)) * 0.04 });
     return panCam([bx + 4.8, 2.8, -19.2], [bx + 5.8, 2.5, -18.4], [bx, 1.7, -12.4], [bx + 1.5, 1.7, -12.4], k, 42);
   }),
-  // Boy catches Puppy and HUGS IT UPRIGHT right in front of his chest!
+  // Boy catches Puppy cleanly OFF THE BENCH on open sidewalk!
   S(37.82, 41.34, (k, t) => {
     S_KITCHEN.visible = false; setTimeOfDay(false, true);
-    put(BOY, 6.2, 0.14, -12.2, 0, 0.84);
+    put(BOY, 1.4, 0.14, -12.1, 0, 0.84);
     if (k < 0.45) {
-      const px = lerp(9.0, 6.7, k / 0.45);
-      put(PUPPY, px, 0.52 + Math.abs(Math.sin(t * 16)) * 0.14, -12.05);
+      const px = lerp(4.2, 1.9, k / 0.45);
+      put(PUPPY, px, 0.52 + Math.abs(Math.sin(t * 16)) * 0.14, -11.95);
       BOY.face({ eyes: 'wide', mouth: 'o' }); BOY.pose({ aLz: 0.75, eL: -0.25, aRz: 0.75, eR: -0.25 });
     } else {
       BOY.face({ eyes: 'happy', mouth: 'smile', blush: true });
       BOY.pose({ aLz: 0.26, eL: -1.25, aRz: 0.26, eR: -1.25 });
-      put(PUPPY, 6.2, 1.16, -12.02);
+      put(PUPPY, 1.4, 1.18, -11.68);
     }
-    return panCam([7.0, 2.1, -6.8], [6.4, 2.0, -7.8], [6.8, 1.3, -12.2], [6.2, 1.45, -12.2], k, 36);
+    return panCam([2.2, 2.1, -6.8], [1.6, 2.0, -7.8], [2.0, 1.3, -12.2], [1.4, 1.45, -12.2], k, 36);
   }),
   S(41.34, 45.12, (k, t) => {
     put(TOASTER, 0.0, 1.80, -1.1); put(TOAST_BLANK, 0.0, lerp(1.9, 2.52, ease(Math.min(1, k * 2.5))), -1.16);
@@ -797,7 +776,7 @@ const SHOTS = [
   }),
   S(45.12, 48.51, (k, t) => {
     put(TOASTER, 0.42, 1.80, -1.25); put(TOAST_BLANK, 0.42, 2.52, -1.31);
-    put(BOY, -0.58, 0.32, -1.48, 0, 0.88);
+    put(BOY, -0.58, 0.32, -1.55, 0, 0.88);
     BOY.face({ eyes: 'normal', mouth: 'flat', brow: 'flat' });
     const tap = Math.max(0, Math.sin(t * 10)) * 0.22;
     BOY.pose({ sit: true, aLz: 1.18 - tap, eL: -0.18, aRz: 0.16 });
@@ -807,42 +786,42 @@ const SHOTS = [
     kitchenDoorPivot.rotation.y = 0;
     return shakeCam(cam([2.2, 2.4, -1.2], [6.8, 2.3, -1.8], 36), 0.09 * Math.max(0, Math.sin(t * 22)), t);
   }),
-  // Open doorway -> Neighbor hugging UPRIGHT Puppy w/ shed & lush 3D trees behind!
+  // Open doorway -> Neighbor hugging Puppy with open bright backyard behind!
   S(51.00, 53.59, (k) => {
     kitchenDoorPivot.rotation.y = -ease(Math.min(1, k * 2.4)) * 1.45;
     put(NEIGHBOR, 7.9, 0.24, -1.8, -PI / 2);
     NEIGHBOR.face({ eyes: 'happy', mouth: 'smile', blush: true });
     NEIGHBOR.pose({ aLz: 0.24, eL: -1.22, aRz: 0.24, eR: -1.22 });
-    put(PUPPY, 7.56, 1.38, -1.8, -PI / 2);
+    put(PUPPY, 7.42, 1.38, -1.8, -PI / 2);
     return panCam([2.2, 2.45, -1.4], [3.3, 2.35, -1.5], [8.2, 2.0, -1.8], [8.2, 2.0, -1.8], k, 38);
   }),
-  // Open doorway -> Grandpa hugging UPRIGHT plate of warm golden Waffles!
+  // Open doorway -> Grandpa hugging warm golden Waffles!
   S(53.59, 56.33, (k, t) => {
     kitchenDoorPivot.rotation.y = -1.45;
     put(GRANDPA, 7.9, 0.24, -1.8, -PI / 2); GRANDPA.scarf.visible = true;
     GRANDPA.face({ eyes: 'happy', mouth: 'grin', brow: 'grandpa', blush: true });
     GRANDPA.pose({ aLz: 0.24, eL: -1.22, aRz: 0.24, eR: -1.22 });
-    put(WAFFLES, 7.52, 1.62, -1.8, -PI / 2);
+    put(WAFFLES, 7.38, 1.62, -1.8, -PI / 2);
     return { cam: panCam([2.4, 2.4, -1.4], [3.5, 2.35, -1.5], [8.2, 2.0, -1.8], [8.2, 2.0, -1.8], k, 36), ov: () => drawSteam(W * 0.50, H * 0.52, t, 3) };
   }),
   S(56.33, 58.60, (k) => {
-    put(BOY, 0.0, 0.32, -1.65, 0, 0.88);
+    put(BOY, 0.0, 0.32, -1.72, 0, 0.88);
     BOY.face({ eyes: 'happy', mouth: 'smile', blush: true, brow: 'up' });
     return fit(headBox(BOY), { yaw: 0.04, pitch: 0.02, zoom: 1.28 });
   }),
-  // Finale — ALL upright props, hugged gently, ZERO poles behind heads, rich 3D world behind!
+  // Finale — Neighbor seated cleanly ON bench top with true 3D bent knees, Grandpa hugging Waffles!
   S(58.60, END, (k) => {
     S_KITCHEN.visible = false; setTimeOfDay(false, true);
     put(GRANDPA, 4.1, 0.14, -12.6); GRANDPA.scarf.visible = true;
     GRANDPA.face({ eyes: 'happy', mouth: 'smile', brow: 'grandpa', blush: true });
     GRANDPA.pose({ aLz: 0.24, eL: -1.22, aRz: 0.24, eR: -1.22 });
-    put(WAFFLES, 4.1, 1.52, -12.42);
+    put(WAFFLES, 4.1, 1.56, -12.14);
     put(BOY, 5.25, 0.14, -12.35, 0, 0.84);
     BOY.face({ eyes: 'happy', mouth: 'smile', blush: true });
-    put(NEIGHBOR, 6.6, 0.26, -12.68);
+    put(NEIGHBOR, 6.6, 0.24, -12.82);
     NEIGHBOR.face({ eyes: 'happy', mouth: 'smile', blush: true });
     NEIGHBOR.pose({ sit: true, aLz: 0.24, eL: -1.22, aRz: 0.24, eR: -1.22 });
-    put(PUPPY, 6.6, 1.18, -12.50);
+    put(PUPPY, 6.6, 1.28, -12.30);
     return panCam([5.35, 2.2, -6.4], [5.35, 3.0, -3.4], [5.35, 1.85, -12.6], [5.35, 2.2, -14.8], k, 40);
   }),
 ];
