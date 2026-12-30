@@ -445,7 +445,7 @@ const radial = rgb => canvasTex(128, 128, (g, w, h) => {
 });
 const haloMat = new THREE.SpriteMaterial({ map: radial('255,210,130'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 const poolMat = new THREE.MeshBasicMaterial({ map: radial('255,200,120'), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
-const nightOnly = [];
+const nightOnly = [], dayOnly = [];
 
 function addLamp(parent, x, z, withLight = false) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
@@ -492,19 +492,24 @@ function makeHouse(wallCol, roofCol) {
 
 function buildStreet(set) {
   const flat = (w, d, col, x, y, z = 0, h = 0.08) => { const m = part(set, new THREE.BoxGeometry(w, h, d), std(col, 0.95), x, y, z); m.castShadow = false; return m; };
-  flat(300, STREET_LEN + 40, 0x6fa552, 0, -0.06);
-  flat(8.5, STREET_LEN, 0x4a4d55, 0, 0.04);
+  flat(700, STREET_LEN + 140, 0xffffff, 0, -0.06).material = std(0xffffff, 1, { map: grain('#6c8a4c', ['#5b7940', '#7e9856', '#8a9a5e', '#55703c'], 90, 110) });
+  flat(8.5, STREET_LEN, 0xffffff, 0, 0.04).material = std(0xffffff, 0.85, { map: grain('#55575c', ['#43454a', '#696b70', '#7b7c80', '#3a3c41'], 2, 160) });
   [-1, 1].forEach(s => { flat(2.2, STREET_LEN, 0xb9b7b1, s * 5.55, 0.07); flat(0.22, STREET_LEN, 0xdcdad3, s * 4.35, 0.09, 0, 0.14); });
   for (let z = -STREET_LEN / 2 + 2; z < STREET_LEN / 2; z += 3.4) flat(0.22, 1.8, 0xf4f2e8, 0, 0.09, z, 0.01);
   const walls = [0xe9dcc3, 0xd8c3b0, 0xc3d3dc, 0xead9a8, 0xd5ddc8], roofs = [0x8c3f36, 0x45505e, 0x6d4a3a];
   let n = 0;
   for (let z = -STREET_LEN / 2 + 8; z < STREET_LEN / 2; z += 11) [-1, 1].forEach(s => {
-    const house = makeHouse(walls[n % 5], roofs[n % 3]); n++;
+    const shop = n % 5 === 3, house = shop ? makeShop(walls[n % 5], roofs[n % 3], n) : makeHouse(walls[(n * 3) % 5], roofs[(n * 7) % 3]);
+    if (!shop) {
+      house.scale.set(0.88 + hash(n) * 0.25, 0.85 + hash(n + 1) * 0.4, 1);
+      if (n % 3 === 0) { bx3(house, 2.6, 2.4, 3.6, walls[(n + 2) % 5], 3.8, 1.2, -0.3); bx3(house, 2.9, 0.22, 3.9, roofs[n % 3], 3.8, 2.5, -0.3); bx3(house, 2.1, 1.8, 0.1, 0x8d9096, 3.8, 0.95, 1.52); }
+      if (n % 3 === 1) { bx3(house, 1.5, 1.2, 1.4, walls[n % 5], -1.2, 5.6, 1.3); bx3(house, 1.8, 0.16, 1.7, roofs[n % 3], -1.2, 6.3, 1.3); part(house, new THREE.BoxGeometry(0.8, 0.7, 0.06), glowWin, -1.2, 5.65, 2.03); }
+      bx3(house, 1.2, 0.04, 3.4, 0xaaa59a, 0, 0.04, 4.4);
+      for (let k = 0; k < 10; k++) part(house, ball(0.3 + hash(n + k) * 0.25), std([0x46683a, 0x5b7c44][k % 2], 1), (k < 5 ? -2.6 : 1.1) + (k % 5) * 0.38, 0.3, 2.85);
+    }
+    n++;
     house.position.set(s * 12.5, 0, z); house.rotation.y = -s * PI / 2; set.add(house);
     if (Math.abs(z) > 60) house.traverse(m => m.castShadow = false);
-    const tz = z + 5.5;
-    part(set, tube(0.18, 0.26, 2.2), std(0x6b4a34, 0.95), s * 8.2, 1.1, tz);
-    [[0, 3.0, 1.15], [0.6, 2.7, 0.8], [-0.55, 2.8, 0.85]].forEach(([dx, y, r]) => part(set, ball(r), std(0x4f8a3c, 0.95), s * 8.2 + dx, y, tz));
   });
   for (let z = -STREET_LEN / 2 + 10, i = 0; z < STREET_LEN / 2; z += 22, i++) addLamp(set, (i % 2 ? 1 : -1) * 5.9, z, Math.abs(z + 4) < 24);
 }
@@ -531,11 +536,12 @@ const setMood = k => {
   setSkyBg(...(BG_PRESETS[k] || BG_PRESETS.bright));
   const night = ['night', 'storm', 'rain', 'dawn'].includes(k), day = !night && k !== 'fire';
   nightOnly.forEach(o => o.visible = night);
+  dayOnly.forEach(o => o.visible = day);
   glowBulb.emissiveIntensity = night ? 2.2 : 0.15;
   glowWin.emissiveIntensity = night ? 0.9 : 0;
   sunDisc.visible = k === 'bright';
   if (day) hemi.groundColor.set(0x8c8c90);
-  scene.fog = k === 'bright' ? new THREE.Fog(0xcfe6fb, 70, 420) : null;
+  scene.fog = k === 'bright' ? new THREE.Fog(0xc3d3e0, 90, 520) : null;
   const dark = ['night', 'storm', 'rain'].includes(k);
   rimU.value.setRGB(...(dark ? [0.4, 0.65, 1.25] : [0.22, 0.15, 0.08]));
   if (day) { sun.color.set(0xffd6a0); sun.intensity = 2.4; hemi.color.set(0xd9d4ff); hemi.groundColor.set(0x76658f); sun.position.set(-14, 17, 13); }
@@ -641,6 +647,111 @@ function shelf(s, x, z) {
   bx3(s, 2.4, 3.8, 0.5, 0x7a5236, x, 1.9, z);
   for (let r = 0; r < 4; r++) { bx3(s, 2.25, 0.08, 0.7, 0x9a6b47, x, 0.3 + r * 0.9, z + 0.08); for (let i = 0; i < 10; i++) bx3(s, 0.15, 0.45 + hash(r * 11 + i) * 0.28, 0.4, [0x9c3d3d, 0x3d5f8c, 0x4f7a52, 0xc9a54a][(r + i) % 4], x - 0.96 + i * 0.21, 0.62 + r * 0.9, z + 0.25); }
 }
+// ---------- dense, varied neighbourhood ----------
+function grain(base, dots, rx, ry) {
+  const t = canvasTex(256, 256, g => {
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5000; i++) { g.fillStyle = dots[i % dots.length]; g.fillRect(hash(i) * 256, hash(i + 9000) * 256, 1 + hash(i + 3) * 2, 1 + hash(i + 5) * 2); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t;
+}
+function inst(set, geo, mat, list, shadow = false) {
+  const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(), c = new THREE.Color();
+  list.forEach(([x, y, z, sx = 1, sy = 1, sz = 1, col, ry = 0], i) => {
+    o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(0, ry, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    if (col !== undefined) m.setColorAt(i, c.set(col));
+  });
+  m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; set.add(m); return m;
+}
+function car(set, x, z, col, ry) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(1.05); set.add(g);
+  const paint = std(col, 0.2, { metalness: 0.55 }), glass = std(0x1b2a3a, 0.05, { metalness: 0.85 });
+  shell(g, [[-2.1, 0.45], [2.1, 0.45], [2.15, 1.05], [1.2, 1.25], [-1.55, 1.3], [-2.1, 1.1]], 1.9, paint);
+  shell(g, [[-1.45, 1.3], [-0.95, 2.05], [0.45, 2.05], [1.2, 1.28]], 1.72, paint);
+  [[[-1.3, 1.4], [-0.9, 1.93], [-0.28, 1.93], [-0.28, 1.4]], [[-0.14, 1.4], [-0.14, 1.93], [0.4, 1.93], [0.95, 1.4]]].forEach(p => shell(g, p, 1.84, glass));
+  [-1.35, 1.35].forEach(wx => [-0.93, 0.93].forEach(wz => wheel(g, wx, wz, 0.42)));
+  [-0.6, 0.6].forEach(wz => { part(g, RB(0.08, 0.18, 0.4, 0.03), std(0xfff4d0, 0.1), 2.2, 0.9, wz); part(g, RB(0.08, 0.18, 0.4, 0.03), std(0xb02a25, 0.2), -2.15, 0.95, wz); });
+}
+function leafGeo() {
+  const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new V3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + 0.22 * Math.sin(v.x * 9) * Math.sin(v.y * 11 + 1) * Math.sin(v.z * 10 + 2)); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+}
+function streetDetail(set) {
+  const trunks = [], leaves = [], blocks = [], tops = [], wins = [], tufts = [], posts = [];
+  const tree = (x, z, h, i) => {
+    trunks.push([x, h * 0.3, z, 1, h * 0.6, 1]);
+    for (let j = 0; j < 8; j++) leaves.push([x + (hash(i + j) - 0.5) * h * 0.34, h * (0.58 + hash(i + j + 30) * 0.38), z + (hash(i + j + 60) - 0.5) * h * 0.34, h * 0.15, h * 0.13, h * 0.15, [0x45663a, 0x557844, 0x3b5a36, 0x6a8448][(i + (j % 2)) % 4]]);
+  };
+  for (let z = -340, i = 0; z < 340; z += 7.5, i++) [-1, 1].forEach(s => {
+    const n = i * 2 + (s > 0 ? 1 : 0);
+    tree(s * (8 + hash(n) * 0.6), z + hash(n + 1) * 3, 6.5 + hash(n + 2) * 3.5, n * 11);
+    tree(s * (19 + hash(n + 3) * 5), z + 3, 8 + hash(n + 4) * 6, n * 13);
+    const h = 4 + hash(n + 5) * 5, x = s * (29 + hash(n + 6) * 6);
+    blocks.push([x, h / 2, z, 6, h, 6, [0xc9b9a0, 0xa9b3b8, 0xb89585, 0xd6cfc0][n % 4]]);
+    tops.push([x, h + 1.2, z, 4.6, 2.4, 4.6, [0x7a4a40, 0x4c5560, 0x6b5545][n % 3], PI / 4]);
+    for (let y = 1.4; y < h - 0.6; y += 1.8) for (let k = -1; k <= 1; k++) wins.push([x - s * 3.03, y, z + k * 1.7, 0.08, 0.9, 0.8]);
+    if (i % 2 === 0) { const th = 10 + hash(n + 7) * 22; blocks.push([s * (58 + hash(n + 8) * 30), th / 2, z, 9, th, 11, [0x8796a8, 0x9aa7b5, 0xa89d96][n % 3]]); }
+    tree(s * (45 + hash(n + 9) * 8), z + 1, 9 + hash(n + 10) * 5, n * 17);
+  });
+  for (let i = 0; i < 1800; i++) { const s = i % 2 ? 1 : -1; tufts.push([s * (6.9 + hash(i) * 8), 0.12, (hash(i + 2) - 0.5) * 220, 0.1, 0.22 + hash(i + 3) * 0.2, 0.1, [0x55753f, 0x6d8c48, 0x7f9650][i % 3]]); }
+  for (let z = -110; z < 110; z += 0.8) if ((z + 110) % 11 > 2) [-1, 1].forEach(s => posts.push([s * 7.2, 0.55, z, 0.08, 1.1, 0.14]));
+  const white = std(0xffffff, 0.95);
+  inst(set, tube(0.17, 0.32, 1), std(0x5d4637, 1), trunks, true);
+  inst(set, leafGeo(), white, leaves, true);
+  inst(set, new THREE.BoxGeometry(1, 1, 1), white, blocks);
+  inst(set, new THREE.ConeGeometry(1, 1, 4), white, tops);
+  inst(set, new THREE.BoxGeometry(1, 1, 1), glowWin, wins);
+  inst(set, new THREE.ConeGeometry(1, 1, 5), white, tufts);
+  inst(set, new THREE.BoxGeometry(1, 1, 1), std(0xe4ded2, 0.8), posts);
+  [-1, 1].forEach(s => [0.4, 0.85].forEach(y => bx3(set, 0.06, 0.09, 220, 0xe4ded2, s * 7.2, y, 0)));
+  // hills on the horizon
+  const hills = [];
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; hills.push([s * (125 + hash(i) * 40), -4, -360 + i * 29, 45, 16 + hash(i + 1) * 20, 45, [0x6f8a6a, 0x7d93a0, 0x5f7c62][i % 3]]); }
+  for (let i = 0; i < 9; i++) hills.push([-200 + i * 50, -5, i % 2 ? 400 : -400, 45, 20 + hash(i + 40) * 18, 40, 0x728c86]);
+  inst(set, ball(1), white, hills);
+  // road wear, parked cars and street furniture (kept clear of the ride cameras)
+  for (let i = 0; i < 90; i++) { const m = bx3(set, 0.04, 0.004, 0.6 + hash(i) * 2, 0x2b2d32, (hash(i + 1) - 0.5) * 7.6, 0.086, (hash(i + 2) - 0.5) * 160, 1, 0.002); m.rotation.y = (hash(i + 3) - 0.5) * 1.2; }
+  for (let z = -100; z < 100; z += 23) { cy3(set, 0.55, 0.02, 0x35383f, 1.7, 0.09, z, 0.5); for (let k = -3; k <= 3; k++) bx3(set, 0.55, 0.01, 2.6, 0xd9d6cc, k * 1.1, 0.09, z + 8 + (z > -30 && z < 20 ? 40 : 0), 0.9, 0.004); }
+  [-86, -64, -45, -27, 21, 33, 52, 71, 95].forEach((z, i) => car(set, (i % 2 ? 1 : -1) * 3.15, z, [0x8c2f2a, 0xd9dbdd, 0x2f3f55, 0x6d7276, 0x2f5a4c][i % 5], PI / 2));
+  for (let z = -105, i = 0; z < 110; z += 30, i++) {
+    cy3(set, 0.13, 10, 0x4d3b2c, -6.9, 5, z, 1); bx3(set, 1.8, 0.14, 0.14, 0x4d3b2c, -6.9, 9.6, z);
+    [-7.6, -6.2].forEach(x => bx3(set, 0.03, 0.03, 30, 0x222428, x, 9.65, z + 15));
+  }
+  for (let z = -94, i = 0; z < 100; z += 17, i++) {
+    const s = i % 2 ? 1 : -1;
+    if (Math.abs(z) < 14) continue;
+    cy3(set, 0.2, 0.65, 0xb03a30, s * 5, 0.45, z, 0.4); part(set, ball(0.22), std(0xb03a30, 0.4), s * 5, 0.8, z);
+    bx3(set, 0.8, 1.3, 0.8, i % 3 ? 0x3d5c46 : 0x35506e, s * 6.2, 0.8, z + 4);
+    cy3(set, 0.05, 2.8, 0x8d9299, -s * 4.9, 1.4, z + 7); bx3(set, 0.08, 0.8, 0.8, 0x2f64a8, -s * 4.9, 3.0, z + 7);
+  }
+  for (let i = 0; i < 16; i++) {
+    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: radial('255,255,255'), transparent: true, opacity: 0.75, depthWrite: false, fog: false }));
+    c.position.set((hash(i) - 0.5) * 520, 50 + hash(i + 1) * 60, (i % 2 ? 1 : -1) * (280 + hash(i + 2) * 100)); c.scale.set(90 + hash(i + 3) * 60, 24, 1); set.add(c); dayOnly.push(c);
+  }
+}
+// corner shop so the row of houses is not all one design
+function makeShop(wallCol, accent, i) {
+  const g = new THREE.Group(), box = (w, h, d, c, x, y, z) => bx3(g, w, h, d, c, x, y, z, 0.8);
+  box(6, 6.4, 4.4, wallCol, 0, 3.2, 0); box(6.3, 0.35, 4.7, 0xd8d2c4, 0, 6.5, 0); box(1.6, 0.8, 1.6, 0x8d9096, 1.5, 7.0, -0.5);
+  part(g, new THREE.BoxGeometry(5.2, 2.2, 0.1), glowWin, 0, 1.35, 2.22);
+  for (let x = -2.6; x <= 2.6; x += 1.3) box(0.1, 2.3, 0.14, 0x2f3238, x, 1.35, 2.25);
+  for (let k = 0; k < 11; k++) box(0.5, 0.1, 1.2, k % 2 ? accent : 0xf0ebdf, -2.5 + k * 0.5, 2.8, 2.7);
+  const sg = sign(['BAKERY', 'MARKET', 'BOOKS', 'CAFE'][i % 4], 3.6, 0.7, '#2f3b46', '#f3ead6', 110); sg.position.set(0, 3.5, 2.28); g.add(sg);
+  [-2, 0, 2].forEach(x => { box(1.2, 1.3, 0.08, 0xe9e4d8, x, 4.9, 2.22); part(g, new THREE.BoxGeometry(1.0, 1.1, 0.1), glowWin, x, 4.9, 2.24); box(1.3, 0.3, 0.4, 0x6b4a34, x, 4.1, 2.35); for (let k = 0; k < 4; k++) part(g, ball(0.17), std(k % 2 ? 0x4c7a3c : 0xb5546a, 0.9), x - 0.45 + k * 0.3, 4.3, 2.4); });
+  return g;
+}
+// shop fronts behind the crosswalk
+function cityDetail(set) {
+  for (let i = -3; i <= 3; i++) {
+    const h = makeShop([0xa9755f, 0x9aa3a0, 0xc2a878, 0x8b95a8][(i + 3) % 4], [0x8c3f36, 0x2f5a4c, 0x35506e][(i + 3) % 3], i + 3);
+    h.position.set(i * 6.4, 0.2, -11.6); h.scale.y = 1 + hash(i + 8) * 0.45; set.add(h);
+  }
+  for (let i = -8; i <= 8; i++) { const h = 9 + hash(i + 20) * 14; bx3(set, 4.6, h, 3, [0x56627a, 0x6b6f84, 0x4d5a70][(i + 8) % 3], i * 5, h / 2, -20); for (let y = 2; y < h - 1; y += 1.6) for (let k = -1; k <= 1; k++) part(set, new THREE.PlaneGeometry(0.7, 0.8), glowWin, i * 5 + k * 1.3, y, -18.45); }
+  [-13, 12].forEach((x, i) => car(set, x, -6.6, [0x2f3f55, 0x8c2f2a][i], 0));
+  [-7.5, 7.5].forEach(x => { cy3(set, 0.3, 1.1, 0x3d5c46, x, 0.8, -6); plant(set, x + 1.3, -7.4, 1.4); });
+}
+
 // ---------- 11 real 3D sets ----------
 const SETS = {};
 function regSet(name) { const g = new THREE.Group(); g.visible = false; scene.add(g); return SETS[name] = g; }
@@ -650,6 +761,7 @@ const S_HILL = regSet('hill');
 let hillWallIntact, hillWallBroken, hillBike, hillBikeFold;
 {
   buildStreet(S_HILL);
+  streetDetail(S_HILL);
   const makeWall = broken => {
     const w = new THREE.Group(); w.position.set(0, 0, -9);
     for (let r = 0; r < 13; r++) for (let c = -9; c <= 9; c++) {
@@ -773,6 +885,8 @@ let crossTruck, crossTruckDent, crossAmbu, crossEggs;
 }
 
 [-9, 9].forEach(x => [-6, 6].forEach(z => addLamp(S_CROSS, x, z - 1, z < 0)));
+
+cityDetail(S_CROSS);
 
 // 8) BURNING WAREHOUSE
 const S_FIRE = regSet('fire');
