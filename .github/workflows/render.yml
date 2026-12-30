@@ -6,7 +6,7 @@ on:
       mode:
         description: "align_en, align_mm, board, render"
         required: true
-        default: "align_mm"
+        default: "align"
         type: choice
         options:
           - align
@@ -14,7 +14,7 @@ on:
           - board
           - render
       title:
-        description: "Simple video name (e.g. giant-bro)"
+        description: "Simple video name (e.g. tomorrows-toast)"
         required: false
         default: "video"
       parts:
@@ -43,8 +43,11 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install Python deps
         run: pip install --quiet pocketsphinx numpy
-      - name: Align audio & add SFX
+      - name: Extract script from story.json, align & mix SFX
         run: |
+          if [ -f story.json ]; then
+            python3 -c 'import json; s=json.load(open("story.json", encoding="utf-8"))["script"]; json.dump(s, open("script.json","w",encoding="utf-8"), ensure_ascii=False, indent=2); print("Extracted script.json from story.json")'
+          fi
           SRC="voice.wav"
           [ -f voice.mp3 ] && SRC="voice.mp3"
           echo "Using audio file: $SRC"
@@ -76,8 +79,11 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install Python deps
         run: pip install --quiet numpy
-      - name: Align Burmese phrases & add SFX
+      - name: Extract script from story.json, align Burmese & mix SFX
         run: |
+          if [ -f story.json ]; then
+            python3 -c 'import json; s=json.load(open("story.json", encoding="utf-8"))["script"]; json.dump(s, open("script.json","w",encoding="utf-8"), ensure_ascii=False, indent=2); print("Extracted script.json from story.json")'
+          fi
           SRC="voice.wav"
           [ -f voice.mp3 ] && SRC="voice.mp3"
           echo "Using audio file: $SRC"
