@@ -298,7 +298,9 @@ function human3D(o) {
     mouths.flat.scale.x = f.mouth === 'tiny' ? 0.55 : 1;
     sweat.visible = !!f.sweat;
   }
+  let last = {};
   function pose(p = {}) {
+    last = p;
     armL.rotation.set(p.aLx || 0, 0, -(p.aLz ?? 0.1));
     armR.rotation.set(p.aRx || 0, 0, p.aRz ?? 0.1);
     [armL, armR].forEach(a => a.userData.elbow.rotation.x = p.ik ? 0 : -0.25);
@@ -312,7 +314,24 @@ function human3D(o) {
   }
   ink(body);
   face(); pose();
-  return { root, head, face, pose };
+  function move(t, walking, phase) {
+    const w = Math.sin, riding = !!last.ik, talk = Math.max(0, w(t * 0.9)) ** 3;
+    head.rotation.set(w(t * 2.1) * 0.05 + talk * w(t * 9) * 0.04, w(t * 0.75) * 0.22, w(t * 1.3) * 0.06);
+    body.scale.y = body.scale.x * (1 + w(t * 2.4) * 0.012);
+    if (riding) return;
+    body.rotation.z = (last.tz || 0) + w(t * 1.1) * 0.035;
+    const swing = walking ? w(phase) * 0.6 : 0, lift = Math.max(0, w(t * 1.7)) ** 2;
+    armL.rotation.x = (last.aLx || 0) - swing + w(t * 1.6) * 0.07;
+    armR.rotation.x = (last.aRx || 0) + swing - lift * talk * 0.5;
+    armL.rotation.z = -(last.aLz ?? 0.1) - w(t * 2.4) * 0.05;
+    armR.rotation.z = (last.aRz ?? 0.1) + w(t * 2.4) * 0.05 + talk * 0.2;
+    armL.userData.elbow.rotation.x = -0.25 - Math.max(0, w(t * 1.2 + 2)) * 0.3;
+    armR.userData.elbow.rotation.x = -0.25 - talk * (0.9 + w(t * 6) * 0.25);
+    if (walking) [legL, legR].forEach((l, i) => { const a = (i ? -1 : 1) * w(phase); l.rotation.x = a * 0.6; l.userData.knee.rotation.x = Math.max(0, -a) * 0.8; });
+    body.position.y = (last.y || 0) + (walking ? Math.abs(w(phase)) * 0.06 : 0);
+    if (t % 3.7 < 0.12) eyes.forEach(p => { if (p.open.visible) p.open.scale.y = 0.12; }); else eyes.forEach(p => p.open.scale.y = 1);
+  }
+  return { root, head, face, pose, animate: move };
 }
 
 const C_HERO_KID = human3D({ mc: true, name: 'kid', skin: 0xfff8fa, shirt: 0x4b8ef5, pants: 0x434d7a, shoe: 0x3b4266, hair: 0x5c382a, hairStyle: 'messy' });
@@ -544,7 +563,7 @@ const setMood = k => {
   scene.fog = k === 'bright' ? new THREE.Fog(0xc3d3e0, 90, 520) : null;
   const dark = ['night', 'storm', 'rain'].includes(k);
   rimU.value.setRGB(...(dark ? [0.4, 0.65, 1.25] : [0.22, 0.15, 0.08]));
-  if (day) { sun.color.set(0xffd6a0); sun.intensity = 2.4; hemi.color.set(0xd9d4ff); hemi.groundColor.set(0x76658f); sun.position.set(-14, 17, 13); }
+  if (day) { sun.color.set(0xffdfb4); sun.intensity = 2.6; hemi.intensity = 1.35; hemi.color.set(0xd9d4ff); hemi.groundColor.set(0x76658f); sun.position.set(-14, 17, 13); }
 };
 
 // ---------- realistic bicycle, vehicles and set dressing ----------
@@ -698,7 +717,7 @@ function streetDetail(set) {
   for (let z = -110; z < 110; z += 0.8) if ((z + 110) % 11 > 2) [-1, 1].forEach(s => posts.push([s * 7.2, 0.55, z, 0.08, 1.1, 0.14]));
   const white = std(0xffffff, 0.95);
   inst(set, tube(0.17, 0.32, 1), std(0x5d4637, 1), trunks, true);
-  inst(set, leafGeo(), white, leaves, true);
+  inst(set, leafGeo(), white, leaves, false);
   inst(set, new THREE.BoxGeometry(1, 1, 1), white, blocks);
   inst(set, new THREE.ConeGeometry(1, 1, 4), white, tops);
   inst(set, new THREE.BoxGeometry(1, 1, 1), glowWin, wins);
@@ -863,11 +882,30 @@ let canyonCrater;
 }
 
 // 6) STORMY HILLTOP
+const fx = [];
+// jagged bolt with branches and ground glow
+const boltGroup = new THREE.Group();
+{
+  const core = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), aura = new THREE.MeshBasicMaterial({ color: 0x8fb8ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+  const zig = (g, pts, r) => pts.slice(1).forEach((b, i) => { rod(g, pts[i], b, r, core); rod(g, pts[i], b, r * 3.5, aura); });
+  for (let v = 0; v < 4; v++) {
+    const g = new THREE.Group(), main = [];
+    for (let i = 0; i <= 14; i++) main.push([1.1 + (i ? (hash(v * 31 + i) - 0.5) * 1.3 : 0), i * 1.1, -1.3]);
+    zig(g, main, 0.05);
+    [4, 7, 10].forEach((n, j) => { let p = main[n]; const br = [p], s = (j + v) % 2 ? 1 : -1; for (let i = 1; i < 5; i++) { p = [p[0] + s * (0.35 + hash(v + n + i) * 0.6), p[1] - hash(v + i + 8) * 0.8, p[2]]; br.push(p); } zig(g, br, 0.022); });
+    boltGroup.add(g);
+  }
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radial('190,215,255'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.position.set(1.1, 0.4, -1.2); glow.scale.set(6, 3, 1); boltGroup.add(glow);
+  const l = new THREE.PointLight(0xbcd4ff, 30, 22, 1); l.position.set(1.1, 2.5, 0); boltGroup.add(l);
+  fx.push(t => { const v = Math.floor(t * 14) % 4; for (let i = 0; i < 4; i++) boltGroup.children[i].visible = i === v; });
+}
+
 const S_HILLTOP = regSet('hilltop');
 let hilltopBolt, hilltopPhone;
 {
   const g = M(SPH(26, 28), 0x4b7858, 0); g.scale.set(1.2, 0.35, 1.0); g.position.y = -8.6; S_HILLTOP.add(g);
-  hilltopBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.48, 22, 10), basic(0xfff59a)); hilltopBolt.position.set(0, 11.5, 0); S_HILLTOP.add(hilltopBolt);
+  hilltopBolt = boltGroup; S_HILLTOP.add(hilltopBolt);
   hilltopPhone = matBox(0.56, 0.92, 0.12, 0x26262e, 0, 1.5, 0, 0.06); S_HILLTOP.add(hilltopPhone);
 }
 
@@ -1066,7 +1104,7 @@ const S = (t0, t1, fn) => [t0, t1, fn];
 const SHOTS = [
   // === ACT 1: BIKE & BRICK WALL (0 - 31.23) ===
   S(0.00, 2.83, (k, t) => { showSet(S_HILL, 'bright'); hillWallIntact.visible = true; hillBike.visible = true; const z = lerp(8, 2, k); ride(C_HERO_KID, z); C_HERO_KID.face({ eyes: 'wide', mouth: 'o', brow: 'up' }); return panCam([6, 2.6, z - 6], [4.5, 2.3, z - 5], [0, 1.5, z], [0, 1.5, z], k, 38); }),
-  S(2.83, 6.40, (k, t) => { showSet(S_HILL, 'bright'); hillWallIntact.visible = true; hillBike.visible = true; const z = lerp(11, 2, k); ride(C_HERO_KID, z); C_HERO_KID.face({ eyes: 'sparkle', mouth: 'laugh', brow: 'up' }); return panCam([-5.2, 2.4, z - 5], [-4, 2.0, z - 4], [0, 1.4, z], [0, 1.4, z], k, 38); }),
+  S(2.83, 6.40, (k, t) => { showSet(S_HILL, 'bright'); hillWallIntact.visible = true; hillBike.visible = true; const z = lerp(11, 2, k); ride(C_HERO_KID, z); C_HERO_KID.face({ eyes: 'sparkle', mouth: 'laugh', brow: 'up' }); return panCam([5.2, 2.4, z - 5], [4, 2.0, z - 4], [0, 1.4, z], [0, 1.4, z], k, 38); }),
   S(6.40, 9.47, (k, t) => { showSet(S_HILL, 'bright'); hillWallIntact.visible = true; hillBike.visible = true; const z = lerp(4, -3.5, k); ride(C_HERO_KID, z); C_HERO_KID.face({ eyes: 'happy', mouth: 'grin' }); return panCam([4.6, 1.8, z - 4.6], [3.8, 1.7, z - 3.8], [0, 1.4, z], [0, 1.4, z], k, 40); }),
   S(9.47, 11.95, (k, t) => { showSet(S_HILL, 'bright'); hillWallIntact.visible = true; hillBike.visible = true; const z = -2.5; ride(C_HERO_KID, z); C_HERO_KID.face({ eyes: 'wide', mouth: 'o', brow: 'up', sweat: true }); return shakeCam(cam([3.6, 2.0, -6.4], [0, 1.45, -2.4], 36), 0.06 * Math.max(0, 1 - k * 2), t); }),
   S(11.95, 15.20, (k, t) => { showSet(S_HILL, 'bright'); hillWallIntact.visible = true; hillBike.visible = true; const z = lerp(-2.5, -6.6, k); ride(C_HERO_KID, z); C_HERO_KID.face({ eyes: 'closed', mouth: 'wavy', brow: 'sad' }); return panCam([5.2, 2.2, z - 2.2], [4.4, 2.0, z - 2.2], [0, 1.45, z], [0, 1.45, z], k, 40); }),
@@ -1179,6 +1217,68 @@ const SHOTS = [
   S(583.73, 594.82, (k, t) => { showSet(S_HOME, 'warm'); homeBandage.visible = true; homeBandage.position.set(-0.3, 1.55, -0.4); put(C_HERO, -0.9, 0, -1.0); put(C_MAYA_OLD, 0.9, 0, -1.0); C_HERO.face({ eyes: 'happy', mouth: 'smile', blush: true }); C_MAYA_OLD.face({ eyes: 'happy', mouth: 'smile', blush: true }); return panCam([0, 2.2, 4.4], [0, 3.1, 7.6], [0, 1.9, -1.0], [0, 2.1, -1.0], k, 36); }),
 ];
 
+// ---------- living characters, real lightning and fire, extra set detail ----------
+const lastPos = new Map();
+function animate(a, t) {
+  if (!a.root.visible) return;
+  const seed = [...a.root.name].reduce((n, ch) => n + ch.charCodeAt(0), 0);
+  const prev = lastPos.get(a), x = a.root.position.x, z = a.root.position.z;
+  const speed = prev && t > prev.t && t - prev.t < 0.2 ? Math.hypot(x - prev.x, z - prev.z) / (t - prev.t) : 0;
+  lastPos.set(a, { x, z, t });
+  a.animate(t + seed * 0.37, speed > 0.25 && speed < 12, (x + z) * 3.6);
+}
+
+// layered flickering flames and drifting smoke in place of solid cones
+function realFire(set) {
+  const cones = [];
+  set.traverse(o => { if (o.isMesh && o.geometry.type === 'ConeGeometry' && o.material.isMeshBasicMaterial) cones.push(o); });
+  const mats = ['255,90,20', '255,150,30', '255,220,110'].map(c => new THREE.SpriteMaterial({ map: radial(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const smoke = new THREE.SpriteMaterial({ map: radial('40,34,34'), transparent: true, opacity: 0.7, depthWrite: false });
+  cones.forEach((c, i) => {
+    c.visible = false;
+    const base = c.position, flames = [...Array(7)].map((_, j) => { const s = new THREE.Sprite(mats[j % 3]); c.parent.add(s); return s; });
+    const puff = new THREE.Sprite(smoke); c.parent.add(puff);
+    fx.push(t => {
+      flames.forEach((s, j) => { const u = (t * (0.9 + j * 0.07) + hash(i * 9 + j)) % 1; s.position.set(base.x + Math.sin(t * 5 + j + i) * 0.25, base.y - 1 + u * 3, base.z + j * 0.04); s.scale.set((1.9 - u * 1.4), (2.6 - u * 1.6), 1); });
+      const u = (t * 0.25 + hash(i)) % 1; puff.position.set(base.x + u * 1.5, base.y + 1.5 + u * 5, base.z - 0.5); puff.scale.setScalar(1.5 + u * 3.5);
+    });
+  });
+}
+
+// clutter and nature
+function scatter(set, n, spread, zNear, zFar, make) {
+  for (let i = 0; i < n; i++) { const x = (hash(i + 300) - 0.5) * spread, z = zFar + hash(i + 700) * (zNear - zFar); if (Math.abs(x) > 2.8 || z < -3) make(x, z, i); }
+}
+function meadow(set, cols) {
+  const blades = [], stones = [], blooms = [];
+  scatter(set, 2200, 34, 6, -16, (x, z, i) => blades.push([x, 0.14, z, 0.035, 0.22 + hash(i) * 0.3, 0.035, cols[i % cols.length]]));
+  scatter(set, 140, 30, 5, -15, (x, z, i) => stones.push([x, 0.07, z, 0.1 + hash(i) * 0.3, 0.08 + hash(i + 1) * 0.16, 0.12 + hash(i + 2) * 0.2, i % 2 ? 0x8b867d : 0x6f6a63, hash(i) * 3]));
+  scatter(set, 220, 30, 5, -14, (x, z, i) => blooms.push([x, 0.3, z, 0.05, 0.05, 0.05, [0xf2e6a0, 0xe8e8f0, 0xc58ab8][i % 3]]));
+  const w = std(0xffffff, 1);
+  inst(set, new THREE.ConeGeometry(1, 1, 4), w, blades); inst(set, new THREE.IcosahedronGeometry(1, 1), w, stones); inst(set, ball(1), w, blooms);
+}
+meadow(S_HILLTOP, [0x3f6b42, 0x547d4a, 0x6b8a4c]);
+meadow(S_CANYON, [0xa98b4e, 0x8c7b46, 0xbfa466]);
+for (let i = 0; i < 22; i++) part(S_HILLTOP, new THREE.ConeGeometry(5 + hash(i) * 6, 6 + hash(i + 1) * 9, 7), std(i % 2 ? 0x4a5f78 : 0x3c5068, 1), -75 + i * 7, 1, -42 - hash(i + 2) * 18);
+[-8, -5.5, 6, 9].forEach((x, i) => { cy3(S_CANYON, 0.22, 1.8 + (i % 2), 0x55753f, x, 1.1, -5.5, 0.9); cy3(S_CANYON, 0.12, 0.8, 0x55753f, x + 0.45, 1.5, -5.5, 0.9); bx3(S_CANYON, 0.5, 0.16, 0.16, 0x55753f, x + 0.25, 1.15, -5.5); });
+// dam: panel seams, rivets, railings and rubble
+for (let x = -9; x <= 9; x += 1.5) { cy3(S_DAM, 0.05, 1.1, 0x8d96a3, x, 0.55, -3.4, 0.4); bx3(S_DAM, 1.5, 0.07, 0.07, 0x8d96a3, x + 0.75, 1.1, -3.4, 0.4); }
+scatter(S_DAM, 90, 22, 4, -5, (x, z, i) => part(S_DAM, new THREE.IcosahedronGeometry(0.06 + hash(i) * 0.2, 0), std(0x3a4358, 1), x, 0.08, z));
+// foundry and office clutter
+for (let i = 0; i < 12; i++) { const x = (i % 2 ? 1 : -1) * (4.5 + hash(i) * 5), z = -4 - hash(i + 1) * 2.5, s = 0.7 + hash(i + 2) * 0.7; bx3(S_FOUNDRY, s, s, s, 0x7a5a38, x, s / 2, z, 0.95); bx3(S_FOUNDRY, s + 0.04, 0.09, s + 0.04, 0x4a3624, x, s / 2, z); }
+for (let x = -9; x <= 9; x += 1.1) cy3(S_FOUNDRY, 0.03, 3 + hash(x + 20), 0x55585f, x, 6.5, -6.5, 0.4);
+for (let i = 0; i < 14; i++) bx3(S_OFFICE, 0.5, 0.02, 0.36, i % 3 ? 0xe9e6da : 0x8fa6bc, -2.4 + hash(i) * 4.8, 1.38 + i * 0.002, -0.9 + hash(i + 4) * 0.5).rotation.y = hash(i + 2);
+// rooms: shelves of small things, clock, sockets, ceiling beam
+[[S_CLINIC, -5.7], [S_HOME, -5.7], [S_GYM, -6.66]].forEach(([set, z], n) => {
+  bx3(set, 22, 0.25, 0.5, 0xd9d2c2, 0, 6.7, z + 0.2);
+  cy3(set, 0.45, 0.08, 0x33353c, 3.6, 5.5, z + 0.06).rotation.x = PI / 2; cy3(set, 0.38, 0.1, 0xf4f1e8, 3.6, 5.5, z + 0.07).rotation.x = PI / 2;
+  bx3(set, 0.04, 0.28, 0.03, 0x222222, 3.6, 5.62, z + 0.14); bx3(set, 0.2, 0.04, 0.03, 0x222222, 3.69, 5.5, z + 0.14);
+  [-6.4, -1.6, 4.4, 8.4].forEach(x => bx3(set, 0.3, 0.2, 0.05, 0xf0ede4, x, 0.6, z + 0.1));
+  bx3(set, 2.6, 0.08, 0.4, 0x8a6444, 7.4, 3.5, z + 0.2);
+  for (let i = 0; i < 9; i++) { const h = 0.25 + hash(i + n * 20) * 0.35; i % 3 ? bx3(set, 0.13, h, 0.3, [0x8c3f36, 0x35506e, 0x4f7a52, 0xc9a54a][i % 4], 6.3 + i * 0.27, 3.54 + h / 2, z + 0.2) : cy3(set, 0.1, h, 0xc7d8df, 6.3 + i * 0.27, 3.54 + h / 2, z + 0.2, 0.2); }
+});
+realFire(S_FIRE);
+
 // ---------- cinematic post: floor reflections, depth of field, bloom, off-axis camera ----------
 const rtOpt = { type: THREE.HalfFloatType };
 const mainRT = new THREE.WebGLRenderTarget(W * 1.5, H * 1.5, { ...rtOpt, samples: 4, depthTexture: new THREE.DepthTexture(W * 1.5, H * 1.5) });
@@ -1271,6 +1371,8 @@ function renderOne(t) {
   const res = s[2](k, T);
   const cObj = res && res.cam ? res.cam : res;
   const shot = offAxis(cObj, SHOTS.indexOf(s));
+  CAST.forEach(a => animate(a, T));
+  fx.forEach(f => f(T));
   applyCam(shot);
   drawFrame(shot);
 
