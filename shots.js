@@ -597,17 +597,18 @@ STORY_CAST.forEach(a => {
     let c = seen.get(o.material);
     if (!c) {
       const m = o.material; c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey;
-      seen.set(m, c); a.gm.push({ c, op: m.opacity, tr: m.transparent, dw: m.depthWrite });
+      seen.set(m, c); a.gm.push({ c, ol: m.side === THREE.BackSide, op: m.opacity, tr: m.transparent, dw: m.depthWrite });
     }
     o.material = c; a.gmesh.push([o, o.castShadow]);
   });
 });
 function ghost(a, al) {
   al = clamp01(al);
+  if (al > 0.02 && al < 0.97) al = Math.max(al, 0.36);
   for (const g of a.gm) {
     const tr = g.tr || al < 0.99;
     if (g.c.transparent !== tr) { g.c.transparent = tr; g.c.needsUpdate = true; }
-    g.c.opacity = g.op * al; g.c.depthWrite = g.dw && al > 0.6;
+    g.c.opacity = g.op * al * (g.ol ? al * al * 0.7 : 1); g.c.depthWrite = g.dw;
   }
   for (const [o, cs] of a.gmesh) o.castShadow = cs && al > 0.5;
   if (al <= 0.02) a.root.visible = false;
@@ -628,7 +629,13 @@ const SLICE = item(mkBox(0.36, 0.22, 0.30, 0xfff0e0), mkBox(0.38, 0.06, 0.32, 0x
 const COINS = item(...[0, 1, 2, 3].map(i => mkCyl(0.10, 0.10, 0.035, 0xf2c43c, i * 0.05, i * 0.04, 0)));
 const BOOK = item(mkBox(0.14, 0.52, 0.40, 0xc8503c));
 const PENCIL = item(mkBox(0.04, 0.42, 0.04, 0xf2c43c, 0, 0, 0, 0.01));
-const PAD = item(mkBox(0.66, 0.80, 0.05, 0xfffaf0), ring(0.17, 0.018, 0x22194f, 0, 0.06, 0.04), mkBox(0.05, 0.17, 0.02, 0x22194f, 0, 0.04, 0.045), ball(0.025, 0x22194f, -0.08, 0.13, 0.04), ball(0.025, 0x22194f, 0.08, 0.13, 0.04));
+const PAD = item(mkCard(0.66, 0.80, 264, 320, g => {
+  g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 264, 320); g.strokeStyle = '#22194f'; g.fillStyle = '#22194f'; g.lineWidth = 9; g.lineCap = 'round';
+  g.strokeRect(5, 5, 254, 310); g.beginPath(); g.arc(132, 160, 105, 0, 2 * PI); g.stroke();
+  for (const x of [90, 174]) { g.beginPath(); g.arc(x, 122, 11, 0, 2 * PI); g.fill(); }
+  g.fillStyle = '#ffb3a0'; g.beginPath(); g.ellipse(146, 172, 46, 33, 0.35, 0, 2 * PI); g.fill(); g.stroke();
+  g.beginPath(); g.arc(132, 205, 42, 0.2 * PI, 0.8 * PI); g.stroke();
+}));
 const COAT = item(mkBox(0.92, 0.82, 0.50, 0x3b5478, 0, 0, 0, 0.18));
 const REDLAMP = item(mkCyl(0.17, 0.20, 0.10, 0x2c3244, 0, -0.24, 0), new THREE.Mesh(SPH(0.21, 14), basic(0xff4a38)), mkCyl(0.12, 0.17, 0.10, 0x2c3244, 0, 0.22, 0), ring(0.14, 0.025, 0x2c3244, 0, 0.34, 0), glow(2.0, 0, 0, 0.05));
 const SOUP = item(mkCyl(0.26, 0.17, 0.20, 0x4c9be8), mkCyl(0.22, 0.22, 0.03, 0xf2a03c, 0, 0.11, 0));
@@ -685,7 +692,7 @@ for (const s of [-1.5, 1.5]) addTo(LIVING, mkBox(0.34, 0.95, 1.1, 0x4e78ac, 0, 0
 addTo(LIVING, mkBox(1.5, 1.6, 1.0, 0xf4f8ff, 0, 0, 0, 0.1), 4.0, 0.82, -3.7);
 addTo(LIVING, ring(0.46, 0.07, 0x8a96a8), 4.0, 0.82, -3.17);
 addTo(LIVING, new THREE.Mesh(new THREE.CircleGeometry(0.43, 24), basic(0x34405c)), 4.0, 0.82, -3.18);
-const DRAPE2 = item(mkBox(1.7, 3.0, 0.18, 0xea922c, 0, 1.75, 0, 0.08), mkBox(0.12, 3.0, 0.2, 0xc8761c, -0.4, 1.75, 0.02), mkBox(0.12, 3.0, 0.2, 0xc8761c, 0.4, 1.75, 0.02), mkBox(2.1, 0.12, 0.14, 0x8a5c34, 0, 3.3, 0));
+const DRAPE2 = item(...Array.from({ length: 9 }, (_, i) => mkCyl(0.13, 0.15, 3.0, i % 2 ? 0xd9781c : 0xf6ab45, -0.8 + i * 0.2, 1.75, (i % 2) * 0.08, 14)), mkBox(2.1, 0.12, 0.14, 0x8a5c34, 0, 3.3, 0), mkBox(1.9, 0.14, 0.36, 0xfff4d4, 0, 1.5, 0.05));
 
 const FIELD = mkSet();
 addTo(FIELD, mkBox(90, 0.1, 60, 0x35543e), 0, -0.06, -16);
@@ -697,6 +704,8 @@ const pipe = addTo(FIELD, new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 
 addTo(FIELD, ring(1.15, 0.11, 0x6e4430), 6.5, 1.1, -3.3);
 for (let i = 0; i < 22; i++) addTo(FIELD, make3DTree(0, 0, 0.9 + hash(i) * 0.5, 'pine', i), -30 + i * 2.9, 0, -15 - hash(i + 4) * 8);
 for (let i = 0; i < 16; i++) { const b = new THREE.Mesh(LOBE_GEOS[i % 3], MAT_LEAF_G[2]); b.scale.set(0.8, 0.6, 0.8); addTo(FIELD, b, (i % 2 ? 1 : -1) * (9 + hash(i) * 12), 0.4, -3 - hash(i + 2) * 9); }
+
+const nearLamps = S_WORLD.children.filter(o => o.position.z === -13.4 && Math.abs(o.position.x) < 14 && o.children.length > 3);
 
 // ---------- staging helpers ----------
 const WD = WORDS.map(w => String(w[2]).toLowerCase().replace(/[^a-z]/g, ''));
@@ -723,7 +732,7 @@ const CU = (a, yaw = 0, d = 3.6, fov = 36) => () => {
   return cam([h.x + Math.sin(yaw) * d, h.y + 0.25, h.z + Math.cos(yaw) * d], [h.x, h.y - 0.12, h.z], fov);
 };
 const ON = (p, d = 2.4, up = 0.4, fov = 34) => () => { const v = wp(p); return cam([v.x + 0.3, v.y + up, v.z + d], [v.x, v.y, v.z], fov); };
-const wide = [C(0, 3.4, 9.2, 0, 2.0, -2, 42), C(-3.4, 3.0, 7.4, 0.4, 1.8, -2.4, 40), C(3.2, 2.7, 6.8, -0.4, 1.8, -2.4, 40)];
+const wide = [C(0, 3.1, 7.2, 0, 1.8, -2, 42), C(-2.8, 2.8, 6.0, 0.3, 1.7, -2.3, 40), C(2.7, 2.5, 5.6, -0.3, 1.7, -2.3, 40)];
 const street = [C(0, 3.6, -5.5, 0, 1.8, -19, 46), C(-7, 2.6, -9, 0, 1.6, -17, 42), C(6.5, 2.2, -10, 0, 1.6, -17, 40)];
 const field = [C(0, 3.2, 9.5, 0, 1.6, -3, 44), C(-5, 2.4, 6, 0.5, 1.5, -3, 40), C(5, 2.0, 6, -0.5, 1.6, -3, 40)];
 
@@ -737,8 +746,8 @@ const SETS = {
   school: () => { SCHOOL.visible = true; },
   cinema: () => { CINEMA.visible = true; rim.intensity = 10; rim.position.set(0, 4.5, 1); },
   library: () => { setTimeOfDay(true, false); lampLights.forEach(l => l.intensity = 0); LIBRARY.visible = true; rim.intensity = 18; rim.position.set(2.8, 3.2, 0.2); },
-  street: () => { S_WORLD.visible = true; },
-  rainy: () => { S_WORLD.visible = true; setFog(0xaebccd, 14, 110); sky.material.map = skyTex.atk; skyDayObjs.visible = false; sun.intensity = 1.2; },
+  street: () => { S_WORLD.visible = true; nearLamps.forEach(o => o.visible = false); },
+  rainy: () => { S_WORLD.visible = true; nearLamps.forEach(o => o.visible = false); setFog(0xaebccd, 14, 110); sky.material.map = skyTex.atk; skyDayObjs.visible = false; sun.intensity = 1.2; },
   fog: () => { setTimeOfDay(true, false); lampLights.forEach(l => l.intensity = 0); FIELD.visible = true; setFog(0x8c98b4, 7, 42); rim.intensity = 14; rim.position.set(0, 4, 3); FX = fogVeil(T); }
 };
 
@@ -788,13 +797,13 @@ sc('You said it on the stairs', 'living', [C(1.5, 2.4, 5, 0, 1.6, -1.5), CU(GRAN
   if (bath) who(GRAN, -1.4, -1.2, { ry: 0.5, pose: { aLz: 1.8, aRz: 1.8 }, face: { eyes: 'wide', mouth: 'open', brow: 'up', sweat: true } });
 });
 // school
-sc('School was complicated', 'school', [C(0, 3.6, 7.5, 0, 1.9, -2.5, 44), CU(HERO, 0.15, 3), CU(TEACH, -0.2)], t => {
+sc('School was complicated', 'school', [C(0, 3.6, 7.5, 0, 1.9, -2.5, 44), CU(HERO, 0.15, 3), CU(TEACH, -0.15, 2.2)], t => {
   const nervous = t > at('You vanished whenever');
   sitAt(HERO, 0, -2.12, { s: 0.75, al: nervous ? 0.12 + 0.3 * Math.max(0, Math.sin(t * 2.2)) : 1, face: { eyes: 'wide', mouth: 'wavy', sweat: true } });
   sitAt(XS[0], -2.4, -2.12, { s: 0.75 }); sitAt(XS[1], 2.4, -2.12, { s: 0.75 });
   who(TEACH, -2.2, -4.6, { pose: { aRz: 1.9 }, face: { mouth: talk(t) } });
 });
-sc('Your teacher marked', 'school', [C(2.5, 3, 5, -0.5, 1.8, -2.5), CU(TEACH, 0.1, 3.2), C(0, 2.6, 3, 0, 1.9, -2.1)], t => {
+sc('Your teacher marked', 'school', [C(2.5, 3, 5, -0.5, 1.8, -2.5), CU(TEACH, 0.1, 2.2), C(0, 2.6, 3, 0, 1.9, -2.1)], t => {
   sitAt(HERO, 0, -2.12, { s: 0.75, al: 0.2, pose: { aRz: 2.7, aRx: 0 }, face: { mouth: 'talk' } });
   sitAt(XS[0], -2.4, -2.12, { s: 0.75, face: { eyes: 'sleepy' } });
   who(TEACH, 1.8, -4.4, { ry: -0.3, pose: { ...HOLD, hy: Math.sin(t * 1.6) * 0.5 }, face: { brow: 'arch' } });
@@ -806,14 +815,14 @@ sc('At twelve', 'dining', [C(0, 3, 5.5, 0, 1.9, -2), CU(XS[2], -0.3, 3), CU(HERO
   sitAt(XS[2], 1.1, -2.55, { s: 0.82, face: { eyes: 'wide', mouth: 'wavy', tear: t > at('You won every') } });
   if (t > at('You escaped')) show(DISH, -0.2, 1.42 + Math.sin(t * 3) * 0.02, -0.9);
 });
-sc('One Saturday', 'cinema', [C(0, 3, 7, 0.6, 1.8, -2, 42), CU(XS[3], -0.3), C(-1, 2.4, 4, 1.2, 1.7, -2), ON(COINS, 2.4, 0.5)], t => {
+sc('One Saturday', 'cinema', [C(0, 3, 7, 0.6, 1.8, -2, 42), CU(XS[3], -0.3), C(-1, 2.4, 4, 1.2, 1.7, -2), ON(COINS, 4.2, 1.0)], t => {
   const paid = t > at('left the money');
   const x = paid ? 0.9 : lerp(-4.5, -0.5, ramp(t, at('One Saturday'), 4));
   who(HERO, x, -0.8, { s: 0.85, al: 0.25, ry: paid ? 0 : PI / 2, pose: paid ? { aLx: -1.2 } : walk(t, 5), face: { mouth: t > at('felt guilty') && !paid ? 'frown' : 'flat', brow: 'sad' } });
   who(XS[3], 2.2, -3.1, { ry: -0.3, face: { eyes: 'sleepy' } });
   show(COINS, 1.0, paid ? 1.68 : -5, -1.6);
 });
-sc('The cashier watched', 'cinema', [ON(COINS, 2.6, 0.6), CU(XS[3], -0.15, 3), C(0, 3, 7, 1, 1.8, -2, 42)], t => {
+sc('The cashier watched', 'cinema', [ON(COINS, 4.4, 1.0), CU(XS[3], -0.15, 3), C(0, 3, 7, 1, 1.8, -2, 42)], t => {
   const q = ramp(t, at('and quit'), 1.6);
   who(XS[3], lerp(2.2, -4.5, q), lerp(-3.1, -0.4, q), { ry: q > 0 ? -PI / 2 : -0.3, pose: q > 0 && q < 1 ? walk(t, 11) : { aLz: 1.2, aRz: 1.2 }, face: { eyes: 'wide', mouth: 'open', brow: 'up' } });
   show(COINS, 1.0, 1.66 + Math.sin(t * 5) * 0.12 * (1 - q), -1.6);
@@ -827,7 +836,7 @@ sc('At sixteen', 'rainy', [...street, CU(HERO, 0.2, 3.4)], t => {
 sc('Flour was', 'dining', [C(0, 2.8, 5, 0, 1.8, -1.5), CU(HERO, 0.1, 3.4)], t => {
   const q = ramp(t, at('Flour was'), 0.5);
   who(HERO, 0, 0.6, { s: 0.92, al: 0.25 + 0.55 * q, face: { eyes: 'blink', mouth: 'flat' } });
-  show(PUFF, 0, 2.0 - ramp(t, at('Flour was') + 0.6, 1.5) * 1.2, 1.1, 0, 0.2 + q * 0.9);
+  show(PUFF, 0, 2.0 - ramp(t, at('Flour was') + 0.6, 1.5) * 1.2, 1.1, 0, 0.15 + q * 0.5);
 });
 sc('Dogs were', 'street', [C(1, 2.2, -10, 0, 1.3, -17), ON(DOG, 3.4, 0.6), CU(HERO, -0.2)], t => {
   who(HERO, -1.2, -16, { s: 0.92, al: 0.15, face: { eyes: 'wide', mouth: 'wavy' } });
@@ -859,7 +868,7 @@ sc('You told yourself', 'living', [C(0, 2.6, 6, 0, 1.8, -3), CU(HERO, 0.1, 3.4),
   sitAt(HERO, -3.6, -2.55, { al: 0.55 - 0.3 * ramp(t, at('Nobody could'), 2), face: { eyes: 'closed', mouth: 'flat', brow: 'sad' } });
 });
 // library
-sc('By twenty four', 'library', [wide[0], C(-3, 2.6, 3, -1.5, 1.9, -5), ON(BOOK, 2.8), wide[1]], t => {
+sc('By twenty four', 'library', [wide[0], C(-3, 2.6, 3, -1.5, 1.9, -5), ON(BOOK, 4.6), wide[1]], t => {
   const x = -1.8 + Math.sin(t * 0.35) * 1.8;
   who(HERO, x, -4.4, { ry: PI, al: 0.35, pose: { aLx: -2.0 - Math.max(0, Math.sin(t * 2)) * 0.5 } });
   show(BOOK, x + 0.45, 2.45 + Math.sin(t * 2) * 0.2, -5.0);
@@ -870,23 +879,23 @@ sc('Then one rainy', 'library', [wide[2], CU(JUNE, -0.3, 3.4), C(-1, 3, 6, 0.5, 
   who(HERO, -1.4, -3.4, { ry: 0.6, al: 0.2, face: { eyes: 'wide', mouth: 'o' } });
   show(PENCIL, 2.5, 1.55, -1.5); FX = t < at('a woman') ? rain(t) : null;
 });
-sc('You froze', 'library', [ON(ATLAS, 3.2, 0.3), CU(HERO, 0.3, 3.4), CU(JUNE, -0.5, 3.2), wide[0]], t => {
+sc('You froze', 'library', [ON(ATLAS, 4.4, 0.5), CU(HERO, 0.3, 3.4), CU(JUNE, -0.5, 3.2), wide[0]], t => {
   sitAt(JUNE, 2.4, -2.65, { ry: -0.7, face: { mouth: 'smile' } });
   who(HERO, -1.2, -2.6, { ry: 0.6, al: 0.14, pose: { aLx: -1.1, aRx: -1.1 }, face: { eyes: 'wide' } });
   show(ATLAS, -0.65, 1.65 + (t > at('To her') ? Math.sin(t * 2) * 0.08 : 0), -2.0);
 });
-sc('She explained', 'library', [CU(JUNE, -0.4, 3.2), ON(PAD, 2.2), C(-0.5, 2.8, 4.5, 0, 1.6, -2.5), CU(HERO, 0.4)], t => {
+sc('She explained', 'library', [CU(JUNE, -0.4, 3.2), ON(PAD, 3.4), C(-0.5, 2.8, 4.5, 0, 1.6, -2.5), CU(HERO, 0.4)], t => {
   sitAt(JUNE, 2.4, -2.65, { ry: -0.5, pose: HOLD, face: { mouth: talk(t), eyes: 'happy' } });
-  hold(PAD, JUNE, 0, 0, 0.1);
+  hold(PAD, JUNE, 0, 0, -0.35, 0.2);
   const step = t > at('The floorboard');
   who(HERO, step ? -1.6 + Math.sin(t * 0.8) * 0.8 : -1.6, -2.6, { al: 0.16, pose: step ? walk(t, 4) : {}, face: { mouth: t > at('politely coughed') ? 'o' : 'flat' } });
 });
-sc('Then she slid', 'library', [ON(TEA, 2, 0.6), CU(JUNE, -0.3), wide[2]], t => {
+sc('Then she slid', 'library', [ON(TEA, 3.8, 1.0), CU(JUNE, -0.3), wide[2]], t => {
   sitAt(JUNE, 2.4, -2.65, { face: { mouth: 'smile' } });
   show(TEA, lerp(2.9, 1.55, ramp(t, at('slid her'), 1.6)), 1.45, -1.3);
   who(HERO, -0.4, -2.0, { ry: 0.7, al: 0.3, face: { eyes: 'wide' } });
 });
-sc('Nobody had waited', 'library', [CU(HERO, 0.1, 3), ON(TEA, 2.4, 0.5)], t => {
+sc('Nobody had waited', 'library', [CU(HERO, 0.1, 3), ON(TEA, 3.8, 0.9)], t => {
   who(HERO, 0.2, -1.6, { ry: 0.3, al: 0.3 + 0.5 * ramp(t, at('Nobody had'), 3), face: { eyes: 'sparkle', mouth: 'tiny', brow: 'sad' } });
   show(TEA, 1.55, 1.45, -1.3);
 });
@@ -894,20 +903,20 @@ sc('June never asked', 'library', [wide[0], CU(JUNE, -0.3, 3.2), C(0, 2.4, 4, 0,
   sitAt(JUNE, 2.4, -2.65, { ry: -0.6, face: { mouth: talk(t), eyes: 'happy' } });
   show(SQUEAKY, -0.2, 0, -2.0, 0.5); sitAt(HERO, -0.2, -2.0, { ry: 0.5, al: 0.45, face: { mouth: 'smile' } });
 });
-sc('She bought a squeaky', 'library', [ON(SQUEAKY, 4.2, 1.4, 38), CU(JUNE, -0.4)], t => {
+sc('She bought a squeaky', 'library', [ON(SQUEAKY, 5.4, 1.8, 40), CU(JUNE, -0.4)], t => {
   const sat = t > at('when you sat');
   show(SQUEAKY, -0.2, sat ? Math.abs(Math.sin(t * 9)) * 0.04 : 0, -2.0, 0.5);
   if (sat) sitAt(HERO, -0.2, -2.0, { ry: 0.5, al: 0.3 });
   sitAt(JUNE, 2.4, -2.65, { ry: -0.6, face: { eyes: sat ? 'happy' : 'normal', mouth: 'smile' } });
 });
-sc('She drew your', 'library', [ON(PAD, 2.3, 0.2), CU(JUNE, -0.2, 3), CU(HERO, 0.3, 3)], t => {
+sc('She drew your', 'library', [ON(PAD, 3.4, 0.4), CU(JUNE, -0.2, 3), CU(HERO, 0.3, 3)], t => {
   sitAt(JUNE, 2.4, -2.65, { pose: HOLD, face: { eyes: 'normal', mouth: 'smirk', brow: 'arch' } });
-  hold(PAD, JUNE, 0, -0.1, 0.1); hold(PENCIL, JUNE, 1, 0, 0.1);
+  hold(PAD, JUNE, 0, 0, -0.4, 0.2); hold(PENCIL, JUNE, 1, 0, 0.1);
   sitAt(HERO, -0.2, -2.0, { ry: 0.5, al: 0.4, face: { brow: 'arch' } }); show(SQUEAKY, -0.2, 0, -2.0, 0.5);
 });
 sc('And one night', 'library', [CU(JUNE, -0.2, 3), wide[2], CU(HERO, 0.3, 3), CU(JUNE, -0.5, 2.8)], t => {
   sitAt(JUNE, 2.4, -2.65, { pose: { ...HOLD, hx: 0.3 }, face: { mouth: t > at('do you hide') ? talk(t) : 'flat' } });
-  hold(PAD, JUNE, 0, -0.1, 0.1);
+  hold(PAD, JUNE, 0, 0, -0.4, 0.2);
   sitAt(HERO, -0.2, -2.0, { ry: 0.5, al: 0.6, face: { eyes: 'wide' } }); show(SQUEAKY, -0.2, 0, -2.0, 0.5);
 });
 sc('You did not answer', 'library', [CU(HERO, 0.5, 3.2), wide[0]], t => {
@@ -943,7 +952,7 @@ sc('From inside', 'fog', [C(5, 1.8, 2.5, 6.4, 1, -4), CU(OLIVER, -0.2, 2.6), CU(
 });
 const carry = (t, x, al, moving = true, pose = {}) => {
   who(HERO, x, -1.4, { al, ry: 0.35, pose: { ...(moving ? walk(t, 5) : {}), tx: 0.2, ...pose }, face: { mouth: 'flat', brow: 'sad' } });
-  who(OLIVER, x - 0.22, -1.95, { s: 0.66, y: 1.25, ry: 0.35, pose: { sit: true, aLx: -1.5, aRx: -1.5 }, face: { brow: 'sad', mouth: 'wavy' } });
+  who(OLIVER, x - 0.68, -1.8, { s: 0.66, y: 1.12, ry: 0.35, pose: { sit: true, aLx: -1.5, aRx: -1.5 }, face: { brow: 'sad', mouth: 'wavy' } });
 };
 sc('He was shivering', 'fog', [CU(OLIVER, 0.3, 3), field[1], C(1, 2.6, 6, 1, 1.7, -2)], t => {
   if (t < at('lifted him')) {
@@ -1003,13 +1012,13 @@ sc('You sat on the back', 'street', [C(-1, 2.6, -11, -1.2, 1.6, -18), CU(HERO, 0
   who(XS[2], -2.0, -17, { ry: 1.0, face: { mouth: 'smile' } });
 });
 const slip = i => SLIPPERS[i].forEach(s => s.visible = true);
-sc('Then June pushed', 'street', [C(2, 2.4, -11, 1.5, 1.6, -17.5), ON(SLIPPERS[0][0], 2.8, 0.6), CU(JUNE, -0.3, 3), CU(HERO, 0.3, 3), C(0.5, 2.6, -12, 1, 2, -17.2)], t => {
+sc('Then June pushed', 'street', [C(2, 2.4, -11, 1.5, 1.6, -17.5), ON(SLIPPERS[0][0], 4.8, 1.2), CU(JUNE, -0.3, 3), CU(HERO, 0.3, 3), C(0.5, 2.6, -12, 1, 2, -17.2)], t => {
   bench(t, { eyes: 'wide', mouth: 'flat' });
   const q = ramp(t, at('Then June'), 3.5);
   who(JUNE, lerp(6, 1.6, q), -16.6, { ry: -1.0, pose: q < 1 ? walk(t, 9) : { tx: t > at('studied your') ? 0.25 : 0 }, face: t > at('and frowned') ? { mouth: 'frown', brow: 'angry' } : { eyes: 'wide', mouth: 'o' } });
   slip(0);
 });
-sc('I have been drawing', 'street', [CU(JUNE, -0.6, 3), CU(HERO, 0.5, 3), C(0.8, 2.6, -12, 0.8, 2, -17)], t => {
+sc('I have been drawing', 'street', [CU(JUNE, 0.15, 2.8), CU(HERO, -0.45, 3), C(0.8, 2.6, -12, 0.8, 2, -17)], t => {
   bench(t, { eyes: t > at('she said') ? 'happy' : 'wide', mouth: t > at('she said') ? 'grin' : 'flat' });
   who(JUNE, 1.6, -16.6, { ry: -1.0, pose: { aRz: 0.9, eR: -1.4, tx: 0.2 }, face: { mouth: talk(t), brow: 'arch' } }); slip(0);
 });
@@ -1046,7 +1055,7 @@ const hiding = t => {
   [-0.3, 0.3].forEach((dx, i) => show(SHOES[i], 2.2 + dx, 0.12, -1.3));
 };
 const SHOES = [0, 1].map(() => item(mkBox(0.34, 0.20, 0.62, 0xf29ac0, 0, 0, 0, 0.1)));
-sc('Instead you crouched', 'living', [C(2.2, 2.4, 4.5, 2.4, 1.4, -1.6), ON(SHOES[0], 2.6, 0.7), C(0, 3, 7, 1, 1.6, -2)], t => {
+sc('Instead you crouched', 'living', [C(2.2, 2.4, 4.5, 2.4, 1.4, -1.6), ON(SHOES[0], 4.4, 1.4), C(0, 3, 7, 1, 1.6, -2)], t => {
   hiding(t); ELDER.root.position.y = -0.45;
 });
 sc('Being invisible meant', 'living', [C(0, 3.2, 8, 0.6, 1.8, -2, 42), C(-2, 2.6, 6, 1.2, 1.6, -2)], t => {
@@ -1080,6 +1089,7 @@ function hideAll() {
   STORY_CAST.forEach(a => { a.root.visible = false; a.root.position.set(0, 0, 0); a.root.rotation.set(0, 0, 0); a.root.scale.setScalar(1); a.pose(); ghost(a, 1); a.root.visible = false; });
   FREE.forEach(p => { p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); });
   SLIPPERS.flat().forEach(s => s.visible = false);
+  nearLamps.forEach(o => o.visible = true);
   rim.color.set(0xffd9a0); kitchenDoorPivot.rotation.y = 0;
   setTimeOfDay(false, false);
 }
