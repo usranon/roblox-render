@@ -621,7 +621,7 @@ const ball = (r, c, x = 0, y = 0, z = 0) => { const m = M(SPH(r, 14), c, 0); m.p
 const ring = (r, tube, c, x = 0, y = 0, z = 0) => { const m = M(new THREE.TorusGeometry(r, tube, 8, 24), c, 0); m.position.set(x, y, z); return m; };
 const glow = (w, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), basic(0xffffff, { map: lampGlowTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, y, z); return m; };
 const BISCUIT = item(mkCyl(0.17, 0.17, 0.07, 0xd9a25a)); 
-const TOWEL = item(mkBox(0.82, 0.92, 0.10, 0xf4f8ff, 0, 0, 0, 0.05), mkBox(0.84, 0.12, 0.12, 0xe65c52, 0, -0.28, 0));
+const TOWEL = item(mkBox(0.82, 0.92, 0.10, 0xf4f8ff, 0, 0, 0, 0.05), mkBox(0.84, 0.12, 0.12, 0xe65c52, 0, -0.28, 0), ball(0.36, 0xf4f8ff, 0, 0.42, -0.04));
 const ATLAS = item(mkBox(0.66, 0.50, 0.16, 0x3f6ea8), mkBox(0.58, 0.42, 0.18, 0xfff4da, 0.02, 0, 0), mkBox(0.66, 0.50, 0.04, 0x3f6ea8, 0, 0, 0.10), ball(0.12, 0x68b47c, 0, 0, 0.12));
 const TEA = item(mkCyl(0.14, 0.11, 0.22, 0xffffff), ring(0.07, 0.022, 0xffffff, 0.16, 0, 0));
 const CAKE = item(mkCyl(0.56, 0.56, 0.30, 0xfff0e0, 0, 0.15, 0, 20), mkCyl(0.58, 0.58, 0.08, 0xee7fa8, 0, 0.32, 0, 20), mkCyl(0.03, 0.03, 0.24, 0x4c9be8, 0, 0.48, 0), ball(0.06, 0xffc84c, 0, 0.65, 0));
@@ -692,7 +692,7 @@ for (const s of [-1.5, 1.5]) addTo(LIVING, mkBox(0.34, 0.95, 1.1, 0x4e78ac, 0, 0
 addTo(LIVING, mkBox(1.5, 1.6, 1.0, 0xf4f8ff, 0, 0, 0, 0.1), 4.0, 0.82, -3.7);
 addTo(LIVING, ring(0.46, 0.07, 0x8a96a8), 4.0, 0.82, -3.17);
 addTo(LIVING, new THREE.Mesh(new THREE.CircleGeometry(0.43, 24), basic(0x34405c)), 4.0, 0.82, -3.18);
-const DRAPE2 = item(...Array.from({ length: 9 }, (_, i) => mkCyl(0.13, 0.15, 3.0, i % 2 ? 0xd9781c : 0xf6ab45, -0.8 + i * 0.2, 1.75, (i % 2) * 0.08, 14)), mkBox(2.1, 0.12, 0.14, 0x8a5c34, 0, 3.3, 0), mkBox(1.9, 0.14, 0.36, 0xfff4d4, 0, 1.5, 0.05));
+const DRAPE2 = item(...Array.from({ length: 9 }, (_, i) => { const m = CM(new THREE.CylinderGeometry(0.12, 0.19, 3.0, 16), i % 2 ? 0xf7a13a : 0xffb652, 0.018); m.position.set(-0.8 + i * 0.2, 1.75, (i % 2) * 0.07); return m; }), mkBox(2.2, 0.10, 0.10, 0x8a5c34, 0, 3.32, 0.05), ball(0.10, 0xe6be54, -1.15, 3.32, 0.05), ball(0.10, 0xe6be54, 1.15, 3.32, 0.05));
 
 const FIELD = mkSet();
 addTo(FIELD, mkBox(90, 0.1, 60, 0x35543e), 0, -0.06, -16);
@@ -884,9 +884,9 @@ sc('You froze', 'library', [ON(ATLAS, 4.4, 0.5), CU(HERO, 0.3, 3.4), CU(JUNE, -0
   who(HERO, -1.2, -2.6, { ry: 0.6, al: 0.14, pose: { aLx: -1.1, aRx: -1.1 }, face: { eyes: 'wide' } });
   show(ATLAS, -0.65, 1.65 + (t > at('To her') ? Math.sin(t * 2) * 0.08 : 0), -2.0);
 });
-sc('She explained', 'library', [CU(JUNE, -0.4, 3.2), ON(PAD, 3.4), C(-0.5, 2.8, 4.5, 0, 1.6, -2.5), CU(HERO, 0.4)], t => {
+sc('She explained', 'library', [CU(JUNE, -0.4, 3.2), ON(PAD, 3.4, 0.5), C(-0.5, 2.8, 4.5, 0, 1.6, -2.5), CU(HERO, 0.4)], t => {
   sitAt(JUNE, 2.4, -2.65, { ry: -0.5, pose: HOLD, face: { mouth: talk(t), eyes: 'happy' } });
-  hold(PAD, JUNE, 0, 0, -0.35, 0.2);
+  show(PAD, 2.1, 1.67, -1.1, 0, 0.8);
   const step = t > at('The floorboard');
   who(HERO, step ? -1.6 + Math.sin(t * 0.8) * 0.8 : -1.6, -2.6, { al: 0.16, pose: step ? walk(t, 4) : {}, face: { mouth: t > at('politely coughed') ? 'o' : 'flat' } });
 });
@@ -911,12 +911,12 @@ sc('She bought a squeaky', 'library', [ON(SQUEAKY, 5.4, 1.8, 40), CU(JUNE, -0.4)
 });
 sc('She drew your', 'library', [ON(PAD, 3.4, 0.4), CU(JUNE, -0.2, 3), CU(HERO, 0.3, 3)], t => {
   sitAt(JUNE, 2.4, -2.65, { pose: HOLD, face: { eyes: 'normal', mouth: 'smirk', brow: 'arch' } });
-  hold(PAD, JUNE, 0, 0, -0.4, 0.2); hold(PENCIL, JUNE, 1, 0, 0.1);
+  show(PAD, 2.1, 1.67, -1.1, 0, 0.8); hold(PENCIL, JUNE, 1, 0, 0.1);
   sitAt(HERO, -0.2, -2.0, { ry: 0.5, al: 0.4, face: { brow: 'arch' } }); show(SQUEAKY, -0.2, 0, -2.0, 0.5);
 });
 sc('And one night', 'library', [CU(JUNE, -0.2, 3), wide[2], CU(HERO, 0.3, 3), CU(JUNE, -0.5, 2.8)], t => {
   sitAt(JUNE, 2.4, -2.65, { pose: { ...HOLD, hx: 0.3 }, face: { mouth: t > at('do you hide') ? talk(t) : 'flat' } });
-  hold(PAD, JUNE, 0, 0, -0.4, 0.2);
+  show(PAD, 2.1, 1.67, -1.1, 0, 0.8);
   sitAt(HERO, -0.2, -2.0, { ry: 0.5, al: 0.6, face: { eyes: 'wide' } }); show(SQUEAKY, -0.2, 0, -2.0, 0.5);
 });
 sc('You did not answer', 'library', [CU(HERO, 0.5, 3.2), wide[0]], t => {
@@ -1012,7 +1012,7 @@ sc('You sat on the back', 'street', [C(-1, 2.6, -11, -1.2, 1.6, -18), CU(HERO, 0
   who(XS[2], -2.0, -17, { ry: 1.0, face: { mouth: 'smile' } });
 });
 const slip = i => SLIPPERS[i].forEach(s => s.visible = true);
-sc('Then June pushed', 'street', [C(2, 2.4, -11, 1.5, 1.6, -17.5), ON(SLIPPERS[0][0], 4.8, 1.2), CU(JUNE, -0.3, 3), CU(HERO, 0.3, 3), C(0.5, 2.6, -12, 1, 2, -17.2)], t => {
+sc('Then June pushed', 'street', [C(2, 2.4, -11, 1.5, 1.6, -17.5), () => { const v = wp(JUNE.root); return cam([v.x + 0.4, 2.0, v.z + 6.2], [v.x, 1.25, v.z], 34); }, CU(JUNE, -0.3, 3), CU(HERO, 0.3, 3), C(0.5, 2.6, -12, 1, 2, -17.2)], t => {
   bench(t, { eyes: 'wide', mouth: 'flat' });
   const q = ramp(t, at('Then June'), 3.5);
   who(JUNE, lerp(6, 1.6, q), -16.6, { ry: -1.0, pose: q < 1 ? walk(t, 9) : { tx: t > at('studied your') ? 0.25 : 0 }, face: t > at('and frowned') ? { mouth: 'frown', brow: 'angry' } : { eyes: 'wide', mouth: 'o' } });
@@ -1055,7 +1055,7 @@ const hiding = t => {
   [-0.3, 0.3].forEach((dx, i) => show(SHOES[i], 2.2 + dx, 0.12, -1.3));
 };
 const SHOES = [0, 1].map(() => item(mkBox(0.34, 0.20, 0.62, 0xf29ac0, 0, 0, 0, 0.1)));
-sc('Instead you crouched', 'living', [C(2.2, 2.4, 4.5, 2.4, 1.4, -1.6), ON(SHOES[0], 4.4, 1.4), C(0, 3, 7, 1, 1.6, -2)], t => {
+sc('Instead you crouched', 'living', [C(2.2, 2.4, 4.5, 2.4, 1.4, -1.6), C(2.6, 2.0, 4.0, 2.1, 1.25, -1.6, 34), C(0, 3, 7, 1, 1.6, -2)], t => {
   hiding(t); ELDER.root.position.y = -0.45;
 });
 sc('Being invisible meant', 'living', [C(0, 3.2, 8, 0.6, 1.8, -2, 42), C(-2, 2.6, 6, 1.2, 1.6, -2)], t => {
