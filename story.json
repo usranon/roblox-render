@@ -1,21 +1,22 @@
 {
  "script": [
-  ["N", "You told your mother you were studying."],
-  ["N", "Unfortunately, your shadow was dancing."],
-  ["N", "She looked at the shadow."],
-  ["N", "Then she looked at you."],
-  ["N", "You froze."],
-  ["N", "The shadow did not."],
-  ["N", "It pointed straight at the cookie jar."]
+  ["N", "You found a golden coin on your way home."],
+  ["N", "You wished for one sandwich."],
+  ["N", "By lunch, you were sitting in a café with forty of them."],
+  ["N", "Your best friend looked at the table, then at you."],
+  ["N", "Outside, the whole town had smelled the bread."],
+  ["N", "They were all walking your way."],
+  ["N", "You wished, very carefully, for napkins."]
  ],
  "cues": [
-  {"word": "studying", "sfx": "tap", "vol": 0.18},
-  {"word": "dancing", "sfx": "boing", "vol": 0.18},
-  {"word": "looked", "nth": 0, "sfx": "click", "vol": 0.2},
-  {"word": "looked", "nth": 1, "sfx": "snap", "vol": 0.18},
-  {"word": "froze", "sfx": "zap", "vol": 0.12},
-  {"word": "not", "sfx": "pop", "vol": 0.18},
-  {"word": "pointed", "sfx": "whoosh", "vol": 0.24},
-  {"word": "jar", "sfx": "ding", "vol": 0.2}
+  {"word": "coin", "sfx": "ding", "vol": 0.2},
+  {"word": "wished", "nth": 0, "sfx": "chime", "vol": 0.18},
+  {"word": "sandwich", "sfx": "pop", "vol": 0.22},
+  {"word": "forty", "sfx": "thud", "vol": 0.22},
+  {"word": "looked", "sfx": "click", "vol": 0.2},
+  {"word": "smelled", "sfx": "breeze", "vol": 0.18},
+  {"word": "walking", "sfx": "rumble", "vol": 0.14},
+  {"word": "carefully", "sfx": "tap", "vol": 0.16},
+  {"word": "napkins", "sfx": "whoosh", "vol": 0.24}
  ]
 }
