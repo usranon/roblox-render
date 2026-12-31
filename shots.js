@@ -615,7 +615,8 @@ const CLOTH = item(mkBox(0.42, 0.08, 0.30, 0xf2bc44, 0, 0, 0, 0.03));
 const TIN = item(mkCyl(0.22, 0.22, 0.42, 0xb8c0cc), mkCyl(0.225, 0.225, 0.2, 0x8a3c2c), flat(ring(0.22, 0.02, 0x6a7080), 0, 0.21, 0), ...[0, 1, 2].map(i => mkCyl(0.09, 0.09, 0.03, 0xf2c43c, i * 0.09 - 0.09, 0.23 + i * 0.02, 0)));
 const SACKS = item(mkBox(0.9, 0.62, 0.55, 0xeadcb8, 0, 0.31, 0, 0.2), mkBox(0.9, 0.62, 0.55, 0xe2d0a8, 0.9, 0.31, 0, 0.2), mkBox(0.9, 0.55, 0.55, 0xf0e2c0, 0.45, 0.88, 0, 0.2));
 const BENCH = item(mkBox(3.4, 0.16, 0.8, 0xa86c3e, 0, 0.77, 0), mkBox(3.4, 0.7, 0.12, 0xa86c3e, 0, 1.4, -0.38), ...[-1.5, 1.5].map(x => mkBox(0.16, 0.72, 0.6, 0x5a4030, x, 0.36, 0)));
-const BUSSHELL = item(mkBox(8.4, 1.2, 2.6, 0xf2b83c, 0, 1.0, 0, 0.3), mkBox(8.4, 0.3, 2.6, 0xf2b83c, 0, 3.4, 0, 0.14), ...[-4.0, -1.4, 1.4, 4.0].map(x => mkBox(0.22, 1.8, 2.5, 0xf2b83c, x, 2.4, 0)),
+const BUSSHELL = item(mkBox(8.4, 1.2, 2.6, 0xf2b83c, 0, 1.0, 0, 0.3), mkBox(8.4, 0.16, 2.6, 0xf2b83c, 0, 3.55, 0, 0.07), mkBox(8.42, 0.16, 2.62, 0xffffff, 0, 1.3, 0, 0.05),
+  ...[-4.1, -1.4, 1.4, 4.1].flatMap(x => [-1.22, 1.22].map(z => mkBox(0.11, 1.9, 0.11, 0xf2b83c, x, 2.55, z, 0.04))),
   ...[-2.7, 2.7].map(x => flat(mkCyl(0.6, 0.6, 0.3, 0x262834), x, 0.55, 1.3)));
 
 // ---------- sets ----------
@@ -748,8 +749,10 @@ let BUB = [];
 const think = (a, icon, dx = 0, scale = 1) => BUB.push([a, icon, dx, scale]);
 function drawBubbles(t) {
   for (const [a, icon, dx, sc] of BUB) {
-    const v = wp(a.head); v.y += 1.0 * a.root.scale.y; v.project(camera);
-    const r = H * 0.085 * sc, x = Math.max(r * 1.3, Math.min(W - r * 1.3, (v.x + 1) / 2 * W + r * (1.5 + dx))), y = Math.max(r * 1.15, Math.min(H - r * 2, (1 - v.y) / 2 * H - r * 0.5)) + Math.sin(t * 3 + dx) * 5;
+    const v = wp(a.head), m = wp(a.head); m.y += 0.45 * a.root.scale.y; m.project(camera);
+    if (Math.abs(m.x) > 0.92 || Math.abs(m.y) > 0.95 || m.z > 1) continue;
+    v.y += 1.0 * a.root.scale.y; v.project(camera);
+    const r = H * 0.105 * sc, x = Math.max(r * 1.3, Math.min(W - r * 1.3, (v.x + 1) / 2 * W + r * (1.5 + dx))), y = Math.max(r * 1.15, Math.min(H - r * 2, (1 - v.y) / 2 * H - r * 0.5)) + Math.sin(t * 3 + dx) * 5;
     octx.save(); octx.lineWidth = 6; octx.strokeStyle = '#22194f'; octx.fillStyle = '#ffffff'; octx.lineCap = octx.lineJoin = 'round';
     [[-1.15, 1.18, 0.15], [-0.86, 0.90, 0.22]].forEach(([ox, oy, rr]) => { octx.beginPath(); octx.arc(x + ox * r, y + oy * r, rr * r, 0, 2 * PI); octx.fill(); octx.stroke(); });
     octx.beginPath(); octx.ellipse(x, y, r * 1.15, r * 0.95, 0, 0, 2 * PI); octx.fill(); octx.stroke();
@@ -769,7 +772,7 @@ const SETS = {
   bakery: () => { BAKERY.visible = true; rim.intensity = 9; rim.position.set(0, 4.5, 1); },
   street: streetOn,
   frost: () => { streetOn(); setFog(0xcfe0f2, 20, 120); FX = tint('#b8cdf0', 0.35); },
-  porch: () => { PORCH.visible = true; setFog(0xffc8a0, 14, 90); FX = tint('#ffb888', 0.55); },
+  porch: () => { PORCH.visible = true; setFog(0xffc8a0, 14, 90); FX = tint('#ffc8a0', 0.18); },
 };
 
 // ---------- STORYBOARD ----------
@@ -822,7 +825,7 @@ const wedding = (t, hp = {}) => {
   [-5.6, -3.6, 3.6, 5.6].forEach((x, i) => [-3.4, -1.2].forEach((z, j) => sitAt(XS[i * 2 + j], x, z, { ry: x < 0 ? 0.7 : -0.7, face: { mouth: 'smile', eyes: j ? 'happy' : 'normal' } })));
   who(HERO, 0, -0.6, { s: 0.72, ...hp });
 };
-sc('You broke it', 'wedding', [wide[0], C(0, 3, 3.5, 0, 2.2, -4), CU(HERO, 0, 3.2), CU(AUNT, 0.3, 3)], t => {
+sc('You broke it', 'wedding', [wide[0], C(0, 3.1, 5.2, 0, 1.8, -3), CU(HERO, 0, 3.2), CU(AUNT, 0.3, 3)], t => {
   const up = t > at('during the vows');
   wedding(t, { ry: up ? 0.2 : PI, pose: up ? { aRz: 2.7 } : {}, face: { mouth: up ? talk(t) : 'flat' } });
   if (up && t < at('and nobody')) think(GROOM, 'cookie');
@@ -835,7 +838,7 @@ const klass = (t, heroFace = {}, teach = {}) => {
   who(TEACH, 2.6, -4.6, { face: { mouth: 'flat' }, ...teach });
 };
 sc('School should have', 'school', [C(0, 4.6, 8, 0, 1.6, -2.4, 48), C(-4, 3.6, 5.5, 0, 1.8, -2.5, 46)], t => klass(t, { mouth: 'smile' }, { face: { mouth: talk(t) }, pose: { aRz: 1.9 } }));
-sc('You knew every', 'school', [CU(TEACH, -0.2, 2.6), CU(HERO, 0.3, 2.6), C(3.5, 3.4, 4.5, 0, 2, -3.5, 44)], t => {
+sc('You knew every', 'school', [CU(TEACH, -0.1, 2.1), CU(HERO, 0.3, 2.6), C(3.5, 3.4, 4.5, 0, 2, -3.5, 44)], t => {
   klass(t, { eyes: 'happy', mouth: 'smirk' }, { pose: { aLx: -0.8, eLx: -1.3 } });
   if (t > at('as long as')) think(TEACH, 'egg', -0.3);
 });
@@ -843,7 +846,7 @@ sc('Unfortunately your math', 'school', [CU(TEACH, -0.15, 2.8), wide[2], CU(HERO
   klass(t, { eyes: 'wide', mouth: 'wavy' }, { face: { eyes: 'happy', mouth: 'smile' } });
   think(TEACH, 'sandwich', -0.3, 1.2);
 });
-sc('You failed two', 'school', [C(-2.4, 3.0, 2.5, -1.4, 1.8, -1.2), CU(HERO, 0.3, 2.6), C(0, 4.4, 7, 0, 1.6, -2, 46)], t => {
+sc('You failed two', 'school', [C(-0.2, 3.4, 1.4, -1.4, 1.8, -1.0), CU(HERO, 0.3, 2.6), C(0, 4.4, 7, 0, 1.6, -2, 46)], t => {
   klass(t, { eyes: 'closed', mouth: 'frown', brow: 'sad' }, { pose: { aRx: -1.3 } });
   show(PAPER, -1.4, 1.75, -0.75, 0, 0.8);
   if (t > at('class expert')) think(HERO, 'sandwich', -0.3);
@@ -974,7 +977,7 @@ sc('For the first', 'bakery', [CU(HERO, 0.55, 3), CU(NORA, 0, 3), CU(HERO, 0.7, 
   bakery(t, { hf: { eyes: 'wide', brow: 'angry', mouth: 'flat', tear: water }, hp: { tx: 0.2 }, nf: { eyes: 'normal', mouth: 'flat', brow: 'sad' } });
   if (t > at('Nothing You could') - 0.1) think(NORA, 'dots');
 });
-sc('You could hear', 'street', [CU(DRIVER, 0.1, 4), C(0, 3, -9, 0, 2, -18, 44), CU(DRIVER, -0.3, 3.4)], t => {
+sc('You could hear', 'street', [CU(DRIVER, -1.2, 4), C(0, 3, -9, 0, 2, -18, 44), CU(DRIVER, -0.9, 3.4)], t => {
   go(DRIVER, t, [6, -17], [0.5, -17], at('You could hear'), at('You could hear') + 6, 0, { face: { mouth: 'wavy', brow: 'sad', sweat: true } });
   if (t < at('but from the')) think(DRIVER, 'flame', -0.3, 1.2);
 });
@@ -996,7 +999,7 @@ sc('No she whispered', 'bakery', [CU(NORA, 0, 2.6), CU(HERO, 0.55, 3), CU(NORA, 
   bakery(t, { nf: { mouth: talk(t), eyes: 'closed', brow: 'sad', tear: t > at('It was my') }, np: { hx: 0.22 }, hf: { brow: 'sad', mouth: 'frown' } });
 });
 sc('You had no', 'bakery', [CU(HERO, 0.55, 3), bake[0]], t => bakery(t, { hf: { eyes: 'wide', mouth: 'wavy' }, nf: { eyes: 'closed', tear: true, mouth: 'frown' } }));
-sc('So you just', 'bakery', [C(-1, 2.8, 4.2, -0.6, 2.0, -2.6), CU(HERO, -0.5, 3), CU(NORA, -0.3, 2.8)], t => {
+sc('So you just', 'bakery', [C(-1, 2.8, 4.2, -0.6, 2.0, -2.6), CU(NORA, 0.15, 3), C(1.8, 2.7, 3.0, -0.6, 2.0, -0.9, 38)], t => {
   who(NORA, -0.1, -0.9, { ry: -0.8, pose: { hx: 0.3 }, face: { eyes: 'closed', tear: true, mouth: 'frown' } });
   go(HERO, t, [-2.6, -0.9], [-1.3, -0.9], at('So you just'), at('So you just') + 1.6, 0.9, { pose: { aRx: -1.4, aLx: -1.1 }, face: { mouth: t > at("I'm here") || t > at('held a tea') ? 'smile' : talk(t), brow: 'sad' } });
   show(TOWEL, -0.6, 1.95, -0.45, 0, 0.8);
@@ -1023,7 +1026,7 @@ sc('None of them', 'street', [C(0, 3.6, -8, 0, 2, -19, 48), C(5, 2.8, -11, 0, 2,
 sc('Each one was', 'street', [CU(XS[2], -0.2, 3.6), CU(DRIVER, 0.25, 3.6)], t => townfolk(t));
 // knocking on doors
 const knocks = [['So you knocked', NURSE], ['You did not tell', DRIVER], ['You only asked', HARDWARE]];
-knocks.forEach(([phrase, a], n) => sc(phrase, 'street', n === 1 ? [CU(a, -0.5, 3.6), C(0, 3, -12, -2, 2, -22, 42)] : [C(1, 2.8, -12, -1.8, 2, -22, 40), CU(a, -0.4, 3.6)], t => {
+knocks.forEach(([phrase, a], n) => sc(phrase, 'street', n === 1 ? [CU(a, 0.4, 3.6), C(0, 3, -12, -2, 2, -22, 42)] : [C(1, 2.8, -12, -1.8, 2, -22, 40), CU(a, 0.35, 3.6)], t => {
   show(DOORFRONT, 0, 0, -23.6);
   who(a, -2.7, -22.5, { ry: 0.5, face: { mouth: n === 2 ? 'o' : 'smile', eyes: n === 2 ? 'sparkle' : 'normal' } });
   const t0 = at(phrase);
@@ -1045,7 +1048,7 @@ sc('On Friday at', 'frost', [C(-3, 2.6, -17, -2.6, 2.2, -23, 36), CU(NORA, 0.1, 
 sc('The bus had', 'frost', [C(3, 3.6, -8, 3, 1.8, -19, 46)], t => {
   front(t, { eyes: 'wide', mouth: 'o' }); show(BUSSHELL, 5.0, 0.1, -16.2, 0, 0.75); crowd(t);
 });
-sc('The nurse spoke', 'frost', [CU(NURSE, 2.9, 3.6), CU(NORA, 0.1, 3.2)], t => {
+sc('The nurse spoke', 'frost', [CU(NURSE, 0.5, 3.4), CU(NORA, 0.1, 3.2)], t => {
   front(t, { eyes: 'sparkle', mouth: 'o' }); crowd(t);
   who(NURSE, -3.6, -20.6, { ry: 0.3, face: { mouth: talk(t), eyes: 'happy' } });
 });
@@ -1056,7 +1059,7 @@ sc('Then the hardware', 'frost', [CU(HARDWARE, 0.3, 3.4), C(-2, 2.6, -15, -2.4, 
 sc('Someone set an', 'bakery', [C(1.6, 3.0, 3.2, 0.4, 1.8, -2.2), CU(NORA, 0.1, 3.2), wide[0]], t => {
   bakery(t, { nf: { eyes: 'sparkle', mouth: 'o', tear: true }, hf: { mouth: 'smile', eyes: 'happy' } });
   show(TIN, 0.2, 1.75, -1.95, 0, 1.2);
-  CROWD.slice(0, 5).forEach((a, i) => who(a, -0.6 + i * 1.35, 0.4 + (i % 2) * 0.5, { ry: PI + 0.5 - i * 0.2, face: { mouth: 'smile' } }));
+  CROWD.slice(0, 5).forEach((a, i) => who(a, [-4.4, -3.3, 4.3, 5.4, 6.3][i], [-0.2, 0.8, -0.5, 0.5, -1.2][i], { ry: i < 2 ? 1.6 : -1.6, face: { mouth: 'smile' } }));
 });
 sc('It did not', 'bakery', [wide[2], CU(NORA, 0, 3.2)], t => bakery(t, { nf: { mouth: 'smile' }, hf: { mouth: 'smile' } }));
 sc('But it paid', 'bakery', [wide[0], CU(LANDLORD, 0.2, 3), C(1, 2.8, 4, 1.2, 1.8, -1.5)], t => {
@@ -1067,7 +1070,7 @@ sc('But it paid', 'bakery', [wide[0], CU(LANDLORD, 0.2, 3), C(1, 2.8, 4, 1.2, 1.
 });
 sc('Nora looked at', 'bakery', [bake[0], CU(NORA, 0.05, 3), CU(HERO, 0.55, 3)], t => {
   bakery(t, { nf: { mouth: t > at('Did you do') ? talk(t) : 'flat', brow: 'arch' }, hf: { mouth: 'tiny' } });
-  show(SACKS, 0.2, 1.54, -2.3, 0, 0.55);
+  show(SACKS, -0.5, 1.54, -2.3, 0, 0.36);
 });
 sc('They did you', 'bakery', [CU(HERO, 0.55, 2.8), CU(NORA, 0, 2.8)], t => bakery(t, { hf: { mouth: talk(t), eyes: 'happy' }, nf: { eyes: 'sparkle', mouth: 'smile', blush: true } }));
 // decades later
