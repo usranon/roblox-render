@@ -615,9 +615,14 @@ const CLOTH = item(mkBox(0.42, 0.08, 0.30, 0xf2bc44, 0, 0, 0, 0.03));
 const TIN = item(mkCyl(0.22, 0.22, 0.42, 0xb8c0cc), mkCyl(0.225, 0.225, 0.2, 0x8a3c2c), flat(ring(0.22, 0.02, 0x6a7080), 0, 0.21, 0), ...[0, 1, 2].map(i => mkCyl(0.09, 0.09, 0.03, 0xf2c43c, i * 0.09 - 0.09, 0.23 + i * 0.02, 0)));
 const SACKS = item(mkBox(0.9, 0.62, 0.55, 0xeadcb8, 0, 0.31, 0, 0.2), mkBox(0.9, 0.62, 0.55, 0xe2d0a8, 0.9, 0.31, 0, 0.2), mkBox(0.9, 0.55, 0.55, 0xf0e2c0, 0.45, 0.88, 0, 0.2));
 const BENCH = item(mkBox(3.4, 0.16, 0.8, 0xa86c3e, 0, 0.77, 0), mkBox(3.4, 0.7, 0.12, 0xa86c3e, 0, 1.4, -0.38), ...[-1.5, 1.5].map(x => mkBox(0.16, 0.72, 0.6, 0x5a4030, x, 0.36, 0)));
-const BUSSHELL = item(mkBox(8.4, 1.2, 2.6, 0xf2b83c, 0, 1.0, 0, 0.3), mkBox(8.4, 0.16, 2.6, 0xf2b83c, 0, 3.55, 0, 0.07), mkBox(8.42, 0.16, 2.62, 0xffffff, 0, 1.3, 0, 0.05),
-  ...[-4.1, -1.4, 1.4, 4.1].flatMap(x => [-1.22, 1.22].map(z => mkBox(0.11, 1.9, 0.11, 0xf2b83c, x, 2.55, z, 0.04))),
-  ...[-2.7, 2.7].map(x => flat(mkCyl(0.6, 0.6, 0.3, 0x262834), x, 0.55, 1.3)));
+const BUSSHELL = item(
+  mkBox(8.3, 0.14, 2.5, 0x5a6478, 0, 0.45, 0),                                   // cabin floor
+  ...[-1.22, 1.22].flatMap(z => [mkBox(8.4, 1.15, 0.12, 0xf2b83c, 0, 0.95, z, 0.05), mkBox(8.42, 0.12, 0.16, 0xffffff, 0, 1.55, z, 0.04)]), // side walls up to the window sill
+  ...[-4.15, 4.15].map(x => mkBox(0.14, 1.15, 2.5, 0xf2b83c, x, 0.95, 0, 0.05)),
+  mkBox(8.4, 0.16, 2.6, 0xf2b83c, 0, 3.6, 0, 0.07),                              // roof
+  ...[-4.1, -1.4, 1.4, 4.1].flatMap(x => [-1.22, 1.22].map(z => mkBox(0.11, 1.95, 0.11, 0xf2b83c, x, 2.55, z, 0.04))),
+  ...[[-2.6, 1.33], [0, 1.35], [3.0, 1.46]].flatMap(([x, top]) => [mkBox(0.95, 0.16, 0.8, 0x3f6ea8, x, top - 0.18, 0), mkBox(0.95, 1.1, 0.14, 0x3f6ea8, x, top + 0.3, -0.45), mkBox(0.2, top - 0.72, 0.3, 0x2c3244, x, (top + 0.2) / 2, 0)]),
+  ...[-2.7, 2.7].map(x => flat(mkCyl(0.6, 0.6, 0.3, 0x262834), x, 0.45, 1.36)));
 
 // ---------- sets ----------
 const mkSet = () => { const g = new THREE.Group(); g.visible = false; scene.add(g); return g; };
@@ -838,7 +843,7 @@ const klass = (t, heroFace = {}, teach = {}) => {
   who(TEACH, 2.6, -4.6, { face: { mouth: 'flat' }, ...teach });
 };
 sc('School should have', 'school', [C(0, 4.6, 8, 0, 1.6, -2.4, 48), C(-4, 3.6, 5.5, 0, 1.8, -2.5, 46)], t => klass(t, { mouth: 'smile' }, { face: { mouth: talk(t) }, pose: { aRz: 1.9 } }));
-sc('You knew every', 'school', [CU(TEACH, -0.1, 2.1), CU(HERO, 0.3, 2.6), C(3.5, 3.4, 4.5, 0, 2, -3.5, 44)], t => {
+sc('You knew every', 'school', [CU(TEACH, -0.1, 2.6), CU(HERO, 0.3, 2.6), C(3.5, 3.4, 4.5, 0, 2, -3.5, 44)], t => {
   klass(t, { eyes: 'happy', mouth: 'smirk' }, { pose: { aLx: -0.8, eLx: -1.3 } });
   if (t > at('as long as')) think(TEACH, 'egg', -0.3);
 });
@@ -854,9 +859,9 @@ sc('You failed two', 'school', [C(-0.2, 3.4, 1.4, -1.4, 1.8, -1.0), CU(HERO, 0.3
 // noisy people
 const bus = (t, show_ = true) => {
   show(BUSSHELL, 0, 0.1, -19.5);
-  who(DRIVER, 3.0, -19.4, { y: 0.55, ry: 0.35, pose: { sit: true, aLx: -1.0, aRx: -1.0 }, face: { eyes: 'sleepy', mouth: 'frown' } });
-  who(FRIEND, -2.6, -19.4, { y: 0.55, s: 0.75, pose: { sit: true }, face: { mouth: 'flat', brow: 'angry' } });
-  who(HERO, 0.0, -19.4, { y: 0.55, s: 0.78, pose: { sit: true }, face: { eyes: 'wide', mouth: 'wavy' } });
+  who(DRIVER, 3.0, -19.4, { y: 0.75, s: 0.92, ry: 0.35, pose: { sit: true, aLx: -1.0, aRx: -1.0 }, face: { eyes: 'sleepy', mouth: 'frown' } });
+  who(FRIEND, -2.6, -19.4, { y: 0.75, s: 0.75, pose: { sit: true }, face: { mouth: 'flat', brow: 'angry' } });
+  who(HERO, 0.0, -19.4, { y: 0.75, s: 0.78, pose: { sit: true }, face: { eyes: 'wide', mouth: 'wavy' } });
 };
 sc('At eleven you', 'street', [C(0, 3.2, -9, 0, 2.2, -19, 44), CU(HERO, 0.1, 4), C(-5, 3, -10, 0, 2.2, -19, 42)], t => {
   bus(t);
@@ -999,7 +1004,7 @@ sc('No she whispered', 'bakery', [CU(NORA, 0, 2.6), CU(HERO, 0.55, 3), CU(NORA, 
   bakery(t, { nf: { mouth: talk(t), eyes: 'closed', brow: 'sad', tear: t > at('It was my') }, np: { hx: 0.22 }, hf: { brow: 'sad', mouth: 'frown' } });
 });
 sc('You had no', 'bakery', [CU(HERO, 0.55, 3), bake[0]], t => bakery(t, { hf: { eyes: 'wide', mouth: 'wavy' }, nf: { eyes: 'closed', tear: true, mouth: 'frown' } }));
-sc('So you just', 'bakery', [C(-1, 2.8, 4.2, -0.6, 2.0, -2.6), CU(NORA, 0.15, 3), C(1.8, 2.7, 3.0, -0.6, 2.0, -0.9, 38)], t => {
+sc('So you just', 'bakery', [C(-1, 2.8, 4.2, -0.6, 2.0, -2.6), CU(NORA, 0.4, 3), C(-0.7, 2.7, 4.0, -0.7, 2.0, -0.9, 36)], t => {
   who(NORA, -0.1, -0.9, { ry: -0.8, pose: { hx: 0.3 }, face: { eyes: 'closed', tear: true, mouth: 'frown' } });
   go(HERO, t, [-2.6, -0.9], [-1.3, -0.9], at('So you just'), at('So you just') + 1.6, 0.9, { pose: { aRx: -1.4, aLx: -1.1 }, face: { mouth: t > at("I'm here") || t > at('held a tea') ? 'smile' : talk(t), brow: 'sad' } });
   show(TOWEL, -0.6, 1.95, -0.45, 0, 0.8);
