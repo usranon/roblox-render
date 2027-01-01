@@ -474,7 +474,12 @@ const LOOK = (() => {
   const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
   const mix = (a, b, k) => a + (b - a) * cl(k);
   const v3 = (x, y, z) => new V3(x, y, z);
-  let stage, BG, FG, fg, key, hemi, back, gm;
+  let stage, BG, FG, fg, key, hemi, back, gm, sunBG, sunFG, catcher, shadowsReady = false;
+  // actors only cast (no self-shadow on white faces); sets and props cast and receive
+  function flagShadows() {
+    const flag = (root, receive) => root.traverse(o => { if (o.isMesh && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = receive; } });
+    sets.forEach(g => flag(g, true)); props.forEach(g => flag(g, true)); actors.forEach(a => flag(a.root, false));
+  }
   const actors = [], sets = [], props = [];
 
   const mats = {}, inks = {};
@@ -770,6 +775,120 @@ const LOOK = (() => {
     return g;
   }
 
+  // ---------- v3: sunlit town, leafy trees ----------
+  const rnd = (i, k = 0) => hash(i * 7.31 + k * 3.17);
+  function leafTree(p, x, z, s = 1, seed = 1) {
+    const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); p.add(t);
+    const bark = '#8a5638';
+    limb(t, 0.24, 0.13, bark, 0.022)(v3(0, 0, 0), v3(-0.06, 0.9, 0), v3(0.04, 1.9, 0));
+    for (const [bx, by] of [[-0.7, 2.5], [0.75, 2.4], [0.1, 3.0]]) limb(t, 0.11, 0.05, bark, 0.016)(v3(0.02, 1.6, 0), v3(bx * 0.4, 2.1, 0), v3(bx, by, 0));
+    const crown = new THREE.Group(); crown.position.y = 1.9; t.add(crown);
+    const clumps = [[-0.75, 0.65, 0, 0.6], [0.78, 0.55, 0.05, 0.62], [0, 1.25, -0.05, 0.72], [-0.35, 0.6, 0.35, 0.52], [0.35, 0.8, 0.35, 0.55], [0.05, 0.5, -0.4, 0.6]];
+    const shades = ['#2f9c60', '#52bf68', '#93da70'], lg = new THREE.SphereGeometry(0.15, 8, 6), dummy = new THREE.Object3D();
+    const leaves = shades.map(c => { const m = new THREE.InstancedMesh(lg, toonM(c, 0.12), 150); crown.add(m); return m; });
+    const n = [0, 0, 0];
+    clumps.forEach(([cx, cy, cz, r], j) => {
+      ball(crown, r * 0.82, '#2f9c60', cx, cy, cz, 0.035);
+      for (let i = 0; i < 75; i++) {
+        const u = rnd(i + seed * 101 + j * 13, 1) * 2 - 1, a = rnd(i + seed * 57 + j * 29, 2) * 2 * PI, q = Math.sqrt(1 - u * u);
+        const k = u > 0.35 ? 2 : u > -0.3 ? 1 : 0;
+        dummy.position.set(cx + q * Math.cos(a) * r, cy + u * r, cz + q * Math.sin(a) * r);
+        dummy.rotation.set(rnd(i, 3) * 1.2 - 0.6, a, rnd(i, 4) * 1.2 - 0.6); dummy.scale.set(1, 0.45, 0.75); dummy.updateMatrix();
+        leaves[k].setMatrixAt(n[k]++, dummy.matrix);
+      }
+    });
+    leaves.forEach((m, k) => { m.count = n[k]; });
+    return q => { crown.rotation.z = Math.sin(q * 1.4 + seed) * 0.025; crown.rotation.x = Math.sin(q * 1.1 + seed * 2) * 0.015; };
+  }
+
+  function windowAt(g, x, y, z, shut, flowers) {
+    box(g, 0.92, 1.0, 0.1, '#fff8ec', x, y, z);
+    box(g, 0.72, 0.8, 0.06, '#4f78d8', x, y, z + 0.045, 0);
+    box(g, 0.2, 0.62, 0.01, '#8fc0ff', x - 0.18, y + 0.04, z + 0.08, 0);
+    box(g, 0.05, 0.8, 0.03, '#fff8ec', x, y, z + 0.095, 0); box(g, 0.72, 0.05, 0.03, '#fff8ec', x, y + 0.12, z + 0.095, 0);
+    box(g, 1.08, 0.1, 0.24, '#e8d4c0', x, y - 0.55, z + 0.08);
+    if (shut) for (const s of [-1, 1]) { box(g, 0.34, 0.96, 0.07, shut, x + s * 0.65, y, z + 0.02); for (let i = 0; i < 5; i++) box(g, 0.26, 0.035, 0.02, '#ffffff', x + s * 0.65, y - 0.32 + i * 0.16, z + 0.065, 0); }
+    if (flowers) { box(g, 0.9, 0.16, 0.2, '#b8603c', x, y - 0.7, z + 0.14); for (let i = 0; i < 7; i++) ball(g, 0.085, ['#ff5c78', '#ffd23c', '#52bf68'][i % 3], x - 0.36 + i * 0.12, y - 0.58, z + 0.16, 0.008); }
+  }
+
+  function house(g, i, x, z, w, h) {
+    const walls = ['#ff9274', '#ffd466', '#74c8e8', '#c29cf0', '#96dca0', '#ffb0bc'];
+    const col = walls[i % walls.length], roofC = ['#a8405c', '#5a58a8', '#c8603c'][i % 3], d = 2.4, f = z + d / 2;
+    box(g, w, h, d, col, x, h / 2, z, 0.03);
+    box(g, w + 0.08, 0.34, d + 0.08, '#8c6c90', x, 0.17, z);
+    card(g, w, h, 256, 256, c => {
+      const sh = c.createLinearGradient(0, 0, 0, 70); sh.addColorStop(0, 'rgba(70,30,100,.32)'); sh.addColorStop(1, 'rgba(70,30,100,0)'); c.fillStyle = sh; c.fillRect(0, 0, 256, 70);
+      c.fillStyle = 'rgba(80,30,80,.13)';
+      for (let y = 14, r = 0; y < 256; y += 14, r++) { c.fillRect(0, y, 256, 2); if (i % 2) for (let q = (r % 2) * 18; q < 256; q += 36) c.fillRect(q, y - 14, 2, 14); }
+    }, x, h / 2, f + 0.006);
+    const kind = i % 3;
+    if (kind === 0) {           // gable
+      const rise = 1.35, half = w / 2 + 0.22, len = Math.hypot(half, rise), ang = Math.atan2(rise, half);
+      const tri = new THREE.Shape(); tri.moveTo(-w / 2, 0); tri.lineTo(w / 2, 0); tri.lineTo(0, rise - 0.12); tri.closePath();
+      part(g, new THREE.ExtrudeGeometry(tri, { depth: d, bevelEnabled: false }), col, x, h, z - d / 2, 0);
+      for (const s of [-1, 1]) box(g, len, 0.18, d + 0.4, roofC, x + s * half / 2, h + rise / 2, z, 0.028).rotation.z = -s * ang;
+      cyl(g, 0.24, 0.24, 0.08, '#fff8ec', x, h + 0.5, f + 0.02).rotation.x = PI / 2;
+    } else if (kind === 1) {    // hipped roof with chimney
+      const r = cyl(g, w * 0.22, w * 0.74, 1.2, roofC, x, h + 0.6, z, 0.03); r.rotation.y = PI / 4; r.scale.z = 0.62;
+      box(g, 0.42, 0.9, 0.42, '#c87058', x + w * 0.24, h + 1.05, z, 0.022); box(g, 0.54, 0.12, 0.54, '#8a3c58', x + w * 0.24, h + 1.54, z);
+    } else {                    // flat roof with parapet
+      box(g, w + 0.3, 0.22, d + 0.3, '#fff0dc', x, h + 0.11, z, 0.025);
+      box(g, w - 0.3, 0.34, d - 0.3, col, x, h + 0.39, z, 0.022);
+      box(g, 0.9, 0.55, 0.8, '#a8a4c8', x - w * 0.2, h + 0.82, z - 0.3, 0.022);
+    }
+    const shut = [null, '#3c8c94', '#e8486c', null, '#5a58a8'][i % 5];
+    for (let y = 2.75, row = 0; y < h - 0.45; y += 1.5, row++) {
+      for (const dx of [-w * 0.24, w * 0.24]) windowAt(g, x + dx, y, f + 0.03, w > 4 ? shut : null, (i + row) % 3 === 0);
+      if (i % 4 === 2 && row === 0) {
+        box(g, w * 0.86, 0.1, 0.6, '#e8d4c0', x, y - 0.66, f + 0.3);
+        for (let k = 0; k <= 12; k++) box(g, 0.045, 0.52, 0.045, '#3c3468', x - w * 0.41 + k * w * 0.82 / 12, y - 0.35, f + 0.56, 0);
+        box(g, w * 0.86, 0.07, 0.08, '#3c3468', x, y - 0.08, f + 0.56);
+      }
+    }
+    const dx = i % 2 ? w * 0.27 : -w * 0.27;
+    box(g, 1.04, 1.72, 0.1, '#fff0dc', x + dx, 0.86, f + 0.02);
+    box(g, 0.82, 1.56, 0.08, ['#5a3478', '#2c7884', '#b8485c'][i % 3], x + dx, 0.8, f + 0.07);
+    ball(g, 0.055, '#ffd23c', x + dx + 0.24, 0.82, f + 0.14, 0.008);
+    box(g, 1.3, 0.14, 0.45, '#b8b0c8', x + dx, 0.07, f + 0.25);
+    if (i % 2 === 0) {          // shopfront with striped awning
+      box(g, w * 0.42, 1.2, 0.1, '#fff8ec', x + w * 0.22, 0.98, f + 0.02); box(g, w * 0.42 - 0.18, 1.02, 0.06, '#4f78d8', x + w * 0.22, 0.98, f + 0.07, 0);
+      for (let k = 0; k < 7; k++) { const aw = w * 0.48 / 7; box(g, aw, 0.08, 0.72, k % 2 ? '#ffffff' : roofC, x + w * 0.22 - w * 0.24 + (k + 0.5) * aw, 1.78, f + 0.34, 0.008).rotation.x = 0.42; }
+    } else windowAt(g, x - dx * 0.8, 1.15, f + 0.03, shut, true);
+  }
+
+  function paving(w, d, rx, rz, draw) { const t = canvasTex(256, 256, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, rz); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshToonMaterial({ map: t, gradientMap: gm })); m.rotation.x = -PI / 2; return m; }
+  const speckle = (c, base, a, b) => { c.fillStyle = base; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 500; i++) { c.fillStyle = i % 2 ? a : b; c.fillRect(rnd(i, 1) * 256, rnd(i, 2) * 256, 3, 3); } };
+
+  function town({ sky = ['#3fa6ff', '#ffe9c8'] } = {}) {
+    const g = newSet(); const ticks = [];
+    card(g, 150, 60, 1500, 600, c => {
+      const gr = c.createLinearGradient(0, 0, 0, 430); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); c.fillStyle = gr; c.fillRect(0, 0, 1500, 600);
+      c.fillStyle = '#fff'; for (let n = 0; n < 14; n++) { const x = rnd(n, 1) * 1500, y = 130 + rnd(n, 2) * 190; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(x + i * 19, y - (i % 2) * 11 - (i === 2 ? 9 : 0), 17, 0, 2 * PI); c.fill(); } }
+    }, 0, 16, -26);
+    const lay = (m, y, z) => { m.position.set(0, y, z); g.add(m); };
+    lay(paving(150, 44, 60, 18, c => speckle(c, '#66bd6c', '#57ab62', '#7bcf74')), -0.04, -5);
+    lay(paving(150, 7, 50, 2.4, c => speckle(c, '#726f9e', '#66628e', '#817eac')), -0.01, 1.5);
+    lay(paving(150, 3.6, 100, 2.4, c => { speckle(c, '#ead6c4', '#dcc6b4', '#f4e4d4'); c.strokeStyle = '#b89c94'; c.lineWidth = 7; c.strokeRect(0, 0, 256, 256); c.beginPath(); c.moveTo(0, 128); c.lineTo(256, 128); c.moveTo(128, 0); c.lineTo(128, 128); c.moveTo(64, 128); c.lineTo(64, 256); c.stroke(); }), 0, -3.8);
+    box(g, 80, 0.12, 0.22, '#f4e8dc', 0, 0.04, -1.95, 0.012);
+    for (let x = -36; x < 36; x += 2.4) box(g, 1.1, 0.02, 0.13, '#fff6e0', x, 0.0, 1.6, 0);
+    // far row: hazy, taller, gives depth
+    const haze = ['#b8cdf0', '#cdc4ee', '#e8c8d8', '#bcdce4'];
+    for (let i = 0; i < 20; i++) {
+      const x = -38 + i * 4 + rnd(i, 5), h = 5 + rnd(i, 6) * 3.6;
+      box(g, 3.4, h, 1.2, haze[i % 4], x, h / 2, -15, 0);
+      box(g, 3.6, 0.2, 1.4, '#9c98cc', x, h + 0.1, -15, 0);
+      for (let y = 1.2; y < h - 0.5; y += 1.1) for (const dx of [-0.9, 0, 0.9]) box(g, 0.45, 0.6, 0.02, '#8fa8e0', x + dx, y, -14.39, 0);
+    }
+    let x = -27;
+    for (let i = 0; i < 12; i++) { const w = 3.7 + rnd(i, 7) * 1.1, h = 3.3 + rnd(i, 8) * 2.1; house(g, i, x + w / 2, -7.8 - (i % 3) * 0.25, w, h); x += w + 0.35; }
+    for (const [tx, s, seed] of [[-10.5, 1, 3], [-2.8, 0.82, 5], [6.4, 1.05, 8], [14, 0.95, 11]]) { ticks.push(leafTree(g, tx, -5.0, s, seed)); box(g, 1.2, 0.08, 1.0, '#8c6450', tx, 0.03, -5.0, 0.01); }
+    for (let i = 0; i < 26; i++) { const bx = -26 + i * 2.1; if (i % 3) for (let k = 0; k < 3; k++) ball(g, 0.26 + rnd(i, k) * 0.1, k % 2 ? '#3aa862' : '#62c56c', bx + k * 0.3, 0.2, -5.5, 0.016); }
+    g.userData.sun = true; g.userData.tick = q => ticks.forEach(f => f(q));
+    return g;
+  }
+  // a tree in the sharp layer, so it can stand in front of actors; call .at(...) then .sway(t)
+  const tree = (seed = 2) => { let sway; const p = prop(g => { sway = leafTree(g, 0, 0, 1, seed); }, 1.6); p.sway = q => sway(q); return p; };
+
   // ---------- camera helpers (measure the actors, so faces are never cut off) ----------
   const headAt = a => { stage.updateMatrixWorld(true); return a.head.getWorldPosition(new V3()); };
   const distFor = (h, fov) => h / 2 / Math.tan(fov * PI / 360);
@@ -815,12 +934,16 @@ const LOOK = (() => {
       sh.s.set.visible = true; sh.s.act(t);
       const c = sh.cam(); c.pos.lerp(c.look, 0.05 * sm((t - sh.a) / (sh.b - sh.a))); applyCam(c);
       const blur = sh.cam.blur ?? sh.s.blur ?? 0, pad = blur ? 24 : 0;
+      const sunny = !!sh.s.set.userData.sun;
+      if (sunny && !shadowsReady) { flagShadows(); shadowsReady = true; }
+      sh.s.set.userData.tick?.(t);
+      key.visible = !sunny; hemi.intensity = sunny ? 1.15 : 1.45; catcher.visible = sunny;
       octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, out.width, out.height);
-      BG.visible = true; FG.visible = false; renderer.render(stage, camera);
+      BG.visible = true; FG.visible = false; sunBG.visible = sunny; sunFG.visible = false; renderer.render(stage, camera);
       octx.filter = blur ? `blur(${blur}px)` : 'none';
       octx.drawImage(renderer.domElement, -pad, -pad * 9 / 16, out.width + pad * 2, out.height + pad * 9 / 8);
       octx.filter = 'none';
-      BG.visible = false; FG.visible = true; fg.render(stage, camera);
+      BG.visible = false; FG.visible = true; sunBG.visible = false; sunFG.visible = sunny; fg.render(stage, camera);
       octx.drawImage(fg.domElement, 0, 0, out.width, out.height);
       octx.globalCompositeOperation = 'screen'; octx.globalAlpha = glow; octx.filter = 'blur(18px)';
       octx.drawImage(out, 0, 0);
@@ -845,8 +968,15 @@ const LOOK = (() => {
     stage = new THREE.Scene(); BG = new THREE.Group(); FG = new THREE.Group(); stage.add(BG, FG);
     hemi = new THREE.HemisphereLight(0xffffff, 0x8a74c8, 1.45); key = new THREE.DirectionalLight(0xfff0d8, 1.45); key.position.set(4, 5, 5);
     back = new THREE.DirectionalLight(0x7fd4ff, 1.6); back.position.set(-5, 3, -3); stage.add(hemi, key, back);
+    const mkSun = () => { const l = new THREE.DirectionalLight(0xffe2b0, 2.3); l.position.set(-9, 11, 7); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03;
+      Object.assign(l.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 60 }); l.shadow.camera.updateProjectionMatrix(); l.visible = false; stage.add(l); return l; };
+    sunBG = mkSun(); sunFG = mkSun();
+    fg.shadowMap.enabled = true; fg.shadowMap.type = THREE.PCFSoftShadowMap;
+    // invisible floor in the sharp layer that shows only the shadows of actors and props
+    catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.ShadowMaterial({ color: 0x2c1860, opacity: 0.32, depthWrite: false }));
+    catcher.rotation.x = -PI / 2; catcher.position.y = 0.012; catcher.receiveShadow = true; catcher.visible = false; FG.add(catcher);
     return api;
   }
-  const api = { init, actor, crowd, prop, P, room, street, cam: C, at, film };
+  const api = { init, actor, crowd, prop, P, room, street, town, tree, cam: C, at, film };
   return api;
 })();
