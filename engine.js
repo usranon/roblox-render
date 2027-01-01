@@ -981,6 +981,66 @@ const LOOK = (() => {
     else box(g, w * 0.5, 0.6, d * 0.5, '#a8a4c8', x - w * 0.15, h + 0.5, z, 0.03);
   }
 
+  // ---------- shopfronts: [name on sign, sign colour, wall colour] ----------
+  const SHOPS = [['BAKERY', '#b8602c', '#ffe4b4'], ['FLOWERS', '#2f9c60', '#d8f4dc'], ['ICE CREAM', '#e8486c', '#ffe0ea'], ['SURF SHOP', '#1c88c0', '#d4f0fc'], ['CAFE', '#7a4a30', '#f4e0cc'],
+    ['BOOKS', '#5a48a8', '#e8e0fc'], ['FRUIT', '#d8641c', '#fff0c8'], ['TOYS', '#d82c48', '#d8ecff'], ['SHOES', '#30344c', '#f0f0f8'], ['CLOTHES', '#a8408c', '#fce0f4']];
+  function shop(p, cx, z, W, [name, sign, wall]) {
+    const g = new THREE.Group(); p.add(g);
+    const ww = W * 0.62, wx = cx - W * 0.16, dw = Math.max(0.8, W * 0.25), dx = cx + W * 0.32, wood = '#a8704c';
+    const b = (w, h, d, c, x, y, zz, th = 0.008) => box(g, w, h, d, c, x, y, z + zz, th, Math.min(w, h, d) * 0.35);
+    const o = (r, c, x, y, zz, th = 0.008) => ball(g, r, c, x, y, z + zz, th);
+    const cy = (rt, rb, h, c, x, y, zz, th = 0.008) => cyl(g, rt, rb, h, c, x, y, z + zz, th);
+    const row = (n, f) => { for (let i = 0; i < n; i++) f(wx - ww / 2 + ww * (i + 0.5) / n, i); };
+    const pick = (i, a) => a[i % a.length];
+    // wall, display window, door
+    b(W, 3.1, 0.08, wall, cx, 1.55, 0.04, 0.016);
+    b(ww, 2.05, 0.05, '#4a3c74', wx, 1.42, 0.09, 0);
+    for (const y of [0.38, 2.46]) b(ww + 0.14, 0.1, 0.2, '#fff8ec', wx, y, 0.15);
+    for (const s of [-1, 1]) b(0.09, 2.14, 0.2, '#fff8ec', wx + s * (ww / 2 + 0.03), 1.42, 0.15);
+    b(dw + 0.16, 2.4, 0.07, '#fff8ec', dx, 1.2, 0.1); b(dw, 2.28, 0.07, sign, dx, 1.14, 0.14);
+    b(dw - 0.22, 1.25, 0.03, '#8fc8ff', dx, 1.5, 0.19, 0); o(0.05, '#ffd23c', dx - dw * 0.3, 0.95, 0.22);
+    const shelves = () => { for (const y of [0.75, 1.5]) b(ww - 0.06, 0.06, 0.34, wood, wx, y, 0.28); };
+
+    if (name === 'BAKERY') { shelves();
+      row(5, (x, i) => { o(0.16, pick(i, ['#e8a048', '#d88830']), x, 0.9, 0.32).scale.set(1.2, 0.75, 0.9); for (const k of [-1, 0, 1]) b(0.025, 0.04, 0.1, '#ffe0a8', x + k * 0.07, 1.02, 0.36, 0); });
+      row(6, (x, i) => { cy(0.06, 0.06, 0.55, '#e0983c', x, 1.84, 0.3).rotation.z = (i % 2 ? 1 : -1) * 0.22; });
+    } else if (name === 'FLOWERS') { shelves();
+      for (const y of [0.78, 1.53]) row(5, (x, i) => { cy(0.11, 0.085, 0.22, pick(i, ['#e8704c', '#5a78d8', '#ffc83c']), x, y + 0.11, 0.3); for (let k = 0; k < 5; k++) o(0.075, pick(i + (y > 1 ? 2 : 0), ['#ff5c78', '#ffd23c', '#c878f0', '#ffffff', '#ff9a3c']), x + (k - 2) * 0.05, y + 0.34 + (k % 2) * 0.08, 0.32, 0.005); });
+      for (const s of [-1, 1]) { cy(0.2, 0.15, 0.4, '#c8d0e4', wx + s * ww * 0.42, 0.2, 0.62); for (let k = 0; k < 7; k++) o(0.1, pick(k, ['#ff5c78', '#52bf68', '#ffd23c']), wx + s * ww * 0.42 + (k % 3 - 1) * 0.11, 0.5 + (k % 2) * 0.12, 0.62 + (k % 3) * 0.04); }
+    } else if (name === 'ICE CREAM') {
+      b(ww - 0.1, 0.55, 0.4, '#ff8ca8', wx, 0.72, 0.32);
+      row(6, (x, i) => { b(ww / 7, 0.1, 0.28, '#fff8ec', x, 1.04, 0.34); o(0.11, pick(i, ['#ffb0c8', '#fff0b0', '#a8e8c8', '#b07050', '#c8b0f8', '#ffffff']), x, 1.12, 0.36); });
+      row(3, (x, i) => { cy(0.17, 0.005, 0.44, '#e0a050', x, 1.72, 0.26); o(0.18, pick(i, ['#ffb0c8', '#a8e8c8', '#fff0b0']), x, 2.02, 0.26); o(0.05, '#e8243c', x, 2.2, 0.28); });
+    } else if (name === 'SURF SHOP') {
+      row(4, (x, i) => { const c = pick(i, ['#ffd23c', '#ff6c58', '#40c8c0', '#ffffff']); o(1, c, x, 1.4, 0.2, 0).scale.set(0.2, 0.92, 0.06); b(0.05, 1.5, 0.03, i % 2 ? '#e8486c' : '#3448a8', x, 1.4, 0.27, 0); });
+    } else if (name === 'CAFE') { shelves();
+      row(6, (x, i) => { cy(0.09, 0.07, 0.17, '#ffffff', x, 0.87, 0.32); torus(g, 0.05, 0.014, '#ffffff', x + 0.1, 0.88, z + 0.32, 0.004); });
+      row(4, (x, i) => { cy(0.12, 0.12, 0.34, pick(i, ['#c8603c', '#3c8c94', '#e8b848', '#7a4a30']), x, 1.7, 0.3); cy(0.07, 0.07, 0.06, '#fff8ec', x, 1.9, 0.3); });
+      for (const s of [-0.3, 0.3]) { cy(0.34, 0.34, 0.06, '#fff4e4', wx + s * ww, 0.72, 0.85); cy(0.035, 0.035, 0.7, '#3c3468', wx + s * ww, 0.36, 0.85); }
+    } else if (name === 'BOOKS') {
+      for (const y of [0.55, 1.15, 1.75]) { b(ww - 0.06, 0.06, 0.28, wood, wx, y, 0.26); row(14, (x, i) => { const h = 0.34 + ((i * 7) % 5) * 0.035; b(ww / 16, h, 0.18, pick(i + Math.round(y * 3), ['#f03c46', '#ffc83c', '#40a8d8', '#52bf68', '#c878f0', '#ff8c58']), x, y + 0.03 + h / 2, 0.27, 0.005); }); }
+    } else if (name === 'FRUIT') { shelves();
+      const fruit = (x, y, zz, c) => { for (const [fx, fy] of [[-0.11, 0], [0, 0], [0.11, 0], [-0.055, 0.09], [0.055, 0.09], [0, 0.17]]) o(0.068, c, x + fx, y + fy, zz, 0.004); };
+      for (const [y, k] of [[0.86, 0], [1.61, 2]]) row(4, (x, i) => fruit(x, y, 0.32, pick(i + k, ['#ff8c1c', '#e8243c', '#ffd23c', '#7cc83c'])));
+      row(3, (x, i) => { b(ww / 3.5, 0.34, 0.4, '#c89058', x, 0.19, 0.62); fruit(x, 0.42, 0.62, pick(i, ['#e8243c', '#ff8c1c', '#7cc83c'])); });
+    } else if (name === 'TOYS') { shelves();
+      row(4, (x, i) => o(0.17, pick(i, ['#f03c46', '#ffc83c', '#40a8d8', '#52bf68']), x, 0.96, 0.3));
+      row(3, (x, i) => { const c = pick(i, ['#b87848', '#f8a8c0', '#c8c0d8']); o(0.16, c, x, 1.7, 0.3); o(0.125, c, x, 1.95, 0.32); for (const s of [-1, 1]) { o(0.055, c, x + s * 0.1, 2.06, 0.3); o(0.018, '#2a1c78', x + s * 0.045, 1.97, 0.44, 0); } });
+    } else if (name === 'SHOES') { shelves();
+      for (const [y, k] of [[0.78, 0], [1.53, 2]]) row(3, (x, i) => { const s = sneaker(g, 1, pick(i + k, ['#f03c46', '#3c6cd8', '#30a870', '#8c5ce0', '#ffc83c']), '#ffd23c'); s.position.set(x, y, z + 0.3); s.rotation.y = 1.25; s.scale.setScalar(0.8); });
+    } else if (name === 'CLOTHES') {
+      b(ww - 0.2, 0.05, 0.05, '#c8d0e4', wx, 2.16, 0.3);
+      row(4, (x, i) => { const c = pick(i, ['#f03c46', '#ffc83c', '#40a8d8', '#52bf68']), sw = ww / 6; b(sw, 0.62, 0.12, c, x, 1.7, 0.3); for (const s of [-1, 1]) b(0.1, 0.34, 0.1, c, x + s * sw * 0.62, 1.82, 0.3).rotation.z = s * 0.5; o(0.06, '#fff8ec', x, 2.04, 0.36); b(sw * 0.9, 0.66, 0.1, pick(i + 2, ['#3448a8', '#30344c', '#b89068', '#7c84a8']), x, 0.9, 0.3); });
+    }
+    // striped awning and sign board
+    const n = 9; for (let i = 0; i < n; i++) { b(W / n, 0.07, 0.7, i % 2 ? '#ffffff' : sign, cx - W / 2 + W * (i + 0.5) / n, 2.82, 0.36).rotation.x = 0.4; o(W / n / 2, i % 2 ? '#ffffff' : sign, cx - W / 2 + W * (i + 0.5) / n, 2.68, 0.68, 0.006).scale.set(1, 0.65, 0.16); }
+    b(W * 0.96, 0.78, 0.16, '#fff8ec', cx, 3.54, 0.14, 0.018);
+    card(g, W * 0.9, 0.66, 768, 140, c => {
+      c.fillStyle = sign; c.fillRect(0, 0, 768, 140);
+      c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 96px Arial, sans-serif'; c.fillText(name, 384, 76, 700);
+    }, cx, 3.54, z + 0.235);
+  }
+
   function coast() {
     const g = newSet(); const ticks = [];
     const sky = canvasTex(1024, 512, c => {
@@ -990,7 +1050,7 @@ const LOOK = (() => {
     g.add(new THREE.Mesh(new THREE.SphereGeometry(140, 48, 32), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide })));
     const lay = (m, y, z) => { m.position.set(0, y, z); g.add(m); return m; };
     lay(paving(300, 60, 60, 12, c => speckle(c, '#b8b4d0', '#aca8c6', '#c4c0da')), -0.06, -25);
-    lay(paving(300, 2.5, 120, 1, c => speckle(c, '#e8d8cc', '#dccabc', '#f4e6da')), -0.02, -9.7);
+    lay(paving(300, 7.5, 120, 3, c => speckle(c, '#e8d8cc', '#dccabc', '#f4e6da')), -0.02, -12.2);
     lay(paving(300, 5, 90, 1.5, c => speckle(c, '#6c6898', '#605c8a', '#7874a4')), -0.01, -6);
     lay(paving(300, 8.4, 90, 2.6, c => { speckle(c, '#f4dcc4', '#e8ccb4', '#fcecd8'); c.fillStyle = '#e09c84'; c.fillRect(0, 0, 128, 128); c.fillRect(128, 128, 128, 128); c.strokeStyle = '#c89484'; c.lineWidth = 4; for (let k = 0; k <= 256; k += 128) { c.strokeRect(k, 0, 128, 128); c.strokeRect(k - 128, 128, 128, 128); } }), 0, 0.7);
     lay(paving(300, 8.6, 60, 2, c => speckle(c, '#ffdc94', '#f0c87c', '#ffeab4')), -0.01, 9.1);
@@ -1003,17 +1063,22 @@ const LOOK = (() => {
     box(g, 120, 0.36, 0.34, '#fff4e4', 0, 0.18, 4.75, 0.016);
     // skyline: two rows of towers with shops at street level
     const cols = ['#fff0dc', '#ffb89c', '#a8d8ee', '#d4b8f0', '#f8d878', '#b0e0c0'];
-    let x = -58;
-    for (let i = 0; x < 56; i++) { const w = 3.6 + rnd(i, 7) * 2, h = 9 + rnd(i, 8) * 9, col = cols[i % cols.length];
-      tower(g, i, x + w / 2, -13 - (i % 3) * 0.5, w, 3.4, h, col, true);
-      const a = ['#e8486c', '#3c8c94', '#ffc83c'][i % 3];
-      box(g, w - 0.5, 1.5, 0.12, '#3c3468', x + w / 2, 0.8, -11.25 - (i % 3) * 0.5, 0); box(g, w - 0.4, 0.14, 0.9, a, x + w / 2, 1.75, -10.9 - (i % 3) * 0.5, 0.012).rotation.x = 0.3;
-      x += w + 0.7; }
+    const lots = [];
+    for (let i = 0, x = -58; x < 56; i++) { const w = 3.9 + rnd(i, 7) * 1.7; lots.push({ i, x: x + w / 2, w, z: -16 - (i % 3) * 0.3 }); x += w + 0.7; }
+    // the bakery sits near x = -8, and the other shops follow it in order along +x
+    const first = lots.reduce((a, b) => Math.abs(b.x + 8) < Math.abs(a.x + 8) ? b : a).i, shops = {};
+    lots.forEach(({ i, x, w, z }) => {
+      tower(g, i, x, z, w, 3.4, 9 + rnd(i, 8) * 9, cols[i % cols.length], true);
+      const kind = SHOPS[(((i - first) % SHOPS.length) + SHOPS.length) % SHOPS.length], fz = z + 1.72;
+      shop(g, x, fz, w - 0.3, kind);
+      if (i >= first && !shops[kind[0]]) shops[kind[0]] = { x, z: fz };
+    });
+    g.userData.shops = shops;
     for (let i = 0; i < 24; i++) tower(g, i + 1, -66 + i * 5.8 + rnd(i, 9) * 2, -28 - rnd(i, 10) * 8, 3.2, 3.2, 17 + rnd(i, 11) * 15, ['#b8ccf0', '#ccc4ee', '#e4cce0'][i % 3], false);
     // passing cars; they wrap around far out of sight so long scenes never run out
-    for (let i = 0; i < 9; i++) { const c = car(g, ['#f03c46', '#ffc83c', '#30a0a8', '#8c5ce0', '#f4f6ff'][i % 5]);
-      const x0 = i * 14, dir = i % 2 ? 1 : -1, z = i % 2 ? -4.75 : -7.25; c.rotation.y = dir > 0 ? 0 : PI;
-      const move = q => c.position.set((((x0 + dir * q * 1.7) % 126) + 126) % 126 - 63, 0, z); ticks.push(move); move(0); }
+    for (let i = 0; i < 16; i++) { const c = car(g, ['#f03c46', '#ffc83c', '#30a0a8', '#8c5ce0', '#f4f6ff'][i % 5]);
+      const x0 = i * 8, dir = i % 2 ? 1 : -1, z = i % 2 ? -4.75 : -7.25; c.rotation.y = dir > 0 ? 0 : PI;
+      const move = q => { c.position.set((((x0 + dir * q * 4) % 128) + 128) % 128 - 64, 0, z); c.userData.spin(q * 4); }; ticks.push(move); move(0); }
     // palms along both edges of the promenade
     [[-17, -2.9], [-9.5, -2.9], [-4.6, -2.9], [6.5, -2.9], [13, -2.9], [21, -2.9], [-13, 3.9], [-5.5, 3.9], [4.4, 3.9], [11.5, 3.9], [19, 3.9]].forEach(([px, pz], i) => ticks.push(palm(g, px, pz, 0.9 + rnd(i, 12) * 0.2, i + 2)));
     // beach umbrellas and towels
@@ -1036,6 +1101,7 @@ const LOOK = (() => {
   function car(parent, color) {
     const root = new THREE.Group(); parent.add(root);
     const g = new THREE.Group(); g.rotation.y = PI / 2; root.add(g);
+    const wheels = []; root.userData.spin = dist => wheels.forEach(w => { w.rotation.x = dist / 0.44; });
     const body = (tab, c, th, pw) => part(g, loft(tab, tab[0][0], tab[tab.length - 1][0], q => q, 36, 32, pw), c, 0, 0, 0, th);
     body(CAR_BODY, color, 0.028, 0.45);
     body(CAR_GLASS, '#34509c', 0.022, 0.45);
@@ -1053,10 +1119,11 @@ const LOOK = (() => {
       // wheels: arch, tyre, rim, spokes, hub
       for (const z of [-1.32, 1.34]) {
         torus(g, 0.49, 0.06, '#2c2458', s * 0.975, 0.44, z, 0.008).rotation.y = PI / 2;
-        cyl(g, 0.44, 0.44, 0.3, '#262048', s * 0.94, 0.44, z, 0.022).rotation.z = PI / 2;
-        cyl(g, 0.27, 0.27, 0.03, '#c8d0e4', s * 1.095, 0.44, z, 0.008).rotation.z = PI / 2;
-        for (let k = 0; k < 5; k++) { const a = k * 2 * PI / 5; box(g, 0.02, 0.06, 0.22, '#7c84a8', s * 1.115, 0.44 + Math.sin(a) * 0.12, z + Math.cos(a) * 0.12, 0, 0.008).rotation.x = -a; }
-        cyl(g, 0.075, 0.075, 0.04, '#ffffff', s * 1.13, 0.44, z, 0.006).rotation.z = PI / 2;
+        const w = new THREE.Group(); w.position.set(s * 0.94, 0.44, z); g.add(w); wheels.push(w);
+        cyl(w, 0.44, 0.44, 0.3, '#262048', 0, 0, 0, 0.022).rotation.z = PI / 2;
+        cyl(w, 0.29, 0.29, 0.03, '#c8d0e4', s * 0.155, 0, 0, 0.008).rotation.z = PI / 2;
+        for (let k = 0; k < 5; k++) { const a = k * 2 * PI / 5; box(w, 0.02, 0.07, 0.24, '#4c5480', s * 0.175, Math.sin(a) * 0.13, Math.cos(a) * 0.13, 0, 0.008).rotation.x = -a; }
+        cyl(w, 0.075, 0.075, 0.04, '#ffffff', s * 0.19, 0, 0, 0.006).rotation.z = PI / 2;
       }
       // lamps
       box(g, 0.34, 0.15, 0.08, '#fff6c8', s * 0.48, 0.72, 2.14, 0.012, 0.04);
@@ -1159,9 +1226,9 @@ const LOOK = (() => {
     return api;
   }
   // a single car as a prop: const taxi = L.car('#ffc83c'); taxi.at(x, z, ry)
-  const oneCar = (color = '#f03c46') => prop(g => car(g, color), 2.4);
+  const oneCar = (color = '#f03c46') => { let c; const p = prop(g => { c = car(g, color); }, 2.4); p.drive = dist => c.userData.spin(dist); return p; };
   // building blocks for kit.js, so new scenes and props do not need engine edits
-  const tools = { newSet, prop, part, box, ball, cyl, torus, card, limb, toonM, loft, paving, speckle, rnd, palm, leafTree, tower, house, car };
+  const tools = { newSet, prop, part, box, ball, cyl, torus, card, limb, toonM, loft, paving, speckle, rnd, palm, leafTree, tower, house, car, shop };
   const api = { init, actor, mc, crowd, tools, car: oneCar, prop, P, room, street, town, coast, tree, cam: C, at, film };
   return api;
 })();
