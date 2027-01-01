@@ -15,6 +15,14 @@ const KIT = L => {
     return g;
   };
 
+  // standing surfboard: const board = L.surfboard();  board.at(x, z, ry)
+  L.surfboard = (color = '#ffd23c', stripe = '#f03c46') => T.prop(g => {
+    const ink = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshBasicMaterial({ color: '#2a1c78', side: THREE.BackSide }));
+    ink.scale.set(0.345, 1.175, 0.085); ink.position.y = 1.18; g.add(ink);
+    T.ball(g, 1, color, 0, 1.18, 0, 0).scale.set(0.32, 1.15, 0.065);
+    T.box(g, 0.075, 1.9, 0.02, stripe, 0, 1.18, 0.068, 0, 0.008);
+  }, 0.5);
+
   // ---- add new scenes and props below this line ----
 
   return L;
