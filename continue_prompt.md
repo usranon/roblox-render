@@ -72,4 +72,16 @@ Every `shots.js` starts with `const L = KIT(LOOK.init());`
 - Still to do: sunrise and time of day, indoor sets in the new style.
 
 ## Saved kit items
+- L.decor: room details for adult spaces: books, frame, plant, rug, floorLamp (parent, x, y, z, ...) <!-- kit:decor -->
+- L.shell({wall,floor,sky:[top,bottom],winX,winW,night,city,panel}): detailed room with window and skyline; returns a set (back wall z -3.5, keep |x| under 7) <!-- kit:shell -->
+- L.bedroom(): adult bedroom at sunrise with bed, wardrobe, desk, shelves; sit on the bed at x 0, z -0.4 <!-- kit:bedroom -->
+- L.kitchen(): adult kitchen with tiles, cabinets, stove, fridge and pendant lamps; put L.P.table and chairs at z 0 <!-- kit:kitchen -->
+- L.classroom(): high-school classroom with whiteboard, charts, lockers, teacher desk; use L.desk() for students <!-- kit:classroom -->
+- L.sunsetPark(): evening city park with skyline, lamps, railing, pond and trees; characters near z 0 <!-- kit:sunsetpark -->
+- L.porch(): brick house front door at night with steps, windows, mailbox and street lamp; characters at z 0 <!-- kit:porch -->
+- L.nursery(): a parent's warm living room at night with sofa, bookcase, crib; L.rockingChair() goes at x 0, z 0 <!-- kit:nursery -->
+- const y = L.yawn(actor); y(0..1) opens a yawning mouth (call every frame) <!-- kit:yawn -->
+- const cat = L.cat(color); kitty.at(x,z,ry,y); cat.tip(angle) to topple it <!-- kit:cat -->
+- const duck = L.duck(); duck.at(x,z,ry); duck.tip(angle) to doze off <!-- kit:duck -->
+- const baby = L.baby(); baby.at(x,z,ry,y): sleeping bundle with closed eyes <!-- kit:baby -->
 <!-- kit:end -->
