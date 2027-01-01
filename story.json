@@ -1,22 +1,10 @@
 {
- "script": [
-  ["N", "You found a golden coin on your way home."],
-  ["N", "You wished for one sandwich."],
-  ["N", "By lunch, you were sitting in a café with forty of them."],
-  ["N", "Your best friend looked at the table, then at you."],
-  ["N", "Outside, the whole town had smelled the bread."],
-  ["N", "They were all walking your way."],
-  ["N", "You wished, very carefully, for napkins."]
- ],
- "cues": [
-  {"word": "coin", "sfx": "ding", "vol": 0.2},
-  {"word": "wished", "nth": 0, "sfx": "chime", "vol": 0.18},
-  {"word": "sandwich", "sfx": "pop", "vol": 0.22},
-  {"word": "forty", "sfx": "thud", "vol": 0.22},
-  {"word": "looked", "sfx": "click", "vol": 0.2},
-  {"word": "smelled", "sfx": "breeze", "vol": 0.18},
-  {"word": "walking", "sfx": "rumble", "vol": 0.14},
-  {"word": "carefully", "sfx": "tap", "vol": 0.16},
-  {"word": "napkins", "sfx": "whoosh", "vol": 0.24}
- ]
+  "script": [
+    ["N", "You left home early for once."],
+    ["N", "The sun was out, the trees were showing off, and your best friend was already waving."]
+  ],
+  "cues": [
+    { "word": "trees", "nth": 0, "sfx": "breeze", "vol": 0.18 },
+    { "word": "waving", "nth": 0, "sfx": "pop", "vol": 0.15 }
+  ]
 }
