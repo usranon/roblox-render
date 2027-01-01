@@ -69,4 +69,15 @@ Every `shots.js` starts with `const L = KIT(LOOK.init());`
 - Still to do: sunrise and time of day, indoor sets in the new style.
 
 ## Saved kit items
+- L.shell({wall,floor,sky:[top,bottom],winX,night}): room with a window; returns a set (back wall z -3.5, keep |x| under 7) <!-- kit:shell -->
+- L.bedroom(): sunrise bedroom, sun climbs in the window; sit on the bed at x 0, z -0.4 <!-- kit:bedroom -->
+- L.kitchen(): morning kitchen with counter, fridge, clock; put L.P.table and chairs at z 0 <!-- kit:kitchen -->
+- L.classroom(): classroom with blackboard and posters; use L.desk() for pupils <!-- kit:classroom -->
+- L.sunsetPark(): evening park with path, pond and trees; characters near z 0 <!-- kit:sunsetpark -->
+- L.porch(): your front door at night with a warm doorway and moon; characters at z 0 <!-- kit:porch -->
+- L.nursery(): quiet night nursery with crib, shelves and warm lamp; L.rockingChair() goes at x 0, z 0 <!-- kit:nursery -->
+- const y = L.yawn(actor); y(0..1) opens a yawning mouth (call every frame) <!-- kit:yawn -->
+- const cat = L.cat(color); kitty.at(x,z,ry,y); cat.tip(angle) to topple it <!-- kit:cat -->
+- const duck = L.duck(); duck.at(x,z,ry); duck.tip(angle) to doze off <!-- kit:duck -->
+- const baby = L.baby(); baby.at(x,z,ry,y): sleeping bundle with closed eyes <!-- kit:baby -->
 <!-- kit:end -->
