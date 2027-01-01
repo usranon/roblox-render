@@ -1,89 +1,63 @@
-// ==================== ENGINE TEST (about 30 s): walking, sitting, crowd, street ====================
+// ==================== STYLE TEST (about 10 s): new houses, trees, shadows, low angles ====================
 const L = LOOK.init();
-const blurred = (c, n = 8) => Object.assign(c, { blur: n });
-const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+const streetSet = L.town();
 
-// sets
-const streetSet = L.street();
-const cafe = L.room({ wall: ['#8ce0d0', '#4cbcc0'], floor: ['#d08850', '#c07844'] });
-
-// cast
 const hero = L.actor({ top: '#f03c46', bottom: '#3448a8', outfit: 'hoodie' });
 const bestie = L.actor({ top: '#8c5ce0', bottom: '#2c2c48', outfit: 'cardigan', hair: 'pony', hairColor: '#3a2440', lashes: true });
-const people = L.crowd(10);
 
-// props
-const coin = L.P.coin(), table = L.P.table('#e89a50', 2.4), heroChair = L.P.chair('#e8486c'), palChair = L.P.chair('#ffc83c');
-const lamp = L.P.lamp(), lamp2 = L.P.lamp(), plant = L.P.plant();
-const bread = Array.from({ length: 40 }, () => L.P.sandwich());
-const napkins = Array.from({ length: 36 }, () => L.prop(g => { g.add(new THREE.Mesh(RB(0.34, 0.02, 0.34, 0.008), new THREE.MeshBasicMaterial({ color: '#ffffff' }))); }));
-const pile = [];
-for (const [x, z, h] of [[-0.95, 0.75, 4], [-0.55, 1.0, 3], [-0.18, 1.05, 1], [0.2, 1.05, 1], [0.58, 1.0, 3], [0.95, 0.75, 4]]) for (let i = 0; i < h; i++) pile.push([x, 1.02 + i * 0.2, z]);
-for (const x of [-2.2, -1.75, 2.45, 2.9]) for (let i = 0; i < 6; i++) pile.push([x, i * 0.2, 0.5 + (i % 2) * 0.05]);
+const nearTree = L.tree(4), farTree = L.tree(9), pot = L.P.plant(), lampA = L.P.lamp(), lampB = L.P.lamp(), seatA = L.P.bench('#e89a50');
+const fallers = Array.from({ length: 14 }, (_, i) => L.prop(g => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? '#93da70' : '#ffd23c' }));
+  m.scale.set(1, 0.25, 0.65); g.add(m);
+}));
 
-// timing
-const T2 = L.at('you wished for', 0.16), T3 = L.at('by lunch', 0.25), T4 = L.at('your best friend', 0.42);
-const T5 = L.at('outside the whole', 0.57), T6 = L.at('they were all', 0.71), T7 = L.at('you wished very', 0.83);
+const T2 = L.at('the sun', 0.22), T3 = L.at('the trees', 0.42), T4 = L.at('and your best', 0.63), T5 = L.at('already', 0.82);
 
-const outdoors = () => { lamp.at(-4.6, -1.8); lamp2.at(4.6, -1.8); };
-
-function walkHome(t) {
-  outdoors();
-  hero.walkTo(t, [-5.5, 0.6], [0, 0.6], 0, T2 * 0.75, 0);
-  if (t < T2 * 0.85) { coin.at(0.75, 1.1, t * 3, 0.25); hero.face(t > T2 * 0.5 ? 'shock' : 'calm', t, { look: t > T2 * 0.5 ? 0.8 : 0 }); }
-  else { hero.gesture(t, 'hold'); coin.at(0, 1.3, 0, 1.55); hero.face('smug', t); }
+function scenery(t) {
+  nearTree.at(-4.3, -2.6); nearTree.sway(t);
+  farTree.at(5.2, -3.0, 1.2, 0, 0.9); farTree.sway(t + 1);
+  lampA.at(-1.9, -2.4); lampB.at(7.6, -2.4); seatA.at(2.6, -3.2);
 }
-function wish(t) {
-  outdoors();
-  hero.put(0, 0.6).stance().gesture(t, 'hold').face(t > T2 + 1 ? 'happy' : 'calm', t, { talk: t < T2 + 1 });
-  coin.at(0, 1.3, t * 4, 1.55 + Math.sin(t * 5) * 0.05);
-}
-function seated(t, heroMood, palMood, count) {
-  table.at(0, 0.75); heroChair.at(0, -0.02); plant.at(-3.6, -1.6);
-  hero.put(0, 0).stance({ sit: true }).gesture(t, 'hold').face(heroMood, t);
-  palChair.at(1.75, 0.55, -1.15);
-  bestie.put(1.75, 0.55, -1.0).stance({ sit: true }).gesture(t, 'rest', 'fist').face(palMood, t, { look: -0.9 });
-  pile.slice(0, count).forEach(([x, y, z], i) => bread[i].at(x, z, hash(i) * 0.5 - 0.25, y));
-}
-const lunch = t => seated(t, t < T3 + 1.6 ? 'calm' : 'nervous', 'calm', Math.ceil(seg(t, T3, T3 + 2) * pile.length));
-function friend(t) {
-  const toYou = t > (T4 + T5) / 2;
-  seated(t, 'nervous', toYou ? 'bored' : 'side', pile.length);
-  bestie.face(toYou ? 'bored' : 'side', t, { look: toYou ? -0.9 : -0.2, turn: toYou ? 0.1 : -0.15, tilt: toYou ? 0.1 : 0 });
-  if (toYou) hero.gesture(t, 'shrug').face('grin', t);
-}
-const spots = people.map((_, i) => [-5.4 + i * 1.2, i % 2 ? -1.1 : 0.7]);
-function sniff(t) {
-  outdoors();
-  people.forEach((p, i) => {
-    const [x, z] = spots[i];
-    p.put(x, z, -x * 0.05, i % 4 === 1 ? 0.85 : 1).stance().gesture(t, i % 3 === 0 ? 'think' : i % 3 === 1 ? 'rest' : 'hips').face(t > T5 + 1.2 + (i % 5) * 0.12 ? 'happy' : 'think', t, { tilt: Math.sin(t * 2 + i) * 0.08 });
+function leafFall(t, cx, cz) {
+  fallers.forEach((f, i) => {
+    const h = 3.6 - ((t * 0.55 + hash(i) * 3.4) % 3.4);
+    f.at(cx + (hash(i + 4) - 0.5) * 3 + Math.sin(t * 2 + i) * 0.25, cz + (hash(i + 8) - 0.5) * 1.2, t * 2 + i, h);
   });
 }
-function march(t) {
-  outdoors();
-  people.forEach((p, i) => {
-    const [x, z] = spots[i];
-    p.walkTo(t, [x - 1.5, z - 1.4], [x * 0.8, z + 1.4], T6, T7 + 0.4, 0, i % 4 === 1 ? 0.85 : 1);
-    p.face(i % 3 ? 'grin' : 'happy', t);
-  });
+
+// 1: low diagonal wide shot, you walk toward the camera
+function leaving(t) {
+  scenery(t); pot.at(3.6, 4.6);
+  hero.walkTo(t, [-3.4, -0.6], [0.2, 1.4], -0.4, T2 + 0.6, 0.5);
+  hero.face('calm', t, { look: 0.3 });
 }
-function napkinRain(t) {
-  seated(t, 'calm', 'bored', pile.length);
-  const done = t > L.at('for napkins', 0.93);
-  hero.gesture(t, done ? 'shrug' : 'hold').face(done ? 'grin' : 'think', t, { talk: !done });
-  if (!done) coin.at(0, 0.62, t * 4, 1.3);
-  else napkins.forEach((n, i) => { const q = t - L.at('for napkins', 0.93) - hash(i) * 0.5; if (q > 0) n.at(-3 + hash(i + 7) * 6, -0.4 + hash(i + 3) * 1.6, q * 3 + i, Math.max(0.02 + hash(i) * 0.05, 3.8 - q * 3.4)); });
+// 2: low angle, you stop and enjoy the sun
+function sunny(t) {
+  scenery(t);
+  hero.put(0.2, 1.4, -0.15).stance().gesture(t, 'hips').face(t > T2 + 0.7 ? 'happy' : 'calm', t, { tilt: -0.08 });
+}
+// 3: under the tree, leaves drifting
+function trees(t) {
+  scenery(t); leafFall(t, -2.6, -0.8);
+  hero.put(-2.4, -0.6, 0.35).stance().gesture(t, 'rest', 'think').face(t > T3 + 1 ? 'side' : 'think', t, { look: -0.6, turn: -0.15 });
+}
+// 4: your friend, seen past your shoulder
+function spotted(t) {
+  scenery(t);
+  hero.put(-1.5, 2.0, 2.4).stance().gesture(t, 'rest').face('calm', t);
+  bestie.put(1.3, -0.4, -0.65).stance().gesture(t, 'hips', 'wave').face('grin', t);
+}
+// 5: close on you, dry side-eye then a smile
+function already(t) {
+  scenery(t);
+  hero.put(0.2, 1.4, 0.1).stance().gesture(t, 'rest').face(t > T5 + 0.9 ? 'smug' : 'side', t, { look: 0.8, turn: 0.12 });
 }
 
-const follow = () => cam([hero.root.position.x * 0.6 + 1.2, 2.4, 8.2], [hero.root.position.x * 0.8, 1.6, 0.4], 32);
-const C = L.cam;
+const C = L.cam, blurred = (c, n) => Object.assign(c, { blur: n });
 L.film([
-  { t: 0, set: streetSet, act: walkHome, cams: [follow, C.group([hero], { yaw: 0.5, margin: 1.25 }), blurred(C.close(hero, { size: 2.4 }))] },
-  { t: T2, set: streetSet, act: wish, cams: [blurred(C.close(hero, { size: 2.3, yaw: 0.25 })), C.close(hero, { size: 3.4 })] },
-  { t: T3, set: cafe, act: lunch, cams: [C.at([0.3, 2.7, 8], [0.2, 1.4, 0], 32), blurred(C.close(hero, { size: 2.3 }), 7)] },
-  { t: T4, set: cafe, act: friend, cams: [blurred(C.close(bestie, { size: 2.3, yaw: -0.45 })), C.group([hero, bestie], { margin: 1.3 }), blurred(C.close(hero, { size: 2.3 }))] },
-  { t: T5, set: streetSet, act: sniff, cams: [C.group(people, { lift: 0.3 }), blurred(C.close(people[4], { size: 2.4 }))] },
-  { t: T6, set: streetSet, act: march, cams: [C.at([0, 1.2, 10.5], [0, 1.7, 0], 36), C.at([7.5, 3.4, 8], [0, 1.3, 0], 34)] },
-  { t: T7, set: cafe, act: napkinRain, cams: [blurred(C.close(hero, { size: 2.3 })), C.at([0, 2.8, 8.4], [0.1, 1.5, 0], 33)] },
+  { t: 0, set: streetSet, act: leaving, cams: [C.at([4.6, 0.9, 8.2], [-1.0, 2.0, -0.6], 36)] },
+  { t: T2, set: streetSet, act: sunny, cams: [C.at([-2.0, 0.7, 7.4], [0.4, 2.3, 0.4], 34)] },
+  { t: T3, set: streetSet, act: trees, cams: [C.at([1.2, 1.1, 6.6], [-2.9, 2.3, -1.4], 36)] },
+  { t: T4, set: streetSet, act: spotted, cams: [C.at([-2.6, 2.9, 8.2], [0.2, 1.9, 0], 33)] },
+  { t: T5, set: streetSet, act: already, cams: [blurred(C.close(hero, { size: 2.6, yaw: 0.22 }), 5)] },
 ]);
