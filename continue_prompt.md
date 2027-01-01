@@ -110,4 +110,7 @@ Every `shots.js` starts with `const L = KIT(LOOK.init());`
 - const duck = L.duck(); duck.at(x,z,ry); duck.tip(angle) to doze off <!-- kit:duck -->
 - const baby = L.baby(); baby.at(x,z,ry,y): sleeping bundle with closed eyes <!-- kit:baby -->
 - L.snoozeBed(): adult wooden platform bed with headboard, duvet, pillows, and side alarm table; use .at(x,z,ry,y,s) <!-- kit:snoozeBed -->
+- L.phone(): sleek dark smartphone with glowing screen for hand props; use with .holdProp(...) or .at(x,z,ry,y,s) <!-- kit:phone -->
+- L.paperBag(): kraft bakery/grocery bag with baguette and orange peeking out; use .at(x,z,ry,y,s) or holdProp with upright:true <!-- kit:paperBag -->
+- L.umbrella(color, open): adult umbrella closed or open; use .at(x,z,ry,y,s) or holdProp <!-- kit:umbrella -->
 <!-- kit:end -->

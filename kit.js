@@ -294,5 +294,55 @@ const KIT = L => {
   }
   // @end snoozeBed
 
+  // @kit phone
+  {
+    // @doc L.phone(): sleek dark smartphone with glowing screen for hand props; use with .holdProp(...) or .at(x,z,ry,y,s)
+    L.phone = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.box(p, 0.16, 0.28, 0.025, '#252438', 0, 0.14, 0, 0.01, 0.02);
+        T.box(p, 0.132, 0.24, 0.008, '#7cc0ff', 0, 0.14, 0.014, 0, 0.012);
+        T.box(p, 0.04, 0.012, 0.006, '#252438', 0, 0.24, 0.018, 0, 0.004);
+      }, 0);
+    };
+  }
+  // @end phone
+
+  // @kit paperBag
+  {
+    // @doc L.paperBag(): kraft bakery/grocery bag with baguette and orange peeking out; use .at(x,z,ry,y,s) or holdProp with upright:true
+    L.paperBag = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.box(p, 0.34, 0.44, 0.22, '#c89660', 0, 0.22, 0, 0.016, 0.03);
+        T.box(p, 0.35, 0.08, 0.23, '#b5824d', 0, 0.42, 0, 0.012, 0.015);
+        const loaf = T.cyl(p, 0.055, 0.055, 0.42, '#d99342', -0.08, 0.52, -0.01, 0.012);
+        if (loaf && loaf.rotation) loaf.rotation.z = 0.24;
+        T.ball(p, 0.075, '#f08224', 0.09, 0.48, 0.02, 0.01);
+      }, 0.5);
+    };
+  }
+  // @end paperBag
+
+  // @kit umbrella
+  {
+    // @doc L.umbrella(color, open): adult umbrella closed or open; use .at(x,z,ry,y,s) or holdProp
+    L.umbrella = (color = '#2b4c6f', open = false) => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.cyl(p, 0.022, 0.022, 0.95, '#3b3248', 0, 0.48, 0, 0.008);
+        const hook = T.torus(p, 0.06, 0.02, '#6c422c', -0.06, 0.04, 0, 0.008);
+        if (hook && hook.rotation) hook.rotation.z = Math.PI * 0.5;
+        if (open) {
+          T.cyl(p, 0.04, 0.78, 0.34, color, 0, 0.96, 0, 0.018);
+          T.cyl(p, 0.02, 0.028, 0.14, '#3b3248', 0, 1.18, 0, 0.008);
+        } else {
+          T.cyl(p, 0.022, 0.085, 0.7, color, 0, 0.62, 0, 0.014);
+        }
+      }, open ? 1.4 : 0);
+    };
+  }
+  // @end umbrella
+
   return L;
 };
