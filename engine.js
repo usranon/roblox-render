@@ -622,17 +622,38 @@ const LOOK = (() => {
     [[0, 0.15, 0.048, 0], [0.085, 0.148, 0.042, 0.16], [0.17, 0.142, 0.032, -0.13]].forEach(([y, r, t, tip]) => { torus(g, r, t, c, 0, y, 0, 0.014).rotation.set(PI / 2 + tip, 0, 0); });
     return (end, knee) => { g.position.copy(end); g.quaternion.setFromUnitVectors(UP, knee.clone().sub(end).normalize()); };
   }
-  // chunky two-strap trainer; origin is on the ground under the middle of the shoe
+  // two-strap trainer built from smooth cross-sections: [z, half width, bottom, top]
+  const SOLE = [[-0.232, 0.06, 0.05, 0.1], [-0.21, 0.12, 0.022, 0.118], [-0.15, 0.148, 0.004, 0.125], [-0.05, 0.14, 0.004, 0.108], [0.06, 0.145, 0.006, 0.095], [0.16, 0.162, 0.006, 0.096], [0.24, 0.15, 0.018, 0.098], [0.295, 0.115, 0.038, 0.104], [0.325, 0.05, 0.066, 0.098]];
+  const UPPER = [[-0.22, 0.06, 0.12, 0.23], [-0.2, 0.108, 0.09, 0.29], [-0.14, 0.134, 0.08, 0.315], [-0.06, 0.134, 0.075, 0.29], [0.02, 0.138, 0.065, 0.258], [0.1, 0.147, 0.062, 0.218], [0.18, 0.145, 0.065, 0.186], [0.25, 0.122, 0.072, 0.164], [0.296, 0.075, 0.08, 0.135], [0.312, 0.025, 0.09, 0.115]];
+  // smooth value of a profile at any z
+  function section(tab, z) {
+    let i = 0; while (i < tab.length - 2 && z > tab[i + 1][0]) i++;
+    const p0 = tab[Math.max(0, i - 1)], p1 = tab[i], p2 = tab[i + 1], p3 = tab[Math.min(tab.length - 1, i + 2)], u = cl((z - p1[0]) / (p2[0] - p1[0]));
+    return [1, 2, 3].map(k => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u * u * u));
+  }
+  const ringPt = ([hw, y0, y1], a) => { const c = Math.cos(a), n = Math.sin(a), e = v => Math.sign(v) * Math.abs(v) ** 0.8; return [hw * e(c), (y0 + y1) / 2 + (y1 - y0) / 2 * e(n)]; };
+  function loft(tab, za, zb, shape = q => q, NZ = 30, NA = 28) {
+    const pos = [], idx = [];
+    for (let i = 0; i <= NZ; i++) { const z = za + (zb - za) * i / NZ, q = shape(section(tab, z)); for (let j = 0; j < NA; j++) { const [x, y] = ringPt(q, j / NA * 2 * PI); pos.push(x, y, z); } }
+    for (let i = 0; i < NZ; i++) for (let j = 0; j < NA; j++) { const a = i * NA + j, b = i * NA + (j + 1) % NA; idx.push(a, b, a + NA, b, b + NA, a + NA); }
+    for (const [i, z, front] of [[0, za, false], [NZ, zb, true]]) {
+      const q = shape(section(tab, z)), c = pos.length / 3; pos.push(0, (q[1] + q[2]) / 2, z);
+      for (let j = 0; j < NA; j++) { const a = i * NA + j, b = i * NA + (j + 1) % NA; front ? idx.push(c, a, b) : idx.push(c, b, a); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
   function sneaker(p, side, main, trim) {
-    const g = new THREE.Group(); p.add(g);
-    box(g, 0.34, 0.085, 0.56, '#ffffff', 0, 0.068, 0.01, 0.016, 0.04);
-    for (const z of [-0.2, -0.07, 0.06, 0.19]) for (const x of [-0.14, 0.14]) ball(g, 0.05, '#ffffff', x, 0.048, z, 0.012).scale.set(0.8, 0.8, 1.2);
-    box(g, 0.28, 0.065, 0.12, trim, 0, 0.056, 0.27, 0.012, 0.03);
-    box(g, 0.31, 0.14, 0.3, main, 0, 0.165, 0.11, 0.016, 0.068);
-    box(g, 0.3, 0.22, 0.27, main, 0, 0.2, -0.11, 0.016, 0.1);
-    torus(g, 0.105, 0.036, INK, 0, 0.31, -0.1, 0.008).rotation.x = PI / 2;
-    for (const z of [0.07, 0.17]) box(g, 0.25, 0.035, 0.065, '#ffffff', 0, 0.238, z, 0.01, 0.016);
-    for (const s of [-1, 1]) for (const z of [-0.03, 0.035, 0.1]) box(g, 0.012, 0.11, 0.024, '#ffffff', s * 0.158, 0.165, z, 0, 0.005).rotation.x = 0.55;
+    const g = new THREE.Group(); p.add(g); g.rotation.y = side * 0.1;
+    part(g, loft(SOLE, -0.232, 0.325), '#ffffff', 0, 0, 0, 0.016);
+    part(g, loft(SOLE, 0.17, 0.33, ([w, a, b]) => [w * 1.035, a - 0.004, a + (b - a) * 0.46]), trim, 0, 0, 0, 0.006);
+    part(g, loft(UPPER, -0.22, 0.312), main, 0, 0, 0, 0.016);
+    // velcro straps wrap over the top of the foot
+    for (const z of [0.015, 0.115]) part(g, loft(UPPER, z, z + 0.055, ([w, a, b]) => [w * 1.05, (a + b) / 2, b + 0.012], 6), '#ffffff', 0, 0, 0, 0.008);
+    for (const s of [-1, 1]) for (const z of [-0.085, -0.04, 0.005]) {
+      const pts = [0, 1, 2, 3].map(k => { const zz = z - 0.05 * k / 3, [x, y] = ringPt(section(UPPER, zz), -0.45 + k * 0.4); return v3(s * x * 1.035, y, zz); });
+      part(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.009, 6), '#ffffff', 0, 0, 0, 0);
+    }
+    torus(g, 0.1, 0.028, INK, 0, 0.305, -0.115, 0.006).rotation.x = PI / 2 + 0.2;
     return g;
   }
   // our main character; pass options to change the outfit for one story
