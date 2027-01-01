@@ -249,5 +249,49 @@ const KIT = L => {
   }
   // @end decor
 
+  // @kit snoozeBed
+  {
+    // @doc L.snoozeBed(): adult wooden platform bed with headboard, duvet, pillows, and side alarm table; use .at(x,z,ry,y,s)
+    L.snoozeBed = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        const wood = '#7b5236';
+        const woodDark = '#563723';
+        const sheet = '#e9e4dc';
+        const duvet = '#355070';
+        const duvetFold = '#46668c';
+        const brass = '#d9a441';
+
+        // Platform frame & legs
+        T.box(p, 1.72, 0.16, 2.02, wood, 0, 0.24, 0, true, 0.03);
+        for (const lx of [-0.74, 0.74]) {
+          for (const lz of [-0.88, 0.88]) {
+            T.box(p, 0.1, 0.18, 0.1, woodDark, lx, 0.09, lz, true, 0.02);
+          }
+        }
+
+        // Slatted headboard
+        T.box(p, 1.76, 0.92, 0.12, woodDark, 0, 0.74, -0.98, true, 0.03);
+        T.box(p, 1.62, 0.76, 0.06, wood, 0, 0.75, -0.93, false, 0.02);
+
+        // Mattress, duvet, folded top sheet & pillows
+        T.box(p, 1.6, 0.22, 1.9, sheet, 0, 0.42, 0.01, true, 0.04);
+        T.box(p, 1.64, 0.17, 1.28, duvet, 0, 0.48, 0.34, true, 0.05);
+        T.box(p, 1.65, 0.1, 0.28, duvetFold, 0, 0.55, -0.16, true, 0.04);
+        T.box(p, 0.62, 0.15, 0.38, sheet, -0.36, 0.58, -0.64, true, 0.05);
+        T.box(p, 0.62, 0.15, 0.38, sheet, 0.36, 0.58, -0.64, true, 0.05);
+
+        // Compact bedside table + analog alarm clock
+        T.box(p, 0.44, 0.46, 0.42, wood, 1.12, 0.23, -0.74, true, 0.02);
+        T.box(p, 0.48, 0.05, 0.46, woodDark, 1.12, 0.48, -0.74, true, 0.01);
+        T.box(p, 0.2, 0.2, 0.12, '#c84b31', 1.12, 0.6, -0.74, true, 0.04);
+        T.cyl(p, 0.075, 0.075, 0.02, '#f4f1ea', 1.12, 0.6, -0.67, false);
+        T.cyl(p, 0.045, 0.045, 0.03, brass, 1.04, 0.72, -0.74, true);
+        T.cyl(p, 0.045, 0.045, 0.03, brass, 1.2, 0.72, -0.74, true);
+      }, 2.4);
+    };
+  }
+  // @end snoozeBed
+
   return L;
 };
