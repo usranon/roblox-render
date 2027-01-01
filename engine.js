@@ -631,10 +631,10 @@ const LOOK = (() => {
     const p0 = tab[Math.max(0, i - 1)], p1 = tab[i], p2 = tab[i + 1], p3 = tab[Math.min(tab.length - 1, i + 2)], u = cl((z - p1[0]) / (p2[0] - p1[0]));
     return [1, 2, 3].map(k => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u * u * u));
   }
-  const ringPt = ([hw, y0, y1], a) => { const c = Math.cos(a), n = Math.sin(a), e = v => Math.sign(v) * Math.abs(v) ** 0.8; return [hw * e(c), (y0 + y1) / 2 + (y1 - y0) / 2 * e(n)]; };
-  function loft(tab, za, zb, shape = q => q, NZ = 30, NA = 28) {
+  const ringPt = ([hw, y0, y1], a, pw = 0.8) => { const c = Math.cos(a), n = Math.sin(a), e = v => Math.sign(v) * Math.abs(v) ** pw; return [hw * e(c), (y0 + y1) / 2 + (y1 - y0) / 2 * e(n)]; };
+  function loft(tab, za, zb, shape = q => q, NZ = 30, NA = 28, pw = 0.8) {
     const pos = [], idx = [];
-    for (let i = 0; i <= NZ; i++) { const z = za + (zb - za) * i / NZ, q = shape(section(tab, z)); for (let j = 0; j < NA; j++) { const [x, y] = ringPt(q, j / NA * 2 * PI); pos.push(x, y, z); } }
+    for (let i = 0; i <= NZ; i++) { const z = za + (zb - za) * i / NZ, q = shape(section(tab, z)); for (let j = 0; j < NA; j++) { const [x, y] = ringPt(q, j / NA * 2 * PI, pw); pos.push(x, y, z); } }
     for (let i = 0; i < NZ; i++) for (let j = 0; j < NA; j++) { const a = i * NA + j, b = i * NA + (j + 1) % NA; idx.push(a, b, a + NA, b, b + NA, a + NA); }
     for (const [i, z, front] of [[0, za, false], [NZ, zb, true]]) {
       const q = shape(section(tab, z)), c = pos.length / 3; pos.push(0, (q[1] + q[2]) / 2, z);
@@ -1010,11 +1010,10 @@ const LOOK = (() => {
       box(g, w - 0.5, 1.5, 0.12, '#3c3468', x + w / 2, 0.8, -11.25 - (i % 3) * 0.5, 0); box(g, w - 0.4, 0.14, 0.9, a, x + w / 2, 1.75, -10.9 - (i % 3) * 0.5, 0.012).rotation.x = 0.3;
       x += w + 0.7; }
     for (let i = 0; i < 24; i++) tower(g, i + 1, -66 + i * 5.8 + rnd(i, 9) * 2, -28 - rnd(i, 10) * 8, 3.2, 3.2, 17 + rnd(i, 11) * 15, ['#b8ccf0', '#ccc4ee', '#e4cce0'][i % 3], false);
-    // parked and passing cars
-    for (let i = 0; i < 7; i++) { const car = new THREE.Group(); g.add(car); const c = ['#f03c46', '#ffc83c', '#3c8c94', '#8c5ce0'][i % 4];
-      box(car, 2.2, 0.55, 1.1, c, 0, 0.55, 0, 0.025, 0.22); box(car, 1.2, 0.48, 1.0, c, -0.15, 1.0, 0, 0.022, 0.2); box(car, 1.0, 0.3, 1.04, '#8fc0ff', -0.15, 1.04, 0, 0, 0.08);
-      for (const sx of [-0.7, 0.7]) for (const sz of [-0.52, 0.52]) cyl(car, 0.28, 0.28, 0.16, '#3c3468', sx, 0.28, sz).rotation.x = PI / 2;
-      const x0 = -34 + i * 10.5, dir = i % 2 ? 1 : -1, z = i % 2 ? -4.8 : -7.2; ticks.push(q => car.position.set(x0 + dir * q * 1.7, 0, z)); car.position.set(x0, 0, z); }
+    // passing cars; they wrap around far out of sight so long scenes never run out
+    for (let i = 0; i < 9; i++) { const c = car(g, ['#f03c46', '#ffc83c', '#30a0a8', '#8c5ce0', '#f4f6ff'][i % 5]);
+      const x0 = i * 14, dir = i % 2 ? 1 : -1, z = i % 2 ? -4.75 : -7.25; c.rotation.y = dir > 0 ? 0 : PI;
+      const move = q => c.position.set((((x0 + dir * q * 1.7) % 126) + 126) % 126 - 63, 0, z); ticks.push(move); move(0); }
     // palms along both edges of the promenade
     [[-17, -2.9], [-9.5, -2.9], [-4.6, -2.9], [6.5, -2.9], [13, -2.9], [21, -2.9], [-13, 3.9], [-5.5, 3.9], [4.4, 3.9], [11.5, 3.9], [19, 3.9]].forEach(([px, pz], i) => ticks.push(palm(g, px, pz, 0.9 + rnd(i, 12) * 0.2, i + 2)));
     // beach umbrellas and towels
@@ -1028,6 +1027,46 @@ const LOOK = (() => {
       ticks.push(q => { b.position.set(-14 + i * 6 + q * 0.7, 6 + (i % 3) + Math.sin(q + i) * 0.2, 14 + i * 2); wings.forEach(([w, s]) => { w.rotation.z = s * Math.sin(q * 7 + i) * 0.4; }); }); }
     g.userData.sun = true; g.userData.sunPos = [7, 11, 9]; g.userData.tick = q => ticks.forEach(f => f(q));
     return g;
+  }
+
+  // ---------- car: about 4.3 long and 1.9 tall, built along z then turned to face +x ----------
+  const CAR_BODY = [[-2.14, 0.7, 0.58, 0.98], [-1.98, 0.93, 0.42, 1.12], [-1.25, 0.99, 0.36, 1.16], [0, 0.99, 0.36, 1.1], [1.15, 0.98, 0.36, 1.05], [1.9, 0.93, 0.42, 0.93], [2.15, 0.72, 0.52, 0.8]];
+  const CAR_GLASS = [[-1.45, 0.7, 0.98, 1.1], [-1.05, 0.82, 0.98, 1.6], [-0.35, 0.86, 0.98, 1.76], [0.3, 0.84, 0.98, 1.7], [0.95, 0.8, 0.96, 1.14], [1.08, 0.72, 0.94, 1.02]];
+  const CAR_ROOF = [[-1.08, 0.74, 1.54, 1.68], [-0.8, 0.85, 1.62, 1.8], [-0.35, 0.89, 1.66, 1.86], [0.15, 0.85, 1.62, 1.81], [0.45, 0.72, 1.55, 1.69]];
+  function car(parent, color) {
+    const root = new THREE.Group(); parent.add(root);
+    const g = new THREE.Group(); g.rotation.y = PI / 2; root.add(g);
+    const body = (tab, c, th, pw) => part(g, loft(tab, tab[0][0], tab[tab.length - 1][0], q => q, 36, 32, pw), c, 0, 0, 0, th);
+    body(CAR_BODY, color, 0.028, 0.45);
+    body(CAR_GLASS, '#34509c', 0.022, 0.45);
+    body(CAR_ROOF, color, 0.022, 0.5);
+    for (const s of [-1, 1]) {
+      // window pillars
+      box(g, 0.06, 0.88, 0.09, color, s * 0.815, 1.39, 0.7, 0.008, 0.025).rotation.x = -0.82;
+      box(g, 0.06, 0.74, 0.1, color, s * 0.86, 1.38, -0.22, 0.008, 0.025);
+      box(g, 0.06, 0.76, 0.14, color, s * 0.81, 1.37, -1.17, 0.008, 0.025).rotation.x = 0.66;
+      // doors, handles, side moulding, mirror
+      for (const z of [0.82, -0.22, -1.05]) box(g, 0.012, 0.62, 0.022, INK, s * 0.992, 0.75, z, 0, 0.004);
+      for (const z of [0.02, -0.82]) box(g, 0.045, 0.055, 0.2, '#dfe6f4', s * 1.0, 0.94, z, 0.006, 0.02);
+      box(g, 0.03, 0.09, 1.9, '#3c3468', s * 0.985, 0.58, -0.1, 0, 0.012);
+      box(g, 0.2, 0.05, 0.07, '#3c3468', s * 1.04, 1.1, 0.88, 0, 0.02); box(g, 0.14, 0.17, 0.25, color, s * 1.17, 1.18, 0.88, 0.014, 0.06);
+      // wheels: arch, tyre, rim, spokes, hub
+      for (const z of [-1.32, 1.34]) {
+        torus(g, 0.49, 0.06, '#2c2458', s * 0.975, 0.44, z, 0.008).rotation.y = PI / 2;
+        cyl(g, 0.44, 0.44, 0.3, '#262048', s * 0.94, 0.44, z, 0.022).rotation.z = PI / 2;
+        cyl(g, 0.27, 0.27, 0.03, '#c8d0e4', s * 1.095, 0.44, z, 0.008).rotation.z = PI / 2;
+        for (let k = 0; k < 5; k++) { const a = k * 2 * PI / 5; box(g, 0.02, 0.06, 0.22, '#7c84a8', s * 1.115, 0.44 + Math.sin(a) * 0.12, z + Math.cos(a) * 0.12, 0, 0.008).rotation.x = -a; }
+        cyl(g, 0.075, 0.075, 0.04, '#ffffff', s * 1.13, 0.44, z, 0.006).rotation.z = PI / 2;
+      }
+      // lamps
+      box(g, 0.34, 0.15, 0.08, '#fff6c8', s * 0.48, 0.72, 2.14, 0.012, 0.04);
+      box(g, 0.3, 0.17, 0.08, '#e8243c', s * 0.48, 0.8, -2.13, 0.012, 0.04);
+      box(g, 0.1, 0.07, 0.06, '#ffa028', s * 0.72, 0.72, 2.1, 0.006, 0.025);
+    }
+    box(g, 0.5, 0.17, 0.06, '#2c2458', 0, 0.71, 2.16, 0.008, 0.02);
+    for (const y of [0.68, 0.74]) box(g, 0.44, 0.022, 0.02, '#c8d0e4', 0, y, 2.195, 0, 0.008);
+    for (const s of [-1, 1]) { box(g, 1.62, 0.17, 0.2, '#dfe6f4', 0, 0.5, s * 2.09, 0.016, 0.07); box(g, 0.46, 0.13, 0.03, '#ffffff', 0, 0.52, s * 2.2, 0.006, 0.01); }
+    return root;
   }
 
   // ---------- camera helpers (measure the actors, so faces are never cut off) ----------
@@ -1119,6 +1158,10 @@ const LOOK = (() => {
     catcher.rotation.x = -PI / 2; catcher.position.y = 0.012; catcher.receiveShadow = true; catcher.visible = false; FG.add(catcher);
     return api;
   }
-  const api = { init, actor, mc, crowd, prop, P, room, street, town, coast, tree, cam: C, at, film };
+  // a single car as a prop: const taxi = L.car('#ffc83c'); taxi.at(x, z, ry)
+  const oneCar = (color = '#f03c46') => prop(g => car(g, color), 2.4);
+  // building blocks for kit.js, so new scenes and props do not need engine edits
+  const tools = { newSet, prop, part, box, ball, cyl, torus, card, limb, toonM, loft, paving, speckle, rnd, palm, leafTree, tower, house, car };
+  const api = { init, actor, mc, crowd, tools, car: oneCar, prop, P, room, street, town, coast, tree, cam: C, at, film };
   return api;
 })();
