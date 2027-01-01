@@ -1,10 +1,14 @@
 {
   "script": [
-    ["N", "You finally made it to the big city."],
-    ["N", "The towers are tall, the sea is right there, and somehow even you look important."]
+    ["N", "You only stepped out for bread."],
+    ["N", "Then the bakery smelled amazing, the flower shop looked friendly, the ice cream was calling, and somehow you walked home with a surfboard."],
+    ["N", "You don't even surf."]
   ],
   "cues": [
-    { "word": "sea", "nth": 0, "sfx": "breeze", "vol": 0.2 },
-    { "word": "important", "nth": 0, "sfx": "ding", "vol": 0.18 }
+    { "word": "bakery", "nth": 0, "sfx": "pop", "vol": 0.14 },
+    { "word": "flower", "nth": 0, "sfx": "chime", "vol": 0.14 },
+    { "word": "ice", "nth": 0, "sfx": "ding", "vol": 0.14 },
+    { "word": "surfboard", "nth": 0, "sfx": "whoosh", "vol": 0.18 },
+    { "word": "surf", "nth": 0, "sfx": "knock", "vol": 0.14 }
   ]
 }
