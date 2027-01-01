@@ -54,11 +54,14 @@ jobs:
           python3 align.py "$SRC" script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f vo.wav vo16.wav sfx_tmp.wav words.json
+      - name: Save new kit items from shots.js
+        run: python3 save_kit.py
       - name: Save data.js and mix.wav to repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.js mix.wav
+          git add data.js mix.wav kit.js
+          if [ -f continue_prompt.md ]; then git add continue_prompt.md; fi
           git diff --cached --quiet || (git commit -m "Align audio -> data.js + mix.wav" && git pull --rebase -X theirs origin "${{ github.ref_name }}" && git push)
       - name: Upload data.js
         uses: actions/upload-artifact@v7
@@ -90,11 +93,14 @@ jobs:
           python3 align_mm.py "$SRC" script.json --tail "${{ inputs.tail }}"
           python3 sfx.py
           rm -f vo.wav sfx_tmp.wav
+      - name: Save new kit items from shots.js
+        run: python3 save_kit.py
       - name: Save data.js and mix.wav to repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.js mix.wav
+          git add data.js mix.wav kit.js
+          if [ -f continue_prompt.md ]; then git add continue_prompt.md; fi
           git diff --cached --quiet || (git commit -m "Align Burmese audio -> data.js + mix.wav" && git pull --rebase -X theirs origin "${{ github.ref_name }}" && git push)
       - name: Upload data.js
         uses: actions/upload-artifact@v7
