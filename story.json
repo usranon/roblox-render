@@ -1,14 +1,130 @@
 {
-  "script": [
-    ["N", "You only stepped out for bread."],
-    ["N", "Then the bakery smelled amazing, the flower shop looked friendly, the ice cream was calling, and somehow you walked home with a surfboard."],
-    ["N", "You don't even surf."]
+ "script": [
+  [
+   "N",
+   "The moment you learned your yawn was dangerous, you were eight years old and very bored."
   ],
-  "cues": [
-    { "word": "bakery", "nth": 0, "sfx": "pop", "vol": 0.14 },
-    { "word": "flower", "nth": 0, "sfx": "chime", "vol": 0.14 },
-    { "word": "ice", "nth": 0, "sfx": "ding", "vol": 0.14 },
-    { "word": "surfboard", "nth": 0, "sfx": "whoosh", "vol": 0.18 },
-    { "word": "surf", "nth": 0, "sfx": "knock", "vol": 0.14 }
+  [
+   "N",
+   "You yawned at breakfast."
+  ],
+  [
+   "N",
+   "Your mother yawned."
+  ],
+  [
+   "N",
+   "Your father yawned."
+  ],
+  [
+   "N",
+   "The cat fell off its chair."
+  ],
+  [
+   "N",
+   "At school, you yawned during math."
+  ],
+  [
+   "N",
+   "By lunch, your teacher was asleep on her desk, and the whole class was snoring in perfect harmony."
+  ],
+  [
+   "N",
+   "You tried to be careful."
+  ],
+  [
+   "N",
+   "You chewed gum."
+  ],
+  [
+   "N",
+   "You pinched your arm."
+  ],
+  [
+   "N",
+   "You avoided anything educational."
+  ],
+  [
+   "N",
+   "Then one evening in the park, you forgot."
+  ],
+  [
+   "N",
+   "A jogger lay down on the path."
+  ],
+  [
+   "N",
+   "A man hugged a bench."
+  ],
+  [
+   "N",
+   "Even the ducks gave up."
+  ],
+  [
+   "N",
+   "For years, you called it a curse."
+  ],
+  [
+   "N",
+   "Then one night, your new neighbor knocked, holding a baby who had not slept in three days."
+  ],
+  [
+   "N",
+   "She looked at you and whispered, please."
+  ],
+  [
+   "N",
+   "So you sat down in her rocking chair, thought very hard about math, and opened your mouth wide."
+  ],
+  [
+   "N",
+   "Three seconds later, the baby was asleep."
+  ],
+  [
+   "N",
+   "So was his mother."
+  ],
+  [
+   "N",
+   "And for once, nobody minded at all."
   ]
+ ],
+ "cues": [
+  {
+   "word": "cat",
+   "nth": 0,
+   "sfx": "thud",
+   "vol": 0.2
+  },
+  {
+   "word": "school",
+   "nth": 0,
+   "sfx": "chime",
+   "vol": 0.12
+  },
+  {
+   "word": "jogger",
+   "nth": 0,
+   "sfx": "whoosh",
+   "vol": 0.12
+  },
+  {
+   "word": "ducks",
+   "nth": 0,
+   "sfx": "pop",
+   "vol": 0.15
+  },
+  {
+   "word": "knocked",
+   "nth": 0,
+   "sfx": "knock",
+   "vol": 0.3
+  },
+  {
+   "word": "asleep",
+   "nth": 1,
+   "sfx": "chime",
+   "vol": 0.1
+  }
+ ]
 }
