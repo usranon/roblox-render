@@ -1,55 +1,52 @@
-// ==================== CITY + BEACH TEST (about 10 s) ====================
+// ==================== SHOPPING STREET (about 15 s) ====================
 const L = KIT(LOOK.init());
 const coastSet = L.coast();
+const S = coastSet.userData.shops, bakery = S['BAKERY'], flowers = S['FLOWERS'], ice = S['ICE CREAM'], surf = S['SURF SHOP'];
 
 const hero = L.mc();
-const walkers = L.crowd(5);
+const walkers = L.crowd(2);
+const board = L.surfboard();
 
-const shades = L.shades(hero);
+const T2 = L.at('then the bakery', 0.17), T3 = L.at('the flower', 0.31), T4 = L.at('the ice', 0.46), T5 = L.at('and somehow', 0.61), T6 = L.at('you dont', 0.86);
 
-const T2 = L.at('the towers', 0.3), T3 = L.at('the sea', 0.48), T4 = L.at('and somehow', 0.66), T5 = L.at('look important', 0.84);
-
-// other people on the promenade: [start x, z, direction]
-const lanes = [[-10, -1.9, 1], [-1, -2.2, -1], [-11, 2.9, 1], [2.5, -2.6, -1], [-3.5, -2.4, -1]];
-function people(t) {
+// two people strolling behind you; q = seconds since the shot began, so they stay in frame
+function people(q, cx) {
   walkers.forEach((p, i) => {
-    const [x, z, d] = lanes[i];
-    p.put(x + d * t * 0.9, z, d * Math.PI / 2).stance({ walk: t * 6 + i }).face('calm', t);
+    const d = i ? -1 : 1, dist = (i ? 0.75 : 0.85) * q;
+    p.put(cx + (i ? 0.2 : -2.5) + d * dist, i ? -13.0 : -13.4, d * Math.PI / 2).stance({ walk: dist + i }).gesture(q, 'rest', 'rest', dist + i).face('calm', q);
   });
 }
-// 1: arriving, city on one side and sea on the other
-function arrive(t) {
-  shades.visible = false; people(t);
-  hero.walkTo(t, [-2.4, 0.5], [1.4, 0.5], -0.3, T2 + 0.4);
-  hero.face('happy', t, { look: 0.4 });
+// 1: setting out, cars driving past behind you
+function setOut(t) {
+  hero.walkTo(t, [-3.2, -2.4], [0.4, -2.4], -0.2, T2 + 0.3);
+  hero.face('calm', t);
 }
-// 2: low angle, you look up at the towers
-function towers(t) {
-  shades.visible = false;
-  hero.put(0, -0.4, 0.15).stance().gesture(t, 'rest', 'hips').face(t > T2 + 0.9 ? 'shock' : 'calm', t, { tilt: -0.16, look: 0.5 });
+// 2-4: one shop at a time
+const visit = (shop, from, mood) => t => {
+  people(t - from, shop.x);
+  hero.put(shop.x + 1.25, -12, -0.25).stance().gesture(t, 'rest', t > from + 0.9 ? 'think' : 'hips').face(t > from + 0.7 ? mood : 'calm', t, { look: -0.7, turn: -0.2 });
+};
+// 5: walking home with something you did not plan to buy
+function carry(t) {
+  people(t - T5, surf.x);
+  const x0 = surf.x - 1.6, x1 = surf.x + 1.4;
+  hero.walkTo(t, [x0, -11.8], [x1, -11.8], T5, T6 + 0.2);
+  hero.face('happy', t);
+  board.at(hero.root.position.x - 0.75, -12.3, 0, 0.3);
 }
-// 3: the sea behind you
-function seaside(t) {
-  shades.visible = false;
-  hero.put(0.4, 2.6, Math.PI - 0.35).stance().gesture(t, 'hips').face('happy', t, { look: -0.5 });
-}
-// 4: walking like you belong here
-function strut(t) {
-  shades.visible = false; people(t + 3);
-  hero.walkTo(t, [-1.6, 0.8], [1.2, 0.8], T4 - 0.2, T5 + 0.2);
-  hero.face('smug', t);
-}
-// 5: sunglasses go on
-function important(t) {
-  shades.visible = t > T5 + 0.5;
-  hero.put(0, 0.6, 0.1).stance().gesture(t, 'rest').face(t > T5 + 0.5 ? 'smug' : 'calm', t);
+// 6: the payoff
+function payoff(t) {
+  hero.put(surf.x - 0.3, -11.8, 0.1).stance().gesture(t, 'rest', 'rest').face(t > T6 + 0.7 ? 'smug' : 'side', t, { look: 0.8 });
+  board.at(surf.x + 0.65, -11.85, -0.1);
 }
 
-const C = L.cam, blurred = (c, n) => Object.assign(c, { blur: n });
+const C = L.cam;
+const front = s => C.at([s.x - 0.4, 2.4, -8.4], [s.x + 0.15, 2.0, -13.6], 47);
 L.film([
-  { t: 0, set: coastSet, act: arrive, cams: [C.at([10.5, 2.2, 1.6], [0, 2.5, 0.6], 40)] },
-  { t: T2, set: coastSet, act: towers, cams: [C.at([1.4, 0.7, 4.3], [-0.4, 3.0, -2], 52)] },
-  { t: T3, set: coastSet, act: seaside, cams: [C.at([-1.8, 2.8, -3.2], [0.7, 1.7, 3.4], 40)] },
-  { t: T4, set: coastSet, act: strut, cams: [C.at([6.8, 1.5, 2.8], [-0.4, 1.9, 0.2], 34)] },
-  { t: T5, set: coastSet, act: important, cams: [blurred(C.close(hero, { size: 2.6, yaw: 0.2 }), 4)] },
+  { t: 0, set: coastSet, act: setOut, cams: [C.at([2.2, 2.3, 4.6], [-1.0, 1.6, -4.2], 40)] },
+  { t: T2, set: coastSet, act: visit(bakery, T2, 'happy'), cams: [front(bakery)] },
+  { t: T3, set: coastSet, act: visit(flowers, T3, 'smug'), cams: [front(flowers)] },
+  { t: T4, set: coastSet, act: visit(ice, T4, 'happy'), cams: [front(ice)] },
+  { t: T5, set: coastSet, act: carry, cams: [C.at([surf.x - 2.6, 2.3, -8.4], [surf.x + 0.1, 1.9, -13], 45)] },
+  { t: T6, set: coastSet, act: payoff, cams: [C.at([surf.x + 0.1, 2.2, -8.4], [surf.x + 0.15, 2.35, -12], 42)] },
 ]);
