@@ -449,7 +449,7 @@ function reset() {
 }
 
 // ============================================================================
-// LOOK KIT v3 — upgraded adult proportions, comic ink outfits, hand props,
+// LOOK KIT v3 — adult proportions, comic ink outfits, hand props (upright),
 // sharper deadpan faces, sip gesture, stronger shadow contrast.
 //   const L = LOOK.init();   then L.actor / L.room / L.street / L.prop / L.film
 // ============================================================================
@@ -460,7 +460,6 @@ const LOOK = (() => {
   const mix = (a, b, k) => a + (b - a) * cl(k);
   const v3 = (x, y, z) => new V3(x, y, z);
   let stage, BG, FG, fg, key, hemi, back, gm, sunBG, sunFG, catcher, shadowsReady = false;
-  // actors only cast (no self-shadow on white faces); sets and props cast and receive
   function flagShadows() {
     const flag = (root, receive) => root.traverse(o => { if (o.isMesh && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = receive; } });
     sets.forEach(g => flag(g, true)); props.forEach(g => flag(g, true)); actors.forEach(a => flag(a.root, false));
@@ -501,8 +500,8 @@ const LOOK = (() => {
     m.rotation.x = -PI / 2; m.position.y = 0.015; p.add(m); return m;
   }
 
-  // ---------- faces (higher contrast, closer/lower eyes, sharp brows, grit & sip) ----------
-  const MOODS = { // open, brow inner, brow outer, mouth
+  // ---------- faces ----------
+  const MOODS = {
     calm: [0.96, 2, -2, 'soft'], smug: [0.54, -2, 10, 'smirk'], side: [0.46, 12, 12, 'flat'], bored: [0.38, 6, 4, 'flat'],
     shock: [1.14, -24, -24, 'o'], nervous: [0.86, -20, -4, 'wavy'], happy: [0, -8, -8, 'smile'], grin: [0, -6, -6, 'grin'],
     angry: [0.68, 30, -14, 'frown'], sad: [0.62, -24, 14, 'frown'], think: [0.58, -16, 10, 'side'], sleepy: [0, 8, 8, 'flat'],
@@ -603,7 +602,7 @@ const LOOK = (() => {
     return h;
   }
 
-  // ---------- gestures: [elbow, hand, hand shape] for the RIGHT side; x is mirrored for the left ----------
+  // ---------- gestures ----------
   const G = {
     rest: () => [[0.47, 1.44, 0.04], [0.46, 1.06, 0.12], 'open'],
     fist: () => [[0.58, 1.44, 0.12], [0.38, 1.24, 0.36], 'fist'],
@@ -679,7 +678,7 @@ const LOOK = (() => {
   // Main character — cohesive crimson + dark indigo + crisp off-white trim
   const mc = (o = {}) => actor({ top: '#e23b44', bottom: '#273a6e', outfit: 'hoodie', baggy: true, sneakers: '#e23b44', accent: '#f4f2f8', ...o });
 
-  // ---------- actor (adult proportions, interior ink lines, hand prop attach) ----------
+  // ---------- actor ----------
   function actor(o = {}) {
     const {
       top = '#e23b44',
@@ -703,7 +702,6 @@ const LOOK = (() => {
     root.add(body); FG.add(root); root.visible = false;
     const shade = blobShadow(root, 1.18, 0.78);
 
-    // Taller, slimmer adult torso profile (y = 0.98..2.02)
     const prof = [[0, 0.98], [0.29, 1.00], [0.33, 1.12], [0.27, 1.46], [0.34, 1.76], [0.25, 1.94], [0, 2.02]].map(([x, y]) => new THREE.Vector2(x, y));
     part(body, new THREE.LatheGeometry(prof, 36), top, 0, 0, 0, 0.026).scale.z = 0.72;
 
@@ -716,11 +714,9 @@ const LOOK = (() => {
     if (!sneakers) legs.forEach(l => l.shoe.scale.set(0.95, 0.66, 1.4));
 
     if (outfit === 'hoodie') {
-      // Drawn zipper seam & inked kangaroo pocket
       box(body, 0.018, 0.78, 0.018, seamCol, 0, 1.50, 0.256, 0, 0.004);
       box(body, 0.44, 0.22, 0.04, INK, 0, 1.22, 0.242, 0, 0.028);
       box(body, 0.41, 0.19, 0.045, shadeHex(top, -0.05), 0, 1.22, 0.248, 0, 0.024);
-      // Curved organic drawstrings with dark tipped aglets
       for (const s of [-1, 1]) {
         const cord = new THREE.QuadraticBezierCurve3(
           v3(s * 0.08, 1.90, 0.21),
@@ -730,7 +726,6 @@ const LOOK = (() => {
         part(body, new THREE.TubeGeometry(cord, 14, 0.014, 8), accent, 0, 0, 0, 0.005);
         ball(body, 0.024, INK, s * 0.085, 1.535, 0.285, 0);
       }
-      // Draped hood behind neck & matching ribbed hem
       torus(body, 0.26, 0.105, shadeHex(top, -0.06), 0, 1.94, -0.10, 0.024).rotation.x = PI / 2 - 0.35;
       torus(body, 0.31, 0.042, cuffCol, 0, 1.04, 0, 0.018).rotation.x = PI / 2;
     } else {
@@ -749,7 +744,6 @@ const LOOK = (() => {
       if (outfit === 'tee') torus(body, 0.29, 0.03, cuffCol, 0, 1.46, 0, 0.008).scale.set(1, 0.76, 1);
     }
 
-    // Keep head local radius at 0.63 so kit.js L.shades & L.yawn fit flush; scale down to ~0.84 for adult ratio
     head.position.set(0, 2.52, 0);
     head.scale.setScalar(0.84);
     body.add(head);
@@ -768,7 +762,6 @@ const LOOK = (() => {
       root, body, head,
       hands: { left: arms[0].hand, right: arms[1].hand },
       put(x, z, ry = 0, s = 1) { root.visible = true; root.position.set(x, 0, z); root.rotation.set(0, ry, 0); root.scale.setScalar(s); return a; },
-      // stand, walk (phase = distance travelled), or sit flush on a seat of the given world height
       stance({ walk = null, sit = false, seat = 0.62, lean = 0 } = {}) {
         const s0 = root.scale.y, drop = sit ? seat / s0 - 1.02 : (walk === null ? 0 : Math.abs(Math.cos(walk * 4)) * 0.05);
         body.position.y = drop; body.rotation.x = lean; shade.scale.set(1, sit ? 1.45 : 1, 1);
@@ -798,7 +791,6 @@ const LOOK = (() => {
         });
         return a;
       },
-      // names from the gesture table; pass one name for both sides or (left, right)
       gesture(t, left = 'rest', right = left, swing = null) {
         arms.forEach(m => {
           const name = m.s < 0 ? left : right;
@@ -812,14 +804,25 @@ const LOOK = (() => {
         });
         return a;
       },
-      // attach any prop to the left or right hand so it never floats during sip/hold/walk
-      holdProp(p, side = 'right', { x = 0, y = 0.12, z = 0.08, rx = 0, ry = 0, rz = 0, s = 1 } = {}) {
+      // attach any prop to left/right hand; use upright: true for cups, glasses, mugs, bottles
+      holdProp(p, side = 'right', { x = 0, y = 0.12, z = 0.08, rx = 0, ry = 0, rz = 0, s = 1, upright = false } = {}) {
         const h = side === 'left' ? arms[0].hand : arms[1].hand;
-        h.add(p);
-        p.visible = true;
-        p.position.set(x, y, z);
-        p.rotation.set(rx, ry, rz);
-        p.scale.setScalar(s);
+        if (upright) {
+          FG.add(p);
+          p.visible = true;
+          root.updateMatrixWorld(true);
+          const palmPos = h.localToWorld(v3(0, 0.09, 0));
+          const off = v3(x, y, z).applyAxisAngle(UP, root.rotation.y);
+          p.position.copy(palmPos).add(off);
+          p.rotation.set(rx, root.rotation.y + ry, rz);
+          p.scale.setScalar(s * root.scale.y);
+        } else {
+          h.add(p);
+          p.visible = true;
+          p.position.set(x, y, z);
+          p.rotation.set(rx, ry, rz);
+          p.scale.setScalar(s);
+        }
         return a;
       },
       face(mood, t, { look = 0, talk = false, tilt = 0, turn = 0, sweat = false, blush = true } = {}) {
@@ -834,7 +837,6 @@ const LOOK = (() => {
         head.rotation.set(Math.sin(t * 1.3) * 0.02, turn, tilt);
         return a;
       },
-      // walk from p0 to p1 ([x, z]); faces the direction of travel, then turns to endRy
       walkTo(t, p0, p1, ta, tb, endRy = 0, s = 1) {
         const q = cl((t - ta) / (tb - ta)), dx = p1[0] - p0[0], dz = p1[1] - p0[1], moving = t > ta && q < 1;
         a.put(mix(p0[0], p1[0], q), mix(p0[1], p1[1], q), q >= 1 ? endRy : Math.atan2(dx, dz), s);
@@ -847,14 +849,13 @@ const LOOK = (() => {
     return a;
   }
 
-  // varied background people with cohesive adult outfits
   function crowd(n) {
     const tops = ['#4c6f9c', '#3c806c', '#6c5a88', '#b86448', '#8c3d4f', '#5a687c', '#3c7a88', '#6e7a64'];
     const hairs = ['short', 'long', 'bun', 'pony', 'none', 'short'], cols = ['#2f242c', '#4a3228', '#8c5a38', '#222234'], fits = ['tee', 'cardigan', 'hoodie', 'suit', 'dress', 'apron'];
     return Array.from({ length: n }, (_, i) => actor({ top: tops[i % tops.length], bottom: '#2b3248', outfit: fits[(i * 5 + 1) % fits.length], hair: hairs[(i * 7 + 2) % hairs.length], hairColor: cols[(i * 3) % cols.length], glasses: i % 5 === 2, lashes: i % 2 === 1 }));
   }
 
-  // ---------- furniture and props (sharp layer). Call .at(x, z, ry, y, s) to show one. ----------
+  // ---------- furniture and props ----------
   function prop(build, shadowW = 0) {
     const g = new THREE.Group(); FG.add(g); g.visible = false; build(g);
     if (shadowW) blobShadow(g, shadowW, shadowW * 0.6);
@@ -874,7 +875,7 @@ const LOOK = (() => {
     plant: () => prop(g => { cyl(g, 0.26, 0.19, 0.42, '#c8684c', 0, 0.21, 0); cyl(g, 0.05, 0.06, 0.3, '#7a4a30', 0, 0.48, 0); ball(g, 0.27, '#2ca86c', 0, 0.58, 0, 0.012); for (let i = 0; i < 9; i++) ball(g, 0.19, i % 2 ? '#2ca86c' : '#4cc87c', (hash(i) - 0.5) * 0.5, 0.52 + hash(i + 3) * 0.42, (hash(i + 5) - 0.5) * 0.4, 0.012); }, 0.9),
   };
 
-  // ---------- sets (blurrable layer) ----------
+  // ---------- sets ----------
   function newSet() { const g = new THREE.Group(); BG.add(g); g.visible = false; sets.push(g); return g; }
   function room({ wall = ['#ffc45c', '#ff9a4c'], stripe = true, floor = ['#c87444', '#b9653a'], window: win = true, shelves = true, counterBack = false } = {}) {
     const g = newSet();
@@ -926,7 +927,7 @@ const LOOK = (() => {
     return g;
   }
 
-  // ---------- v3: sunlit town, leafy trees ----------
+  // ---------- sunlit town, leafy trees ----------
   const rnd = (i, k = 0) => hash(i * 7.31 + k * 3.17);
   function leafTree(p, x, z, s = 1, seed = 1) {
     const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); p.add(t);
