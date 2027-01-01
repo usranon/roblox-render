@@ -615,15 +615,38 @@ const LOOK = (() => {
     }
   }
 
+  // ---------- oversized pants and sneakers ----------
+  // bunched fabric stacked at the ankle, following the direction of the shin
+  function hemFolds(p, c) {
+    const g = new THREE.Group(); p.add(g);
+    [[0, 0.15, 0.048, 0], [0.085, 0.148, 0.042, 0.16], [0.17, 0.142, 0.032, -0.13]].forEach(([y, r, t, tip]) => { torus(g, r, t, c, 0, y, 0, 0.014).rotation.set(PI / 2 + tip, 0, 0); });
+    return (end, knee) => { g.position.copy(end); g.quaternion.setFromUnitVectors(UP, knee.clone().sub(end).normalize()); };
+  }
+  // chunky two-strap trainer; origin is on the ground under the middle of the shoe
+  function sneaker(p, side, main, trim) {
+    const g = new THREE.Group(); p.add(g);
+    box(g, 0.34, 0.085, 0.56, '#ffffff', 0, 0.068, 0.01, 0.016, 0.04);
+    for (const z of [-0.2, -0.07, 0.06, 0.19]) for (const x of [-0.14, 0.14]) ball(g, 0.05, '#ffffff', x, 0.048, z, 0.012).scale.set(0.8, 0.8, 1.2);
+    box(g, 0.28, 0.065, 0.12, trim, 0, 0.056, 0.27, 0.012, 0.03);
+    box(g, 0.31, 0.14, 0.3, main, 0, 0.165, 0.11, 0.016, 0.068);
+    box(g, 0.3, 0.22, 0.27, main, 0, 0.2, -0.11, 0.016, 0.1);
+    torus(g, 0.105, 0.036, INK, 0, 0.31, -0.1, 0.008).rotation.x = PI / 2;
+    for (const z of [0.07, 0.17]) box(g, 0.25, 0.035, 0.065, '#ffffff', 0, 0.238, z, 0.01, 0.016);
+    for (const s of [-1, 1]) for (const z of [-0.03, 0.035, 0.1]) box(g, 0.012, 0.11, 0.024, '#ffffff', s * 0.158, 0.165, z, 0, 0.005).rotation.x = 0.55;
+    return g;
+  }
+  // our main character; pass options to change the outfit for one story
+  const mc = (o = {}) => actor({ top: '#f03c46', bottom: '#3448a8', outfit: 'hoodie', baggy: true, sneakers: '#f03c46', ...o });
+
   // ---------- actor ----------
   function actor(o = {}) {
-    const { top = '#f03c46', bottom = '#3448a8', shoes = '#ffffff', outfit = 'hoodie', hair = 'none', hairColor = '#6b3a26', tie = '#ffc83c', glasses = false, beard = false, lashes = false, accent = '#ffd23c' } = o;
+    const { top = '#f03c46', bottom = '#3448a8', shoes = '#ffffff', outfit = 'hoodie', hair = 'none', hairColor = '#6b3a26', tie = '#ffc83c', glasses = false, beard = false, lashes = false, accent = '#ffd23c', baggy = false, sneakers = null } = o;
     const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); root.add(body); FG.add(root); root.visible = false;
     const shade = blobShadow(root, 1.25, 0.8);
     const prof = [[0, 0.88], [0.31, 0.9], [0.35, 1.02], [0.29, 1.34], [0.35, 1.64], [0.27, 1.82], [0, 1.9]].map(([x, y]) => new THREE.Vector2(x, y));
     part(body, new THREE.LatheGeometry(prof, 36), top).scale.z = 0.74;
-    const legs = [-1, 1].map(s => ({ s, draw: limb(body, 0.15, 0.085, bottom), shoe: ball(body, 0.15, shoes, s * 0.18, 0.1, 0.07, 0.018) }));
-    legs.forEach(l => l.shoe.scale.set(0.95, 0.66, 1.4));
+    const legs = [-1, 1].map(s => ({ s, draw: limb(body, baggy ? 0.175 : 0.15, baggy ? 0.165 : 0.085, bottom), shoe: sneakers ? sneaker(body, s, sneakers, accent) : ball(body, 0.15, shoes, s * 0.18, 0.1, 0.07, 0.018), folds: baggy ? hemFolds(body, bottom) : null }));
+    if (!sneakers) legs.forEach(l => l.shoe.scale.set(0.95, 0.66, 1.4));
     if (outfit === 'hoodie') {
       box(body, 0.026, 0.72, 0.02, '#ffffff', 0, 1.36, 0.272, 0);
       box(body, 0.42, 0.2, 0.06, top, 0, 1.1, 0.248);
@@ -657,11 +680,20 @@ const LOOK = (() => {
         const s0 = root.scale.y, drop = sit ? seat / s0 - 0.9 : (walk === null ? 0 : Math.abs(Math.cos(walk * 4)) * 0.05);
         body.position.y = drop; body.rotation.x = lean; shade.scale.set(1, sit ? 1.5 : 1, 1);
         legs.forEach(l => {
-          const x = l.s * 0.16; let knee, foot;
+          const x = l.s * (baggy ? 0.18 : 0.16); let knee, foot;
           if (sit) { const floor = -drop; knee = v3(x * 1.1, 0.99, 0.48); foot = v3(x * 1.15, floor + 0.14, 0.5); }
           else if (walk !== null) { const p = walk * 4 + (l.s > 0 ? PI : 0), z = Math.sin(p) * 0.34, lift = Math.max(0, Math.cos(p)) * 0.16; foot = v3(x * 1.15, 0.14 + lift - drop, z); knee = v3(x * 1.1, 0.56 + lift * 0.5 - drop, z * 0.5 + 0.07); }
           else { foot = v3(x * 1.15, 0.14, 0); knee = v3(x * 1.1, 0.55, 0.02); }
-          l.draw(v3(x, 0.98, 0), knee, foot); l.shoe.position.set(foot.x, foot.y - 0.04, foot.z + 0.07);
+          let hip = v3(x, 0.98, 0), end = foot;
+          if (baggy) {
+            // thicker thighs are raised a little on seats so they rest on top, not inside
+            if (sit) { hip.y += 0.05; knee.y += 0.06; }
+            end = v3(foot.x, foot.y + 0.17, foot.z);
+          }
+          l.draw(hip, knee, end);
+          if (l.folds) l.folds(end, knee);
+          if (sneakers) l.shoe.position.set(foot.x, foot.y - 0.14, foot.z + 0.07);
+          else l.shoe.position.set(foot.x, foot.y - 0.04, foot.z + 0.07);
         });
         return a;
       },
@@ -720,7 +752,7 @@ const LOOK = (() => {
     cup: (c = '#4c8cf0') => prop(g => { cyl(g, 0.13, 0.1, 0.24, c, 0, 0.12, 0); torus(g, 0.07, 0.022, c, 0.15, 0.13, 0); }),
     coin: () => prop(g => { cyl(g, 0.17, 0.17, 0.05, '#ffc83c', 0, 0, 0).rotation.x = PI / 2; torus(g, 0.11, 0.016, '#e89420', 0, 0, 0.03, 0); }),
     lamp: () => prop(g => { cyl(g, 0.06, 0.08, 3.2, '#3c3468', 0, 1.6, 0); ball(g, 0.2, '#fff4b0', 0, 3.3, 0, 0.016, 0.9); }, 0.6),
-    plant: () => prop(g => { cyl(g, 0.26, 0.19, 0.42, '#e8704c', 0, 0.21, 0); for (let i = 0; i < 9; i++) ball(g, 0.19, i % 2 ? '#2ca86c' : '#4cc87c', (hash(i) - 0.5) * 0.5, 0.56 + hash(i + 3) * 0.45, (hash(i + 5) - 0.5) * 0.4, 0.012); }, 0.9),
+    plant: () => prop(g => { cyl(g, 0.26, 0.19, 0.42, '#e8704c', 0, 0.21, 0); cyl(g, 0.05, 0.06, 0.3, '#7a4a30', 0, 0.48, 0); ball(g, 0.27, '#2ca86c', 0, 0.58, 0, 0.012); for (let i = 0; i < 9; i++) ball(g, 0.19, i % 2 ? '#2ca86c' : '#4cc87c', (hash(i) - 0.5) * 0.5, 0.52 + hash(i + 3) * 0.42, (hash(i + 5) - 0.5) * 0.4, 0.012); }, 0.9),
   };
 
   // ---------- sets (blurrable layer) ----------
@@ -785,7 +817,7 @@ const LOOK = (() => {
     const crown = new THREE.Group(); crown.position.y = 1.9; t.add(crown);
     const clumps = [[-0.75, 0.65, 0, 0.6], [0.78, 0.55, 0.05, 0.62], [0, 1.25, -0.05, 0.72], [-0.35, 0.6, 0.35, 0.52], [0.35, 0.8, 0.35, 0.55], [0.05, 0.5, -0.4, 0.6]];
     const shades = ['#2f9c60', '#52bf68', '#93da70'], lg = new THREE.SphereGeometry(0.15, 8, 6), dummy = new THREE.Object3D();
-    const leaves = shades.map(c => { const m = new THREE.InstancedMesh(lg, toonM(c, 0.12), 150); crown.add(m); return m; });
+    const leaves = shades.map(c => { const m = new THREE.InstancedMesh(lg, toonM(c, 0.12), 450); crown.add(m); return m; });
     const n = [0, 0, 0];
     clumps.forEach(([cx, cy, cz, r], j) => {
       ball(crown, r * 0.82, '#2f9c60', cx, cy, cz, 0.035);
@@ -977,6 +1009,6 @@ const LOOK = (() => {
     catcher.rotation.x = -PI / 2; catcher.position.y = 0.012; catcher.receiveShadow = true; catcher.visible = false; FG.add(catcher);
     return api;
   }
-  const api = { init, actor, crowd, prop, P, room, street, town, tree, cam: C, at, film };
+  const api = { init, actor, mc, crowd, prop, P, room, street, town, tree, cam: C, at, film };
   return api;
 })();
