@@ -1,10 +1,10 @@
 {
   "script": [
-    ["N", "You left home early for once."],
-    ["N", "The sun was out, the trees were showing off, and your best friend was already waving."]
+    ["N", "You finally made it to the big city."],
+    ["N", "The towers are tall, the sea is right there, and somehow even you look important."]
   ],
   "cues": [
-    { "word": "trees", "nth": 0, "sfx": "breeze", "vol": 0.18 },
-    { "word": "waving", "nth": 0, "sfx": "pop", "vol": 0.15 }
+    { "word": "sea", "nth": 0, "sfx": "breeze", "vol": 0.2 },
+    { "word": "important", "nth": 0, "sfx": "ding", "vol": 0.18 }
   ]
 }
