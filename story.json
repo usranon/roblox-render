@@ -1,12 +1,5 @@
 {
   "title": "The Snooze Bed",
   "language": "en",
-  "lines": [
-    "Every time you hit snooze, your bed slid closer to the street.",
-    "At first, you blamed the rug.",
-    "By Friday, you woke up right outside the bakery.",
-    "People stared. You didn't blink.",
-    "You sipped your coffee, gave a little nod,",
-    "and caught the eight o'clock on time."
-  ]
+  "script": "Every time you hit snooze, your bed slid closer to the street. At first, you blamed the rug. By Friday, you woke up right outside the bakery. People stared. You didn't blink. You sipped your coffee, gave a little nod, and caught the eight o'clock on time."
 }
