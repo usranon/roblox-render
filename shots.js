@@ -47,8 +47,8 @@ L.snoozeBed = () => {
 const brSet = L.bedroom();
 const stSet = L.coast();
 
-// Bakery coordinates on the shop pavement (pavement z: -14 to -8.5)
-const bkShop = (stSet.userData && stSet.userData.shops && stSet.userData.shops['BAKERY']) || { x: 0, z: -14 };
+// Bakery coordinates on the shop pavement (shopfront ~ -14.28, road starts -8.5)
+const bkShop = (stSet.userData && stSet.userData.shops && stSet.userData.shops['BAKERY']) || { x: -8, z: -14.28 };
 const bkX = bkShop.x;
 
 // Actors
@@ -85,21 +85,21 @@ const walkerB = L.actor({
 
 // Props
 const streetBed = L.snoozeBed();
-const coffeeMug = L.P.cup();
+const coffeeMug = L.P.cup('#f4efe6');
 
-// Helper cameras with blur enabled for close-ups
-const closeHero = (size, yaw, blur = 0.65) => {
-  const c = L.cam.close(hero, { size, yaw });
+// Close-up helpers (blur is in CSS pixels on 1920x1080)
+const closeHero = (size, yaw, blur = 11) => {
+  const c = L.cam.close(hero, { size, yaw, rise: 0.03 });
   c.blur = blur;
   return c;
 };
-const closeReact = (blur = 0.55) => {
-  const c = L.cam.group([walkerA, walkerB], { yaw: -0.35, margin: 1.35, lift: 0.08 });
+const closeReact = (blur = 10) => {
+  const c = L.cam.group([walkerA, walkerB], { yaw: -0.22, margin: 1.28, lift: 0.08 });
   c.blur = blur;
   return c;
 };
 
-// Beat timestamps via spoken phrases
+// Beat timestamps via spoken phrases (same aligned data.js)
 const tSnooze = L.at('hit snooze', 0.11);
 const tCloser = L.at('slid closer', 0.22);
 const tRug = L.at('blamed the rug', 0.30);
@@ -111,48 +111,48 @@ const tCoffee = L.at('sipped your coffee', 0.77);
 const tOnTime = L.at('on time', 0.87);
 
 L.film([
-  // 1. Bedroom sunrise — 3/4 diagonal establishing shot
+  // 1. Bedroom sunrise — 3/4 diagonal establishing shot with full headroom
   {
     t: 0,
     set: brSet,
     act(t) {
-      hero.put(0, -0.4, 0.22);
-      hero.stance({ sit: 1, seat: 0.5, lean: 0.14 });
+      hero.put(0, -0.4, 0.24);
+      hero.stance({ sit: 1, seat: 0.6, lean: 0.12 });
       hero.gesture(t, 'rest', 'reach');
-      hero.face('sleepy', t, { look: 0.25, tilt: 0.12 });
+      hero.face('sleepy', t, { look: 0.25, tilt: 0.1 });
     },
     cams: [
-      L.cam.at([2.7, 1.65, 2.4], [0, 0.92, -0.4], 42)
+      L.cam.at([3.2, 1.85, 3.3], [0, 1.26, -0.4], 40)
     ]
   },
 
-  // 2. Tight close-up — hitting snooze
+  // 2. Tight close-up — hitting snooze (soft bokeh background)
   {
     t: tSnooze,
     set: brSet,
     act(t) {
       hero.put(0, -0.4, 0.2);
-      hero.stance({ sit: 1, seat: 0.5, lean: 0.1 });
+      hero.stance({ sit: 1, seat: 0.6, lean: 0.08 });
       hero.gesture(t, 'rest', 'reach');
-      hero.face('bored', t, { look: 0.35, tilt: 0.08, turn: -0.1 });
+      hero.face('bored', t, { look: 0.35, tilt: 0.08, turn: -0.08 });
     },
     cams: [
-      closeHero(1.5, -0.38, 0.65)
+      closeHero(1.88, -0.36, 12)
     ]
   },
 
-  // 3. Low floor-level 3/4 — bed feels slightly shifted
+  // 3. Low floor-level 3/4 — full head & feet inside frame
   {
     t: tCloser,
     set: brSet,
     act(t) {
-      hero.put(0.18, -0.35, -0.18);
-      hero.stance({ sit: 1, seat: 0.5, lean: -0.05 });
+      hero.put(0.16, -0.35, -0.18);
+      hero.stance({ sit: 1, seat: 0.6, lean: -0.04 });
       hero.gesture(t, 'rest', 'rest');
       hero.face('side', t, { look: -0.45, tilt: -0.06 });
     },
     cams: [
-      L.cam.at([-2.35, 0.62, 2.05], [0.1, 0.86, -0.4], 44)
+      L.cam.at([-3.0, 0.72, 3.05], [0.1, 1.38, -0.4], 44)
     ]
   },
 
@@ -161,144 +161,145 @@ L.film([
     t: tRug,
     set: brSet,
     act(t) {
-      hero.put(0.18, -0.35, 0.12);
-      hero.stance({ sit: 1, seat: 0.5, lean: 0.06 });
+      hero.put(0.16, -0.35, 0.12);
+      hero.stance({ sit: 1, seat: 0.6, lean: 0.05 });
       hero.gesture(t, 'shrug', 'shrug');
       hero.face('think', t, { look: 0.2, tilt: 0.12 });
     },
     cams: [
-      L.cam.at([1.95, 2.28, 2.05], [0.05, 0.78, -0.42], 42)
+      L.cam.at([2.45, 2.75, 3.0], [0.05, 1.28, -0.42], 42)
     ]
   },
 
-  // 5. Reveal outside BAKERY — diagonal pavement wide (camera stays at z <= -8.85)
+  // 5. Reveal outside BAKERY — clear right-side 3/4 angle, extras on left
   {
     t: tFriday,
     set: stSet,
     act(t) {
-      streetBed.at(bkX, -11.45, 0);
-      hero.put(bkX, -10.95, 0.15);
-      hero.stance({ sit: 1, seat: 0.48, lean: 0.05 });
+      streetBed.at(bkX, -12.55, 0);
+      hero.put(bkX, -11.95, 0.18);
+      hero.stance({ sit: 1, seat: 0.53, lean: 0.05 });
       hero.gesture(t, 'rest', 'think');
-      hero.face('shock', t, { look: -0.3, tilt: -0.08 });
+      hero.face('shock', t, { look: -0.3, tilt: -0.06, sweat: true });
 
-      walkerA.put(bkX - 2.35, -10.1, 1.15);
+      walkerA.put(bkX - 2.35, -11.5, 1.15);
       walkerA.stance({ lean: 0.04 });
-      walkerA.gesture(t, 'rest', 'hold');
-      walkerA.face('shock', t, { look: 0.35, turn: 0.3 });
+      walkerA.gesture(t, 'rest', 'hips');
+      walkerA.face('shock', t, { look: 0.35, turn: 0.22 });
 
-      walkerB.put(bkX + 2.25, -10.35, -1.25);
+      walkerB.put(bkX - 3.35, -12.45, 0.95);
       walkerB.gesture(t, 'cross', 'rest');
-      walkerB.face('side', t, { look: -0.4, turn: -0.25 });
+      walkerB.face('side', t, { look: 0.4, turn: 0.18 });
     },
     cams: [
-      L.cam.at([bkX + 3.15, 1.55, -8.85], [bkX - 0.1, 0.95, -11.35], 45)
+      L.cam.at([bkX + 3.25, 1.72, -9.25], [bkX - 0.55, 1.28, -12.15], 44)
     ]
   },
 
-  // 6. Opposite 3/4 framing past passerby — baker steps out
+  // 6. Opposite 3/4 framing — baker steps out on right, sightline completely clear
   {
     t: tBakery,
     set: stSet,
     act(t) {
-      streetBed.at(bkX, -11.45, 0);
-      hero.put(bkX, -10.95, -0.1);
-      hero.stance({ sit: 1, seat: 0.48, lean: 0.04 });
+      streetBed.at(bkX, -12.55, 0);
+      hero.put(bkX, -11.95, -0.14);
+      hero.stance({ sit: 1, seat: 0.53, lean: 0.04 });
       hero.gesture(t, 'rest', 'rest');
       hero.face('calm', t, { look: 0.25 });
 
-      baker.put(bkX - 1.65, -12.35, 0.55);
+      baker.put(bkX + 1.85, -13.15, -0.55);
       baker.gesture(t, 'hips', 'hold');
-      baker.face('shock', t, { look: 0.35, tilt: 0.08 });
+      baker.face('shock', t, { look: -0.3, tilt: 0.08 });
 
-      walkerA.put(bkX - 2.35, -9.95, 1.05);
+      walkerA.put(bkX + 2.65, -11.65, -1.05);
       walkerA.gesture(t, 'rest', 'rest');
-      walkerA.face('side', t, { look: 0.35 });
+      walkerA.face('side', t, { look: -0.35 });
     },
     cams: [
-      L.cam.at([bkX - 2.75, 1.48, -8.9], [bkX + 0.05, 1.0, -11.45], 42)
+      L.cam.at([bkX - 3.1, 1.65, -9.3], [bkX + 0.4, 1.3, -12.25], 42)
     ]
   },
 
-  // 7. Commuters staring — blurred close group
+  // 7. Commuters staring — spaced cleanly side-by-side with bokeh
   {
     t: tStared,
     set: stSet,
     act(t) {
-      streetBed.at(bkX, -11.45, 0);
-      hero.put(bkX, -10.95, 0);
-      hero.stance({ sit: 1, seat: 0.48 });
+      streetBed.at(bkX, -12.55, 0);
+      hero.put(bkX, -11.95, 0);
+      hero.stance({ sit: 1, seat: 0.53 });
 
-      walkerA.put(bkX + 1.45, -10.45, -0.9);
+      walkerA.put(bkX + 1.55, -11.4, -0.85);
       walkerA.gesture(t, 'hips', 'rest');
-      walkerA.face('shock', t, { look: -0.25, tilt: -0.06 });
+      walkerA.face('shock', t, { look: -0.25, tilt: -0.05 });
 
-      walkerB.put(bkX + 2.3, -10.75, -1.05);
+      walkerB.put(bkX + 2.95, -12.0, -0.65);
       walkerB.gesture(t, 'cross', 'rest');
       walkerB.face('side', t, { look: -0.35, tilt: 0.05 });
     },
     cams: [
-      closeReact(0.55)
+      closeReact(10)
     ]
   },
 
-  // 8. Tight deadpan close-up — hero doesn't blink
+  // 8. Tight deadpan close-up — hero doesn't blink (strong bokeh)
   {
     t: tBlink,
     set: stSet,
     act(t) {
-      streetBed.at(bkX, -11.45, 0);
-      hero.put(bkX, -10.95, -0.15);
-      hero.stance({ sit: 1, seat: 0.48, lean: 0.02 });
+      streetBed.at(bkX, -12.55, 0);
+      hero.put(bkX, -11.95, -0.14);
+      hero.stance({ sit: 1, seat: 0.53, lean: 0.02 });
       hero.gesture(t, 'rest', 'rest');
       hero.face('smug', t, { look: 0.1, tilt: -0.05 });
     },
     cams: [
-      closeHero(1.42, 0.32, 0.7)
+      closeHero(1.85, 0.28, 12)
     ]
   },
 
-  // 9. Sipping coffee & polite nod — medium 3/4 diagonal
+  // 9. Sipping coffee — mug locked directly to right hand with 'sip' gesture
   {
     t: tCoffee,
     set: stSet,
     act(t) {
-      streetBed.at(bkX, -11.45, 0);
-      hero.put(bkX, -10.95, 0.22);
-      hero.stance({ sit: 1, seat: 0.48, lean: 0.08 });
-      hero.gesture(t, 'rest', 'hold');
-      hero.face('happy', t, { look: -0.2, tilt: 0.12 });
-      coffeeMug.at(bkX + 0.3, -10.62, 0.25, 0.94, 0.85);
+      streetBed.at(bkX, -12.55, 0);
+      hero.put(bkX, -11.95, 0.22);
+      hero.stance({ sit: 1, seat: 0.53, lean: 0.06 });
+      hero.gesture(t, 'rest', 'sip');
+      hero.holdProp(coffeeMug, 'right', { x: -0.02, y: 0.08, z: 0.08, rx: 0.35, s: 0.9 });
+      hero.face('sip', t, { tilt: -0.08 });
 
-      walkerB.walkTo(t, [bkX - 0.8, -9.85], [bkX + 1.8, -9.85], tCoffee, tOnTime + 1.2, 1.5);
-      walkerB.face('side', t, { look: -0.3 });
+      // Strolls cleanly behind on the left side — never crosses camera sightline
+      walkerB.walkTo(t, [bkX - 4.0, -13.0], [bkX - 2.1, -13.0], tCoffee, tOnTime + 1.0, 1.4);
+      walkerB.face('side', t, { look: 0.25 });
     },
     cams: [
-      L.cam.at([bkX + 2.15, 1.38, -8.92], [bkX, 0.98, -11.1], 40)
+      L.cam.at([bkX + 2.35, 1.65, -9.55], [bkX, 1.42, -11.95], 38)
     ]
   },
 
-  // 10. Cozy payoff — pull-back pavement wide
+  // 10. Cozy payoff — clear pull-back wide, everyone visible
   {
     t: tOnTime,
     set: stSet,
     act(t) {
-      streetBed.at(bkX, -11.45, 0);
-      hero.put(bkX, -10.95, 0.18);
-      hero.stance({ sit: 1, seat: 0.48, lean: 0.04 });
+      streetBed.at(bkX, -12.55, 0);
+      hero.put(bkX, -11.95, 0.18);
+      hero.stance({ sit: 1, seat: 0.53, lean: 0.04 });
       hero.gesture(t, 'wave', 'hold');
-      hero.face('grin', t, { look: 0.15, tilt: 0.06 });
-      coffeeMug.at(bkX + 0.3, -10.62, 0.25, 0.94, 0.85);
+      hero.holdProp(coffeeMug, 'right', { x: 0.02, y: 0.1, z: 0.06, rx: -0.2, s: 0.9 });
+      hero.face('grin', t, { look: 0.15, tilt: 0.05 });
 
-      baker.put(bkX - 1.65, -12.35, 0.5);
+      baker.put(bkX + 1.9, -13.0, -0.55);
       baker.gesture(t, 'wave', 'rest');
-      baker.face('happy', t, { look: 0.2 });
+      baker.face('happy', t, { look: -0.2 });
 
-      walkerA.walkTo(t, [bkX + 2.1, -9.9], [bkX - 1.4, -9.9], tOnTime, tOnTime + 2.5, -1.5);
-      walkerA.face('grin', t, { look: 0.25 });
+      walkerA.walkTo(t, [bkX + 2.7, -11.6], [bkX + 4.2, -11.6], tOnTime, tOnTime + 2.2, -1.2);
+      walkerA.face('grin', t, { look: -0.25 });
     },
     cams: [
-      L.cam.at([bkX - 3.35, 1.72, -8.85], [bkX + 0.2, 1.0, -11.35], 46)
+      L.cam.at([bkX - 3.3, 1.82, -9.2], [bkX + 0.35, 1.32, -12.15], 44)
     ]
   }
 ]);
