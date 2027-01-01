@@ -178,7 +178,7 @@ const softShadowTex = canvasTex(128, 128, (g, w, h) => {
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
 
-// ---------- TRUE 3D ROUNDED theZia Ai CHARACTER BUILDER (gorgeous from FRONT, 3/4, SIDE & BACK!) ----------
+// ---------- TRUE 3D ROUNDED theZia Ai CHARACTER BUILDER (legacy path) ----------
 const ACT = [];
 function human(o) {
   const skin = o.skin ?? 0xffffff;
@@ -196,7 +196,6 @@ function human(o) {
 
   const hips = new THREE.Group(); hips.position.y = 0.88; root.add(hips);
 
-  // --- REAL 3D capsule legs + knee spheres + rounded shoes (TRUE 90deg bent sitting!) ---
   const legs = [], knees = [];
   const thGeo = new THREE.CapsuleGeometry(0.112, 0.24, 6, 14);
   const shGeo = new THREE.CapsuleGeometry(0.105, 0.24, 6, 14);
@@ -210,18 +209,14 @@ function human(o) {
     legs.push(p); knees.push(kn);
   }
 
-  // --- REAL 3D capsule torso (hoodie/vest/zipper/back hood!) ---
   const torso = new THREE.Group(); hips.add(torso);
   const torGeo = new THREE.CapsuleGeometry(0.37, 0.42, 8, 20);
   const body = CM(torGeo, shirt, TH * 1.15);
   body.scale.set(1.06, 0.94, 0.72); body.position.y = 0.47; torso.add(body);
 
-  // crisp front details (zipper / vest / buttons / collar)
   if (o.zipper) {
-    // white hoodie zipper trim + hem cuff + drawstring!
     const zTrim = CM(RB(0.085, 0.72, 0.04, 0.02), 0xffffff, 0.016); zTrim.position.set(0, 0.46, 0.258); torso.add(zTrim);
     const hem = CM(new THREE.CylinderGeometry(0.388, 0.372, 0.11, 20), 0xffffff, 0.022); hem.scale.set(1.05, 1, 0.72); hem.position.y = 0.18; torso.add(hem);
-    // REAL 3D plump folded hoodie hood on the back (gorgeous rear view!)
     const bkHood = CM(RB(0.56, 0.34, 0.26, 0.11), shadeHex(shirt, -0.06), TH);
     bkHood.position.set(0, 0.76, -0.24); bkHood.rotation.x = 0.22; torso.add(bkHood);
   }
@@ -236,11 +231,9 @@ function human(o) {
     }
     const bkVest = CM(RB(0.62, 0.68, 0.14, 0.06), vCol, 0.020); bkVest.position.set(0, 0.46, -0.22); torso.add(bkVest);
   }
-  // crisp white collar ring
   const colRing = CM(new THREE.TorusGeometry(0.20, 0.048, 8, 20), 0xffffff, 0.018);
   colRing.rotation.x = PI / 2; colRing.position.set(0, 0.88, 0); torso.add(colRing);
 
-  // optional 3D cozy wrapped scarf torus + hanging tail!
   const scarfGroup = new THREE.Group(); scarfGroup.visible = !!o.scarf;
   {
     const scCol = o.scarf || 0x4ca6ef;
@@ -251,7 +244,6 @@ function human(o) {
     torso.add(scarfGroup);
   }
 
-  // --- REAL 3D capsule arms + elbow joints + cute rounded white 3D mitten spheres ---
   const arms = [], elbows = [], hands = [];
   const upGeo = new THREE.CapsuleGeometry(0.098, 0.20, 6, 12);
   const loGeo = new THREE.CapsuleGeometry(0.092, 0.20, 6, 12);
@@ -269,13 +261,11 @@ function human(o) {
     arms.push(p); elbows.push(el); hands.push(mk);
   }
 
-  // --- REAL 3D pure-white round head + curved wrapped face patch + crisp #22194f outline! ---
   const head = new THREE.Group(); head.position.set(0, 0.94, 0); torso.add(head);
   const headGeo = SPH(0.50, 28);
   const hm = CM(headGeo, skin, 0.036);
   hm.scale.set(1.08, 0.95, 0.94); hm.position.y = 0.47; head.add(hm);
 
-  // Curved face patch wrapped seamlessly right onto the 3D sphere front!
   const fcCanvas = document.createElement('canvas'); fcCanvas.width = fcCanvas.height = 512;
   const fcTex = new THREE.CanvasTexture(fcCanvas); fcTex.colorSpace = THREE.SRGBColorSpace; fcTex.anisotropy = 4;
   const faceGeo = new THREE.SphereGeometry(0.509, 24, 18, PI / 2 - 0.58, 1.16, PI * 0.22, PI * 0.56);
@@ -284,7 +274,6 @@ function human(o) {
   const setFace = (o2 = {}) => { drawFace(fcCanvas.getContext('2d'), o2, hex(skin), DEF_OUT); fcTex.needsUpdate = true; };
   setFace(o.faceDef || {});
 
-  // 3D Grandpa fluffy white beard + side tufts
   if (o.beard) {
     const bCol = typeof o.beard === 'string' || typeof o.beard === 'number' ? o.beard : 0xf4f4f8;
     const brd = CM(RB(0.56, 0.34, 0.28, 0.13), bCol, 0.028);
@@ -322,12 +311,8 @@ function human(o) {
     elbows[0].rotation.set(p.eLx ?? 0, 0, p.eL ?? 0);
     elbows[1].rotation.set(p.eRx ?? 0, 0, -(p.eR ?? 0));
     if (p.sit) {
-      // TRUE 3D bent-knee seated pose: thighs straight forward ON seat, shins straight DOWN in front!
       hips.position.y = 0.88 + (p.y ?? 0);
-      legs.forEach((lg, i) => {
-        lg.rotation.set(-PI / 2, 0, 0);
-        knees[i].rotation.set(PI / 2, 0, 0);
-      });
+      legs.forEach((lg, i) => { lg.rotation.set(-PI / 2, 0, 0); knees[i].rotation.set(PI / 2, 0, 0); });
     } else {
       hips.position.y = 0.88 + (p.y ?? 0);
       legs[0].rotation.set(p.lL ?? 0, 0, p.lLz ?? 0);
@@ -464,12 +449,12 @@ function reset() {
 }
 
 // ============================================================================
-// LOOK KIT v2 — new character style, sets, camera and two-layer renderer.
-// Everything lives inside LOOK, so older shots.js files are not affected.
+// LOOK KIT v3 — upgraded adult proportions, comic ink outfits, hand props,
+// sharper deadpan faces, sip gesture, stronger shadow contrast.
 //   const L = LOOK.init();   then L.actor / L.room / L.street / L.prop / L.film
 // ============================================================================
 const LOOK = (() => {
-  const INK = '#2a1c78';
+  const INK = '#22185c';
   const cl = x => Math.max(0, Math.min(1, x));
   const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
   const mix = (a, b, k) => a + (b - a) * cl(k);
@@ -483,10 +468,14 @@ const LOOK = (() => {
   const actors = [], sets = [], props = [];
 
   const mats = {}, inks = {};
-  function toonM(c, em = 0.08) {
+  function toonM(c, em = 0.05) {
     return mats[c + em] ??= new THREE.MeshToonMaterial({ color: c, gradientMap: gm, emissive: c, emissiveIntensity: em });
   }
   function inkM(th) {
+    if (th === true) th = 0.02;
+    if (!th) return null;
+    th = Number(th);
+    if (!Number.isFinite(th) || th <= 0) return null;
     if (inks[th]) return inks[th];
     const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
     m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normalize(normal) * ${th.toFixed(4)};`); };
@@ -495,7 +484,8 @@ const LOOK = (() => {
   }
   function part(p, geo, c, x = 0, y = 0, z = 0, th = 0.02, em) {
     const m = new THREE.Mesh(geo, toonM(c, em)); m.position.set(x, y, z);
-    if (th) m.add(new THREE.Mesh(geo, inkM(th)));
+    const im = inkM(th);
+    if (im) m.add(new THREE.Mesh(geo, im));
     p.add(m); return m;
   }
   const ball = (p, r, c, x, y, z, th, em) => part(p, new THREE.SphereGeometry(r, r > 0.3 ? 56 : 24, r > 0.3 ? 40 : 18), c, x, y, z, th, em);
@@ -511,50 +501,82 @@ const LOOK = (() => {
     m.rotation.x = -PI / 2; m.position.y = 0.015; p.add(m); return m;
   }
 
-  // ---------- faces ----------
+  // ---------- faces (higher contrast, closer/lower eyes, sharp brows, grit & sip) ----------
   const MOODS = { // open, brow inner, brow outer, mouth
-    calm: [1, 0, 0, 'soft'], smug: [0.52, 0, 6, 'smirk'], side: [0.45, 14, 14, 'flat'], bored: [0.4, 6, 6, 'flat'],
-    shock: [1.12, -26, -26, 'o'], nervous: [0.85, -22, -6, 'wavy'], happy: [0, -10, -10, 'smile'], grin: [0, -8, -8, 'grin'],
-    angry: [0.7, 30, -14, 'frown'], sad: [0.62, -26, 14, 'frown'], think: [0.6, -16, 8, 'side'], sleepy: [0, 8, 8, 'flat'],
+    calm: [0.96, 2, -2, 'soft'], smug: [0.54, -2, 10, 'smirk'], side: [0.46, 12, 12, 'flat'], bored: [0.38, 6, 4, 'flat'],
+    shock: [1.14, -24, -24, 'o'], nervous: [0.86, -20, -4, 'wavy'], happy: [0, -8, -8, 'smile'], grin: [0, -6, -6, 'grin'],
+    angry: [0.68, 30, -14, 'frown'], sad: [0.62, -24, 14, 'frown'], think: [0.58, -16, 10, 'side'], sleepy: [0, 8, 8, 'flat'],
+    grit: [0.42, 24, -10, 'grit'], sip: [0, -2, -2, 'soft'],
   };
-  function drawFace2(g, mood, blink, look, lashes, talk) {
+  function drawFace2(g, mood, blink, look, lashes, talk, sweat = false, blush = true) {
     g.clearRect(0, 0, 512, 448); g.lineCap = g.lineJoin = 'round';
-    const [open, bi, bo, mouth] = MOODS[mood] || MOODS.calm, lid = blink ? 0 : open, smile = mood === 'happy' || mood === 'grin';
-    for (const s of [-1, 1]) {
-      const x = 256 + s * 104, y = 200;
-      g.strokeStyle = g.fillStyle = INK;
-      if (lid <= 0.05) { g.lineWidth = 17; g.beginPath(); g.arc(x, smile ? y + 22 : y - 22, 46, smile ? PI * 1.17 : PI * 0.17, smile ? PI * 1.83 : PI * 0.83); g.stroke(); }
-      else {
-        const top = y + 46 - 92 * Math.min(1, lid);
-        g.save(); g.beginPath(); g.rect(x - 90, top, 180, 200); g.clip();
-        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, 54, 50 * Math.max(1, lid), 0, 0, 2 * PI); g.fill(); g.lineWidth = 9; g.stroke();
-        const r = mood === 'shock' ? 15 : 33, ix = x + look * 20;
-        g.fillStyle = INK; g.beginPath(); g.arc(ix, y + 6, r, 0, 2 * PI); g.fill();
-        g.fillStyle = '#7a5cf0'; g.beginPath(); g.arc(ix, y + 6 + r * 0.3, r * 0.55, 0, PI); g.fill();
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(ix - r * 0.35, y + 6 - r * 0.25, r * 0.26, 0, 2 * PI); g.fill();
-        g.restore();
-        if (lid < 1.05) { g.lineWidth = 19; g.beginPath(); g.moveTo(x - 60, top + 6); g.quadraticCurveTo(x, top - 4, x + 60, top + 6); g.stroke(); }
-        if (lashes) { g.lineWidth = 11; g.beginPath(); g.moveTo(x + s * 54, top + 6); g.lineTo(x + s * 80, top - 14); g.stroke(); }
+    const [open, bi, bo, mouth] = MOODS[mood] || MOODS.calm;
+    const lid = blink ? 0 : open, smile = mood === 'happy' || mood === 'grin' || mood === 'sip';
+
+    if (blush) {
+      for (const s of [-1, 1]) {
+        g.fillStyle = 'rgba(255,126,162,0.26)';
+        g.beginPath(); g.ellipse(256 + s * 144, 266, 36, 16, 0, 0, 2 * PI); g.fill();
       }
-      g.lineWidth = 22; g.beginPath(); g.moveTo(x - s * 48, 104 + bi); g.quadraticCurveTo(x, 84 + (bi + bo) / 2, x + s * 54, 104 + bo); g.stroke();
     }
-    g.lineWidth = 13; g.strokeStyle = g.fillStyle = INK; g.beginPath();
-    if (talk) { g.ellipse(256, 340, 26, 8 + talk * 11, 0, 0, 2 * PI); g.fill(); }
-    else if (mouth === 'smirk') { g.moveTo(222, 336); g.quadraticCurveTo(276, 356, 312, 310); g.stroke(); }
-    else if (mouth === 'flat') { g.moveTo(228, 338); g.lineTo(290, 332); g.stroke(); }
-    else if (mouth === 'soft') { g.moveTo(230, 328); g.quadraticCurveTo(256, 344, 282, 328); g.stroke(); }
-    else if (mouth === 'smile') { g.moveTo(206, 320); g.quadraticCurveTo(256, 372, 306, 320); g.stroke(); }
-    else if (mouth === 'frown') { g.moveTo(222, 352); g.quadraticCurveTo(256, 320, 290, 352); g.stroke(); }
-    else if (mouth === 'side') { g.moveTo(266, 336); g.quadraticCurveTo(290, 326, 312, 338); g.stroke(); }
-    else if (mouth === 'o') { g.ellipse(256, 344, 22, 30, 0, 0, 2 * PI); g.fill(); }
-    else if (mouth === 'wavy') { g.moveTo(200, 342); for (let i = 1; i <= 8; i++) g.lineTo(200 + i * 14, 342 + (i % 2 ? -11 : 9)); g.stroke(); }
-    else { g.moveTo(196, 316); g.quadraticCurveTo(256, 410, 320, 316); g.closePath(); g.fill(); g.stroke(); }
+
+    for (const s of [-1, 1]) {
+      const x = 256 + s * 96, y = 212;
+      g.strokeStyle = g.fillStyle = INK;
+      if (lid <= 0.05) {
+        g.lineWidth = 18;
+        g.beginPath();
+        g.arc(x, smile ? y + 18 : y - 20, 42, smile ? PI * 1.18 : PI * 0.18, smile ? PI * 1.82 : PI * 0.82);
+        g.stroke();
+      } else {
+        const top = y + 44 - 90 * Math.min(1, lid);
+        g.save(); g.beginPath(); g.rect(x - 86, top, 172, 196); g.clip();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, y, 50, 48 * Math.max(1, lid), 0, 0, 2 * PI); g.fill(); g.lineWidth = 10; g.stroke();
+        const r = mood === 'shock' ? 14 : 31, ix = x + look * 19;
+        g.fillStyle = '#1b1348'; g.beginPath(); g.arc(ix, y + 6, r, 0, 2 * PI); g.fill();
+        g.fillStyle = '#3f3296'; g.beginPath(); g.arc(ix, y + 8 + r * 0.34, r * 0.44, 0, PI); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ix - r * 0.34, y + 4 - r * 0.28, r * 0.27, 0, 2 * PI); g.fill();
+        g.restore();
+        if (lid < 1.05) { g.lineWidth = 20; g.beginPath(); g.moveTo(x - 58, top + 6); g.quadraticCurveTo(x, top - 4, x + 58, top + 6); g.stroke(); }
+        if (lashes) { g.lineWidth = 12; g.beginPath(); g.moveTo(x + s * 50, top + 6); g.lineTo(x + s * 78, top - 16); g.stroke(); }
+      }
+      const bOff = mood === 'smug' && s > 0 ? -14 : 0;
+      g.lineWidth = 24;
+      g.beginPath();
+      g.moveTo(x - s * 46, 126 + bi + bOff);
+      g.quadraticCurveTo(x, 108 + (bi + bo) / 2 + bOff, x + s * 52, 126 + bo + bOff);
+      g.stroke();
+    }
+
+    g.lineWidth = 14; g.strokeStyle = g.fillStyle = INK; g.beginPath();
+    if (talk) { g.ellipse(256, 336, 26, 8 + talk * 11, 0, 0, 2 * PI); g.fill(); }
+    else if (mouth === 'smirk') { g.moveTo(222, 336); g.quadraticCurveTo(276, 354, 310, 312); g.stroke(); }
+    else if (mouth === 'flat') { g.moveTo(228, 336); g.lineTo(288, 332); g.stroke(); }
+    else if (mouth === 'soft') { g.moveTo(230, 326); g.quadraticCurveTo(256, 344, 282, 326); g.stroke(); }
+    else if (mouth === 'smile') { g.moveTo(208, 320); g.quadraticCurveTo(256, 370, 304, 320); g.stroke(); }
+    else if (mouth === 'frown') { g.moveTo(222, 350); g.quadraticCurveTo(256, 320, 290, 350); g.stroke(); }
+    else if (mouth === 'side') { g.moveTo(266, 334); g.quadraticCurveTo(290, 324, 310, 336); g.stroke(); }
+    else if (mouth === 'o') { g.ellipse(256, 342, 22, 28, 0, 0, 2 * PI); g.fill(); }
+    else if (mouth === 'wavy') { g.moveTo(200, 340); for (let i = 1; i <= 8; i++) g.lineTo(200 + i * 14, 340 + (i % 2 ? -10 : 8)); g.stroke(); }
+    else if (mouth === 'grit') {
+      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(210, 316, 92, 42, 16); g.fill(); g.stroke();
+      g.lineWidth = 7; g.beginPath(); g.moveTo(212, 337); g.lineTo(300, 337);
+      for (const tx of [234, 256, 278]) { g.moveTo(tx, 318); g.lineTo(tx, 356); } g.stroke();
+    } else {
+      g.moveTo(198, 314); g.quadraticCurveTo(256, 404, 316, 314); g.closePath(); g.fill(); g.stroke();
+    }
+
+    if (sweat) {
+      g.fillStyle = '#bce8ff'; g.strokeStyle = INK; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(418, 72); g.quadraticCurveTo(446, 128, 418, 146); g.quadraticCurveTo(390, 128, 418, 72); g.fill(); g.stroke();
+    }
   }
 
-  // ---------- smooth tapered limbs and hands ----------
+  // ---------- smooth tapered limbs and larger fingered hands ----------
   const UP = v3(0, 1, 0);
-  function limb(p, r0, r1, c, th = 0.02) {
-    const m = new THREE.Mesh(new THREE.BufferGeometry(), toonM(c)), o = new THREE.Mesh(m.geometry, inkM(th)); m.add(o); p.add(m);
+  function limb(p, r0, r1, c, th = 0.024) {
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), toonM(c)), im = inkM(th), o = im ? new THREE.Mesh(m.geometry, im) : null;
+    if (o) m.add(o); p.add(m);
     let last = '';
     return (a, b, d) => {
       const id = [a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z].map(n => n.toFixed(3)).join();
@@ -565,15 +587,15 @@ const LOOK = (() => {
         const cen = curve.getPointAt(i / 18), r = r0 + (r1 - r0) * (i / 18);
         for (let j = 0; j <= 14; j++) { const k = i * 15 + j; q.fromBufferAttribute(pos, k).sub(cen).multiplyScalar(r).add(cen); pos.setXYZ(k, q.x, q.y, q.z); }
       }
-      m.geometry.dispose(); m.geometry = o.geometry = g;
+      m.geometry.dispose(); m.geometry = g; if (o) o.geometry = g;
     };
   }
   function handOf(p, side, cuff) {
-    const h = new THREE.Group(); p.add(h);
-    torus(h, 0.082, 0.03, cuff, 0, -0.01, 0).rotation.x = PI / 2;
-    ball(h, 0.11, '#ffffff', 0, 0.09, 0, 0.018).scale.set(1, 1.05, 0.62);
-    const fingers = [-0.075, -0.025, 0.025, 0.075].map(x => { const f = new THREE.Group(); f.position.set(x, 0.16, 0); h.add(f); part(f, new THREE.CapsuleGeometry(0.027, 0.09, 4, 10), '#ffffff', 0, 0.065, 0, 0.015); return f; });
-    const th = new THREE.Group(); th.position.set(-side * 0.09, 0.06, 0.02); h.add(th); part(th, new THREE.CapsuleGeometry(0.033, 0.07, 4, 10), '#ffffff', 0, 0.055, 0, 0.015);
+    const h = new THREE.Group(); h.scale.setScalar(1.12); p.add(h);
+    torus(h, 0.082, 0.028, cuff, 0, -0.01, 0, 0.014).rotation.x = PI / 2;
+    ball(h, 0.112, '#ffffff', 0, 0.09, 0, 0.020).scale.set(1, 1.04, 0.64);
+    const fingers = [-0.075, -0.025, 0.025, 0.075].map(x => { const f = new THREE.Group(); f.position.set(x, 0.16, 0); h.add(f); part(f, new THREE.CapsuleGeometry(0.027, 0.09, 4, 10), '#ffffff', 0, 0.065, 0, 0.017); return f; });
+    const th = new THREE.Group(); th.position.set(-side * 0.09, 0.06, 0.02); h.add(th); part(th, new THREE.CapsuleGeometry(0.033, 0.07, 4, 10), '#ffffff', 0, 0.055, 0, 0.017);
     h.shape = s => {
       fingers.forEach((f, i) => { const open = s === 'open' || (s === 'point' && i === (side > 0 ? 0 : 3)); f.rotation.set(open ? 0 : 2.3, 0, open ? (1.5 - i) * 0.17 : 0); });
       th.rotation.z = s === 'open' ? side * 0.9 : side * 0.3;
@@ -583,49 +605,47 @@ const LOOK = (() => {
 
   // ---------- gestures: [elbow, hand, hand shape] for the RIGHT side; x is mirrored for the left ----------
   const G = {
-    rest: () => [[0.48, 1.3, 0.02], [0.46, 0.94, 0.08], 'open'],
-    fist: () => [[0.6, 1.32, 0.1], [0.38, 1.14, 0.34], 'fist'],
-    hips: () => [[0.72, 1.36, -0.04], [0.37, 1.1, 0.14], 'fist'],
-    cross: () => [[0.5, 1.3, 0.24], [-0.14, 1.42, 0.38], 'fist'],
-    wave: t => [[0.72, 1.78, 0.08], [0.78 + Math.sin(t * 9) * 0.16, 2.24, 0.2], 'open'],
-    point: () => [[0.72, 1.66, 0.2], [1.1, 1.72, 0.42], 'point'],
-    shrug: () => [[0.62, 1.4, 0.12], [0.86, 1.58, 0.32], 'open'],
-    think: () => [[0.46, 1.36, 0.36], [0.16, 1.82, 0.64], 'point'],
-    cheer: t => [[0.66, 2.02, 0.05], [0.8, 2.6 + Math.sin(t * 8) * 0.06, 0.15], 'open'],
-    hold: () => [[0.52, 1.3, 0.28], [0.19, 1.36, 0.62], 'open'],
-    type: t => [[0.54, 1.34, 0.28], [0.24, 1.3 + Math.sin(t * 11) * 0.03, 0.68], 'open'],
-    reach: () => [[0.44, 1.52, 0.48], [0.28, 1.54, 0.98], 'open'],
-    talk: (t, s) => [[0.58, 1.36, 0.2], [0.5 + Math.sin(t * 4 + s) * 0.1, 1.44 + Math.sin(t * 5 + s * 2) * 0.14, 0.58], 'open'],
-    startle: () => [[0.62, 1.66, 0.22], [0.58, 2.02, 0.5], 'open'],
+    rest: () => [[0.47, 1.44, 0.04], [0.46, 1.06, 0.12], 'open'],
+    fist: () => [[0.58, 1.44, 0.12], [0.38, 1.24, 0.36], 'fist'],
+    hips: () => [[0.70, 1.46, -0.02], [0.36, 1.18, 0.14], 'fist'],
+    cross: () => [[0.50, 1.44, 0.24], [-0.14, 1.54, 0.38], 'fist'],
+    wave: t => [[0.70, 1.88, 0.08], [0.78 + Math.sin(t * 9) * 0.16, 2.34, 0.20], 'open'],
+    point: () => [[0.70, 1.76, 0.20], [1.08, 1.82, 0.42], 'point'],
+    shrug: () => [[0.60, 1.52, 0.12], [0.84, 1.70, 0.32], 'open'],
+    think: () => [[0.46, 1.48, 0.36], [0.16, 1.94, 0.60], 'point'],
+    cheer: t => [[0.66, 2.12, 0.05], [0.80, 2.66 + Math.sin(t * 8) * 0.06, 0.15], 'open'],
+    hold: () => [[0.50, 1.42, 0.30], [0.22, 1.48, 0.58], 'fist'],
+    sip: t => [[0.46, 1.56, 0.34], [0.12, 2.18 + Math.sin(t * 2.2) * 0.025, 0.48], 'fist'],
+    type: t => [[0.52, 1.44, 0.28], [0.24, 1.40 + Math.sin(t * 11) * 0.03, 0.68], 'open'],
+    reach: () => [[0.44, 1.62, 0.48], [0.28, 1.64, 0.96], 'open'],
+    talk: (t, s) => [[0.56, 1.46, 0.20], [0.48 + Math.sin(t * 4 + s) * 0.1, 1.56 + Math.sin(t * 5 + s * 2) * 0.14, 0.56], 'open'],
+    startle: () => [[0.60, 1.78, 0.22], [0.56, 2.12, 0.48], 'open'],
   };
 
   // ---------- hair ----------
   function hairOn(head, style, c, c2) {
     if (style === 'none') return;
-    if (style === 'old') { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ball(head, 0.14, c, s * 0.6, 0.18 - i * 0.1, -0.08 - i * 0.07, 0.014); return; }
-    part(head, new THREE.SphereGeometry(0.665, 56, 24, 0, 2 * PI, 0, 1.12), c, 0, 0, 0, 0.022).rotation.x = -0.42;
-    part(head, new THREE.SphereGeometry(0.662, 40, 24, PI, PI, 0.3, style === 'short' ? 1.35 : 1.95), c, 0, 0, 0, 0.022);
+    if (style === 'old') { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ball(head, 0.14, c, s * 0.6, 0.18 - i * 0.1, -0.08 - i * 0.07, 0.016); return; }
+    part(head, new THREE.SphereGeometry(0.665, 56, 24, 0, 2 * PI, 0, 1.12), c, 0, 0, 0, 0.026).rotation.x = -0.42;
+    part(head, new THREE.SphereGeometry(0.662, 40, 24, PI, PI, 0.3, style === 'short' ? 1.35 : 1.95), c, 0, 0, 0, 0.026);
     if (style === 'short') return;
-    for (const s of [-1, 1]) limb(head, 0.15, 0.06, c, 0.016)(v3(s * 0.5, 0.42, 0.02), v3(s * 0.7, 0.02, -0.02), v3(s * 0.56, style === 'long' ? -0.66 : -0.3, 0.04));
-    if (style === 'long') part(head, new THREE.SphereGeometry(0.62, 32, 20), c, 0, -0.28, -0.22, 0.022).scale.set(1.05, 1.15, 0.62);
+    for (const s of [-1, 1]) limb(head, 0.15, 0.06, c, 0.018)(v3(s * 0.5, 0.42, 0.02), v3(s * 0.7, 0.02, -0.02), v3(s * 0.56, style === 'long' ? -0.66 : -0.3, 0.04));
+    if (style === 'long') part(head, new THREE.SphereGeometry(0.62, 32, 20), c, 0, -0.28, -0.22, 0.024).scale.set(1.05, 1.15, 0.62);
     if (style === 'pony') { torus(head, 0.13, 0.055, c2, 0, 0.42, -0.6); limb(head, 0.2, 0.04, c)(v3(0, 0.42, -0.64), v3(0, 0.2, -1.05), v3(0.1, -0.42, -0.86)); }
     if (style === 'bun') {
-      for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.25 * Math.sqrt(i / 26); ball(head, 0.11, c, Math.cos(a) * r, 0.74 + (0.25 - r) * 0.7, -0.18 + Math.sin(a) * r, 0.012); }
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.25 * Math.sqrt(i / 26); ball(head, 0.11, c, Math.cos(a) * r, 0.74 + (0.25 - r) * 0.7, -0.18 + Math.sin(a) * r, 0.014); }
       torus(head, 0.25, 0.065, c2, 0, 0.64, -0.17).rotation.x = PI / 2 - 0.25;
     }
   }
 
   // ---------- oversized pants and sneakers ----------
-  // bunched fabric stacked at the ankle, following the direction of the shin
   function hemFolds(p, c) {
     const g = new THREE.Group(); p.add(g);
-    [[0, 0.15, 0.048, 0], [0.085, 0.148, 0.042, 0.16], [0.17, 0.142, 0.032, -0.13]].forEach(([y, r, t, tip]) => { torus(g, r, t, c, 0, y, 0, 0.014).rotation.set(PI / 2 + tip, 0, 0); });
+    [[0, 0.148, 0.046, 0], [0.085, 0.144, 0.04, 0.16], [0.17, 0.138, 0.03, -0.13]].forEach(([y, r, t, tip]) => { torus(g, r, t, c, 0, y, 0, 0.016).rotation.set(PI / 2 + tip, 0, 0); });
     return (end, knee) => { g.position.copy(end); g.quaternion.setFromUnitVectors(UP, knee.clone().sub(end).normalize()); };
   }
-  // two-strap trainer built from smooth cross-sections: [z, half width, bottom, top]
   const SOLE = [[-0.232, 0.06, 0.05, 0.1], [-0.21, 0.12, 0.022, 0.118], [-0.15, 0.148, 0.004, 0.125], [-0.05, 0.14, 0.004, 0.108], [0.06, 0.145, 0.006, 0.095], [0.16, 0.162, 0.006, 0.096], [0.24, 0.15, 0.018, 0.098], [0.295, 0.115, 0.038, 0.104], [0.325, 0.05, 0.066, 0.098]];
   const UPPER = [[-0.22, 0.06, 0.12, 0.23], [-0.2, 0.108, 0.09, 0.29], [-0.14, 0.134, 0.08, 0.315], [-0.06, 0.134, 0.075, 0.29], [0.02, 0.138, 0.065, 0.258], [0.1, 0.147, 0.062, 0.218], [0.18, 0.145, 0.065, 0.186], [0.25, 0.122, 0.072, 0.164], [0.296, 0.075, 0.08, 0.135], [0.312, 0.025, 0.09, 0.115]];
-  // smooth value of a profile at any z
   function section(tab, z) {
     let i = 0; while (i < tab.length - 2 && z > tab[i + 1][0]) i++;
     const p0 = tab[Math.max(0, i - 1)], p1 = tab[i], p2 = tab[i + 1], p3 = tab[Math.min(tab.length - 1, i + 2)], u = cl((z - p1[0]) / (p2[0] - p1[0]));
@@ -644,77 +664,137 @@ const LOOK = (() => {
   }
   function sneaker(p, side, main, trim) {
     const g = new THREE.Group(); p.add(g); g.rotation.y = side * 0.1;
-    part(g, loft(SOLE, -0.232, 0.325), '#ffffff', 0, 0, 0, 0.016);
+    part(g, loft(SOLE, -0.232, 0.325), '#f6f4fa', 0, 0, 0, 0.018);
     part(g, loft(SOLE, 0.17, 0.33, ([w, a, b]) => [w * 1.035, a - 0.004, a + (b - a) * 0.46]), trim, 0, 0, 0, 0.006);
-    part(g, loft(UPPER, -0.22, 0.312), main, 0, 0, 0, 0.016);
-    // velcro straps wrap over the top of the foot
-    for (const z of [0.015, 0.115]) part(g, loft(UPPER, z, z + 0.055, ([w, a, b]) => [w * 1.05, (a + b) / 2, b + 0.012], 6), '#ffffff', 0, 0, 0, 0.008);
+    part(g, loft(UPPER, -0.22, 0.312), main, 0, 0, 0, 0.018);
+    for (const z of [0.015, 0.115]) part(g, loft(UPPER, z, z + 0.055, ([w, a, b]) => [w * 1.05, (a + b) / 2, b + 0.012], 6), '#f6f4fa', 0, 0, 0, 0.008);
     for (const s of [-1, 1]) for (const z of [-0.085, -0.04, 0.005]) {
       const pts = [0, 1, 2, 3].map(k => { const zz = z - 0.05 * k / 3, [x, y] = ringPt(section(UPPER, zz), -0.45 + k * 0.4); return v3(s * x * 1.035, y, zz); });
-      part(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.009, 6), '#ffffff', 0, 0, 0, 0);
+      part(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.009, 6), '#f6f4fa', 0, 0, 0, 0);
     }
     torus(g, 0.1, 0.028, INK, 0, 0.305, -0.115, 0.006).rotation.x = PI / 2 + 0.2;
     return g;
   }
-  // our main character; pass options to change the outfit for one story
-  const mc = (o = {}) => actor({ top: '#f03c46', bottom: '#3448a8', outfit: 'hoodie', baggy: true, sneakers: '#f03c46', ...o });
 
-  // ---------- actor ----------
+  // Main character — cohesive crimson + dark indigo + crisp off-white trim
+  const mc = (o = {}) => actor({ top: '#e23b44', bottom: '#273a6e', outfit: 'hoodie', baggy: true, sneakers: '#e23b44', accent: '#f4f2f8', ...o });
+
+  // ---------- actor (adult proportions, interior ink lines, hand prop attach) ----------
   function actor(o = {}) {
-    const { top = '#f03c46', bottom = '#3448a8', shoes = '#ffffff', outfit = 'hoodie', hair = 'none', hairColor = '#6b3a26', tie = '#ffc83c', glasses = false, beard = false, lashes = false, accent = '#ffd23c', baggy = false, sneakers = null } = o;
-    const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); root.add(body); FG.add(root); root.visible = false;
-    const shade = blobShadow(root, 1.25, 0.8);
-    const prof = [[0, 0.88], [0.31, 0.9], [0.35, 1.02], [0.29, 1.34], [0.35, 1.64], [0.27, 1.82], [0, 1.9]].map(([x, y]) => new THREE.Vector2(x, y));
-    part(body, new THREE.LatheGeometry(prof, 36), top).scale.z = 0.74;
-    const legs = [-1, 1].map(s => ({ s, draw: limb(body, baggy ? 0.175 : 0.15, baggy ? 0.165 : 0.085, bottom), shoe: sneakers ? sneaker(body, s, sneakers, accent) : ball(body, 0.15, shoes, s * 0.18, 0.1, 0.07, 0.018), folds: baggy ? hemFolds(body, bottom) : null }));
+    const {
+      top = '#e23b44',
+      bottom = '#273a6e',
+      shoes = '#f4f2f8',
+      outfit = 'hoodie',
+      hair = 'none',
+      hairColor = '#4a3228',
+      tie = '#9d3d35',
+      glasses = false,
+      beard = false,
+      lashes = false,
+      baggy = false,
+      sneakers = null
+    } = o;
+    const accent = o.accent ?? (outfit === 'hoodie' ? '#f4f2f8' : shadeHex(top, -0.22));
+    const cuffCol = shadeHex(top, -0.20);
+    const seamCol = shadeHex(top, -0.34);
+
+    const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+    root.add(body); FG.add(root); root.visible = false;
+    const shade = blobShadow(root, 1.18, 0.78);
+
+    // Taller, slimmer adult torso profile (y = 0.98..2.02)
+    const prof = [[0, 0.98], [0.29, 1.00], [0.33, 1.12], [0.27, 1.46], [0.34, 1.76], [0.25, 1.94], [0, 2.02]].map(([x, y]) => new THREE.Vector2(x, y));
+    part(body, new THREE.LatheGeometry(prof, 36), top, 0, 0, 0, 0.026).scale.z = 0.72;
+
+    const legs = [-1, 1].map(s => ({
+      s,
+      draw: limb(body, baggy ? 0.165 : 0.14, baggy ? 0.152 : 0.082, bottom, 0.024),
+      shoe: sneakers ? sneaker(body, s, sneakers, accent) : ball(body, 0.15, shoes, s * 0.18, 0.1, 0.07, 0.018),
+      folds: baggy ? hemFolds(body, bottom) : null
+    }));
     if (!sneakers) legs.forEach(l => l.shoe.scale.set(0.95, 0.66, 1.4));
+
     if (outfit === 'hoodie') {
-      box(body, 0.026, 0.72, 0.02, '#ffffff', 0, 1.36, 0.272, 0);
-      box(body, 0.42, 0.2, 0.06, top, 0, 1.1, 0.248);
-      for (const s of [-1, 1]) { cyl(body, 0.013, 0.013, 0.34, '#ffffff', s * 0.09, 1.62, 0.29, 0); ball(body, 0.028, '#ffffff', s * 0.09, 1.44, 0.29, 0.007); }
-      torus(body, 0.27, 0.11, top, 0, 1.83, -0.1, 0.02).rotation.x = PI / 2 - 0.35;
-      torus(body, 0.33, 0.038, accent, 0, 0.94, 0).rotation.x = PI / 2;
+      // Drawn zipper seam & inked kangaroo pocket
+      box(body, 0.018, 0.78, 0.018, seamCol, 0, 1.50, 0.256, 0, 0.004);
+      box(body, 0.44, 0.22, 0.04, INK, 0, 1.22, 0.242, 0, 0.028);
+      box(body, 0.41, 0.19, 0.045, shadeHex(top, -0.05), 0, 1.22, 0.248, 0, 0.024);
+      // Curved organic drawstrings with dark tipped aglets
+      for (const s of [-1, 1]) {
+        const cord = new THREE.QuadraticBezierCurve3(
+          v3(s * 0.08, 1.90, 0.21),
+          v3(s * 0.12, 1.72, 0.31),
+          v3(s * 0.085, 1.54, 0.285)
+        );
+        part(body, new THREE.TubeGeometry(cord, 14, 0.014, 8), accent, 0, 0, 0, 0.005);
+        ball(body, 0.024, INK, s * 0.085, 1.535, 0.285, 0);
+      }
+      // Draped hood behind neck & matching ribbed hem
+      torus(body, 0.26, 0.105, shadeHex(top, -0.06), 0, 1.94, -0.10, 0.024).rotation.x = PI / 2 - 0.35;
+      torus(body, 0.31, 0.042, cuffCol, 0, 1.04, 0, 0.018).rotation.x = PI / 2;
     } else {
-      torus(body, 0.19, 0.045, '#ffffff', 0, 1.82, 0.02).rotation.x = PI / 2;
-      if (outfit === 'cardigan' || outfit === 'suit') [1.62, 1.46, 1.3, 1.14].forEach(y => ball(body, 0.03, accent, 0, y, y > 1.5 ? 0.265 : 0.245, 0.008));
-      if (outfit === 'suit') box(body, 0.09, 0.46, 0.03, accent, 0, 1.5, 0.27);
-      if (outfit === 'apron') { box(body, 0.44, 0.7, 0.05, '#fff4e0', 0, 1.2, 0.265); box(body, 0.22, 0.14, 0.03, accent, 0, 1.1, 0.3); }
-      if (outfit === 'dress') cyl(body, 0.3, 0.52, 0.5, top, 0, 0.86, 0, 0.02).scale.z = 0.8;
-      if (outfit === 'tee') torus(body, 0.3, 0.035, accent, 0, 1.36, 0).scale.set(1, 0.76, 1);
+      torus(body, 0.18, 0.042, '#f4f2f8', 0, 1.94, 0.02, 0.014).rotation.x = PI / 2;
+      if (outfit === 'cardigan' || outfit === 'suit') {
+        box(body, 0.016, 0.80, 0.016, seamCol, 0, 1.48, 0.252, 0, 0.004);
+        [1.74, 1.58, 1.42, 1.26].forEach(y => ball(body, 0.026, accent, 0, y, y > 1.62 ? 0.26 : 0.245, 0.008));
+      }
+      if (outfit === 'suit') box(body, 0.085, 0.46, 0.03, o.tie ?? tie, 0, 1.62, 0.265, 0.008, 0.014);
+      if (outfit === 'apron') {
+        box(body, 0.45, 0.72, 0.05, '#f4efe6', 0, 1.32, 0.252, 0.012, 0.02);
+        box(body, 0.24, 0.15, 0.03, INK, 0, 1.22, 0.278, 0, 0.016);
+        box(body, 0.215, 0.125, 0.034, accent, 0, 1.22, 0.282, 0, 0.014);
+      }
+      if (outfit === 'dress') cyl(body, 0.29, 0.50, 0.54, top, 0, 0.96, 0, 0.024).scale.z = 0.8;
+      if (outfit === 'tee') torus(body, 0.29, 0.03, cuffCol, 0, 1.46, 0, 0.008).scale.set(1, 0.76, 1);
     }
-    head.position.set(0, 2.42, 0); body.add(head);
-    ball(head, 0.63, '#f6f3ff', 0, 0, 0, 0.026, 0.1);
+
+    // Keep head local radius at 0.63 so kit.js L.shades & L.yawn fit flush; scale down to ~0.84 for adult ratio
+    head.position.set(0, 2.52, 0);
+    head.scale.setScalar(0.84);
+    body.add(head);
+    ball(head, 0.63, '#faf8ff', 0, 0, 0, 0.036, 0.08);
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 448;
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
     head.add(new THREE.Mesh(new THREE.SphereGeometry(0.635, 56, 40, PI / 2 - 1.05, 2.1, PI / 2 - 0.86, 1.84), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })));
     hairOn(head, hair, hairColor, tie);
-    if (beard) for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.2; ball(head, 0.13, hairColor, Math.sin(a) * 0.46, -0.52 - Math.cos(a) * 0.08, Math.cos(a) * 0.4, 0.012); }
+    if (beard) for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.2; ball(head, 0.13, hairColor, Math.sin(a) * 0.46, -0.52 - Math.cos(a) * 0.08, Math.cos(a) * 0.4, 0.014); }
     if (glasses) { for (const s of [-1, 1]) torus(head, 0.17, 0.022, INK, s * 0.23, 0.02, 0.645, 0).scale.set(1, 0.9, 1); box(head, 0.12, 0.025, 0.02, INK, 0, 0.04, 0.66, 0); }
-    const arms = [-1, 1].map(s => ({ s, draw: limb(body, 0.125, 0.075, top), hand: handOf(body, s, accent) }));
+
+    const arms = [-1, 1].map(s => ({ s, draw: limb(body, 0.118, 0.076, top, 0.024), hand: handOf(body, s, cuffCol) }));
     let faceKey = '';
 
     const a = {
       root, body, head,
+      hands: { left: arms[0].hand, right: arms[1].hand },
       put(x, z, ry = 0, s = 1) { root.visible = true; root.position.set(x, 0, z); root.rotation.set(0, ry, 0); root.scale.setScalar(s); return a; },
-      // stand, or walk (phase = distance travelled), or sit on a seat of the given world height
+      // stand, walk (phase = distance travelled), or sit flush on a seat of the given world height
       stance({ walk = null, sit = false, seat = 0.62, lean = 0 } = {}) {
-        const s0 = root.scale.y, drop = sit ? seat / s0 - 0.9 : (walk === null ? 0 : Math.abs(Math.cos(walk * 4)) * 0.05);
-        body.position.y = drop; body.rotation.x = lean; shade.scale.set(1, sit ? 1.5 : 1, 1);
+        const s0 = root.scale.y, drop = sit ? seat / s0 - 1.02 : (walk === null ? 0 : Math.abs(Math.cos(walk * 4)) * 0.05);
+        body.position.y = drop; body.rotation.x = lean; shade.scale.set(1, sit ? 1.45 : 1, 1);
         legs.forEach(l => {
-          const x = l.s * (baggy ? 0.18 : 0.16); let knee, foot;
-          if (sit) { const floor = -drop; knee = v3(x * 1.1, 0.99, 0.48); foot = v3(x * 1.15, floor + 0.14, 0.5); }
-          else if (walk !== null) { const p = walk * 4 + (l.s > 0 ? PI : 0), z = Math.sin(p) * 0.34, lift = Math.max(0, Math.cos(p)) * 0.16; foot = v3(x * 1.15, 0.14 + lift - drop, z); knee = v3(x * 1.1, 0.56 + lift * 0.5 - drop, z * 0.5 + 0.07); }
-          else { foot = v3(x * 1.15, 0.14, 0); knee = v3(x * 1.1, 0.55, 0.02); }
-          let hip = v3(x, 0.98, 0), end = foot;
+          const x = l.s * (baggy ? 0.175 : 0.155); let knee, foot;
+          if (sit) {
+            const floor = -drop;
+            knee = v3(x * 1.08, 1.09, 0.52);
+            foot = v3(x * 1.12, floor + 0.14, 0.54);
+          } else if (walk !== null) {
+            const p = walk * 4 + (l.s > 0 ? PI : 0), z = Math.sin(p) * 0.36, lift = Math.max(0, Math.cos(p)) * 0.16;
+            foot = v3(x * 1.12, 0.14 + lift - drop, z);
+            knee = v3(x * 1.08, 0.60 + lift * 0.5 - drop, z * 0.5 + 0.07);
+          } else {
+            foot = v3(x * 1.12, 0.14, 0);
+            knee = v3(x * 1.08, 0.60, 0.03);
+          }
+          let hip = v3(x, 1.08, 0), end = foot;
           if (baggy) {
-            // thicker thighs are raised a little on seats so they rest on top, not inside
-            if (sit) { hip.y += 0.05; knee.y += 0.06; }
+            if (sit) { hip.y += 0.04; knee.y += 0.04; }
             end = v3(foot.x, foot.y + 0.17, foot.z);
           }
           l.draw(hip, knee, end);
           if (l.folds) l.folds(end, knee);
           if (sneakers) l.shoe.position.set(foot.x, foot.y - 0.14, foot.z + 0.07);
-          else l.shoe.position.set(foot.x, foot.y - 0.04, foot.z + 0.07);
+          else l.shoe.position.set(foot.x, foot.y - 0.05, foot.z + 0.07);
         });
         return a;
       },
@@ -723,17 +803,34 @@ const LOOK = (() => {
         arms.forEach(m => {
           const name = m.s < 0 ? left : right;
           let [e, h, shape] = (G[name] || G.rest)(t, m.s);
-          if (swing !== null && name === 'rest') { const z = Math.sin(swing * 4 + (m.s > 0 ? 0 : PI)) * 0.3; e = [0.48, 1.32, z * 0.5]; h = [0.47, 1.0, z]; }
+          if (swing !== null && name === 'rest') { const z = Math.sin(swing * 4 + (m.s > 0 ? 0 : PI)) * 0.3; e = [0.46, 1.44, z * 0.5]; h = [0.45, 1.08, z]; }
           const E = v3(m.s * e[0], e[1], e[2]), H2 = v3(m.s * h[0], h[1], h[2]);
-          m.draw(v3(m.s * 0.3, 1.7, 0), E, H2); m.hand.position.copy(H2);
-          m.hand.quaternion.setFromUnitVectors(UP, H2.clone().sub(E).normalize()); m.hand.shape(shape);
+          m.draw(v3(m.s * 0.30, 1.84, 0), E, H2);
+          m.hand.position.copy(H2);
+          m.hand.quaternion.setFromUnitVectors(UP, H2.clone().sub(E).normalize());
+          m.hand.shape(shape);
         });
         return a;
       },
-      face(mood, t, { look = 0, talk = false, tilt = 0, turn = 0 } = {}) {
+      // attach any prop to the left or right hand so it never floats during sip/hold/walk
+      holdProp(p, side = 'right', { x = 0, y = 0.12, z = 0.08, rx = 0, ry = 0, rz = 0, s = 1 } = {}) {
+        const h = side === 'left' ? arms[0].hand : arms[1].hand;
+        h.add(p);
+        p.visible = true;
+        p.position.set(x, y, z);
+        p.rotation.set(rx, ry, rz);
+        p.scale.setScalar(s);
+        return a;
+      },
+      face(mood, t, { look = 0, talk = false, tilt = 0, turn = 0, sweat = false, blush = true } = {}) {
         const blink = ((t + root.position.x) % 2.9 + 2.9) % 2.9 < 0.11 && mood !== 'shock';
-        const mouth = talk ? 1 + (Math.floor(t * 11) % 2) : 0, k = [mood, blink, look, mouth].join();
-        if (k !== faceKey) { faceKey = k; drawFace2(cv.getContext('2d'), mood, blink, look, lashes, mouth); tx.needsUpdate = true; }
+        const mouth = talk ? 1 + (Math.floor(t * 11) % 2) : 0;
+        const k = [mood, blink, look, mouth, sweat, blush].join();
+        if (k !== faceKey) {
+          faceKey = k;
+          drawFace2(cv.getContext('2d'), mood, blink, look, lashes, mouth, sweat, blush);
+          tx.needsUpdate = true;
+        }
         head.rotation.set(Math.sin(t * 1.3) * 0.02, turn, tilt);
         return a;
       },
@@ -749,31 +846,32 @@ const LOOK = (() => {
     a.put(0, 0).stance().gesture(0).face('calm', 0); root.visible = false;
     return a;
   }
-  // a set of varied background people
+
+  // varied background people with cohesive adult outfits
   function crowd(n) {
-    const tops = ['#4c8cf0', '#3cc48c', '#a86ce0', '#ff8a4c', '#e8486c', '#ffc83c', '#30b8c8', '#7c88a8'];
-    const hairs = ['short', 'long', 'bun', 'pony', 'none', 'short'], cols = ['#3a2440', '#6b3a26', '#c8782c', '#2c2c48'], fits = ['tee', 'cardigan', 'hoodie', 'suit', 'dress', 'apron'];
-    return Array.from({ length: n }, (_, i) => actor({ top: tops[i % tops.length], outfit: fits[(i * 5 + 1) % fits.length], hair: hairs[(i * 7 + 2) % hairs.length], hairColor: cols[(i * 3) % cols.length], glasses: i % 5 === 2, lashes: i % 2 === 1 }));
+    const tops = ['#4c6f9c', '#3c806c', '#6c5a88', '#b86448', '#8c3d4f', '#5a687c', '#3c7a88', '#6e7a64'];
+    const hairs = ['short', 'long', 'bun', 'pony', 'none', 'short'], cols = ['#2f242c', '#4a3228', '#8c5a38', '#222234'], fits = ['tee', 'cardigan', 'hoodie', 'suit', 'dress', 'apron'];
+    return Array.from({ length: n }, (_, i) => actor({ top: tops[i % tops.length], bottom: '#2b3248', outfit: fits[(i * 5 + 1) % fits.length], hair: hairs[(i * 7 + 2) % hairs.length], hairColor: cols[(i * 3) % cols.length], glasses: i % 5 === 2, lashes: i % 2 === 1 }));
   }
 
   // ---------- furniture and props (sharp layer). Call .at(x, z, ry, y, s) to show one. ----------
   function prop(build, shadowW = 0) {
     const g = new THREE.Group(); FG.add(g); g.visible = false; build(g);
     if (shadowW) blobShadow(g, shadowW, shadowW * 0.6);
-    g.at = (x, z, ry = 0, y = 0, s = 1) => { g.visible = true; g.position.set(x, y, z); g.rotation.set(0, ry, 0); g.scale.setScalar(s); return g; };
+    g.at = (x, z, ry = 0, y = 0, s = 1) => { if (g.parent !== FG) FG.add(g); g.visible = true; g.position.set(x, y, z); g.rotation.set(0, ry, 0); g.scale.setScalar(s); return g; };
     props.push(g); return g;
   }
   const P = {
-    chair: (c = '#e8486c') => prop(g => { box(g, 0.8, 0.12, 0.72, c, 0, 0.56, 0); box(g, 0.8, 0.82, 0.1, c, 0, 1.06, -0.37); for (const x of [-0.33, 0.33]) for (const z of [-0.28, 0.28]) cyl(g, 0.04, 0.035, 0.52, '#7a3c2c', x, 0.26, z); }, 1.0),
-    table: (c = '#c8743c', w = 2.2) => prop(g => { box(g, w, 0.1, 1.0, c, 0, 0.97, 0); for (const x of [-w / 2 + 0.14, w / 2 - 0.14]) for (const z of [-0.36, 0.36]) cyl(g, 0.055, 0.045, 0.94, '#8a4a2c', x, 0.47, z); }, w),
-    counter: (c = '#30a8b8', w = 3.6) => prop(g => { box(g, w, 1.2, 0.9, c, 0, 0.6, 0); box(g, w + 0.2, 0.12, 1.05, '#ffe0a8', 0, 1.26, 0); for (let i = 0; i < 4; i++) box(g, w / 4 - 0.2, 0.72, 0.04, '#ffffff', -w / 2 + (i + 0.5) * w / 4, 0.6, 0.46); }, w),
-    bench: (c = '#c8743c') => prop(g => { box(g, 2.6, 0.12, 0.7, c, 0, 0.56, 0); box(g, 2.6, 0.56, 0.1, c, 0, 1.1, -0.34); for (const x of [-1.1, 1.1]) box(g, 0.14, 0.52, 0.6, '#3c3468', x, 0.26, 0); }, 2.8),
-    plate: () => prop(g => { cyl(g, 0.3, 0.24, 0.05, '#ffffff', 0, 0.02, 0); }),
-    sandwich: () => prop(g => { box(g, 0.34, 0.07, 0.3, '#f0b868', 0, 0.035, 0); box(g, 0.37, 0.035, 0.33, '#4cbc5c', 0, 0.088, 0, 0.008, 0.014); box(g, 0.35, 0.035, 0.31, '#e8486c', 0, 0.122, 0, 0.008, 0.014); box(g, 0.34, 0.07, 0.3, '#ffd490', 0, 0.172, 0); }),
-    cup: (c = '#4c8cf0') => prop(g => { cyl(g, 0.13, 0.1, 0.24, c, 0, 0.12, 0); torus(g, 0.07, 0.022, c, 0.15, 0.13, 0); }),
+    chair: (c = '#b84c5c') => prop(g => { box(g, 0.8, 0.12, 0.72, c, 0, 0.56, 0); box(g, 0.8, 0.82, 0.1, c, 0, 1.06, -0.37); for (const x of [-0.33, 0.33]) for (const z of [-0.28, 0.28]) cyl(g, 0.04, 0.035, 0.52, '#6a3c2c', x, 0.26, z); }, 1.0),
+    table: (c = '#9c623c', w = 2.2) => prop(g => { box(g, w, 0.1, 1.0, c, 0, 0.97, 0); for (const x of [-w / 2 + 0.14, w / 2 - 0.14]) for (const z of [-0.36, 0.36]) cyl(g, 0.055, 0.045, 0.94, '#6a3c24', x, 0.47, z); }, w),
+    counter: (c = '#307c8c', w = 3.6) => prop(g => { box(g, w, 1.2, 0.9, c, 0, 0.6, 0); box(g, w + 0.2, 0.12, 1.05, '#efe2d0', 0, 1.26, 0); for (let i = 0; i < 4; i++) box(g, w / 4 - 0.2, 0.72, 0.04, '#f6f4f0', -w / 2 + (i + 0.5) * w / 4, 0.6, 0.46); }, w),
+    bench: (c = '#9c623c') => prop(g => { box(g, 2.6, 0.12, 0.7, c, 0, 0.56, 0); box(g, 2.6, 0.56, 0.1, c, 0, 1.1, -0.34); for (const x of [-1.1, 1.1]) box(g, 0.14, 0.52, 0.6, '#342c54', x, 0.26, 0); }, 2.8),
+    plate: () => prop(g => { cyl(g, 0.3, 0.24, 0.05, '#f6f4f0', 0, 0.02, 0); }),
+    sandwich: () => prop(g => { box(g, 0.34, 0.07, 0.3, '#e0ac68', 0, 0.035, 0); box(g, 0.37, 0.035, 0.33, '#4cbc5c', 0, 0.088, 0, 0.008, 0.014); box(g, 0.35, 0.035, 0.31, '#e8486c', 0, 0.122, 0, 0.008, 0.014); box(g, 0.34, 0.07, 0.3, '#f0c888', 0, 0.172, 0); }),
+    cup: (c = '#e8e2d8') => prop(g => { cyl(g, 0.125, 0.10, 0.23, c, 0, 0.115, 0, 0.016); torus(g, 0.068, 0.022, c, 0.14, 0.12, 0, 0.012); cyl(g, 0.105, 0.105, 0.02, '#4a2e20', 0, 0.22, 0, 0); }),
     coin: () => prop(g => { cyl(g, 0.17, 0.17, 0.05, '#ffc83c', 0, 0, 0).rotation.x = PI / 2; torus(g, 0.11, 0.016, '#e89420', 0, 0, 0.03, 0); }),
-    lamp: () => prop(g => { cyl(g, 0.06, 0.08, 3.2, '#3c3468', 0, 1.6, 0); ball(g, 0.2, '#fff4b0', 0, 3.3, 0, 0.016, 0.9); }, 0.6),
-    plant: () => prop(g => { cyl(g, 0.26, 0.19, 0.42, '#e8704c', 0, 0.21, 0); cyl(g, 0.05, 0.06, 0.3, '#7a4a30', 0, 0.48, 0); ball(g, 0.27, '#2ca86c', 0, 0.58, 0, 0.012); for (let i = 0; i < 9; i++) ball(g, 0.19, i % 2 ? '#2ca86c' : '#4cc87c', (hash(i) - 0.5) * 0.5, 0.52 + hash(i + 3) * 0.42, (hash(i + 5) - 0.5) * 0.4, 0.012); }, 0.9),
+    lamp: () => prop(g => { cyl(g, 0.06, 0.08, 3.2, '#342c54', 0, 1.6, 0); ball(g, 0.2, '#fff4b0', 0, 3.3, 0, 0.016, 0.9); }, 0.6),
+    plant: () => prop(g => { cyl(g, 0.26, 0.19, 0.42, '#c8684c', 0, 0.21, 0); cyl(g, 0.05, 0.06, 0.3, '#7a4a30', 0, 0.48, 0); ball(g, 0.27, '#2ca86c', 0, 0.58, 0, 0.012); for (let i = 0; i < 9; i++) ball(g, 0.19, i % 2 ? '#2ca86c' : '#4cc87c', (hash(i) - 0.5) * 0.5, 0.52 + hash(i + 3) * 0.42, (hash(i + 5) - 0.5) * 0.4, 0.012); }, 0.9),
   };
 
   // ---------- sets (blurrable layer) ----------
@@ -875,16 +973,16 @@ const LOOK = (() => {
       for (let y = 14, r = 0; y < 256; y += 14, r++) { c.fillRect(0, y, 256, 2); if (i % 2) for (let q = (r % 2) * 18; q < 256; q += 36) c.fillRect(q, y - 14, 2, 14); }
     }, x, h / 2, f + 0.006);
     const kind = i % 3;
-    if (kind === 0) {           // gable
+    if (kind === 0) {
       const rise = 1.35, half = w / 2 + 0.22, len = Math.hypot(half, rise), ang = Math.atan2(rise, half);
       const tri = new THREE.Shape(); tri.moveTo(-w / 2, 0); tri.lineTo(w / 2, 0); tri.lineTo(0, rise - 0.12); tri.closePath();
       part(g, new THREE.ExtrudeGeometry(tri, { depth: d, bevelEnabled: false }), col, x, h, z - d / 2, 0);
       for (const s of [-1, 1]) box(g, len, 0.18, d + 0.4, roofC, x + s * half / 2, h + rise / 2, z, 0.028).rotation.z = -s * ang;
       cyl(g, 0.24, 0.24, 0.08, '#fff8ec', x, h + 0.5, f + 0.02).rotation.x = PI / 2;
-    } else if (kind === 1) {    // hipped roof with chimney
+    } else if (kind === 1) {
       const r = cyl(g, w * 0.22, w * 0.74, 1.2, roofC, x, h + 0.6, z, 0.03); r.rotation.y = PI / 4; r.scale.z = 0.62;
       box(g, 0.42, 0.9, 0.42, '#c87058', x + w * 0.24, h + 1.05, z, 0.022); box(g, 0.54, 0.12, 0.54, '#8a3c58', x + w * 0.24, h + 1.54, z);
-    } else {                    // flat roof with parapet
+    } else {
       box(g, w + 0.3, 0.22, d + 0.3, '#fff0dc', x, h + 0.11, z, 0.025);
       box(g, w - 0.3, 0.34, d - 0.3, col, x, h + 0.39, z, 0.022);
       box(g, 0.9, 0.55, 0.8, '#a8a4c8', x - w * 0.2, h + 0.82, z - 0.3, 0.022);
@@ -903,7 +1001,7 @@ const LOOK = (() => {
     box(g, 0.82, 1.56, 0.08, ['#5a3478', '#2c7884', '#b8485c'][i % 3], x + dx, 0.8, f + 0.07);
     ball(g, 0.055, '#ffd23c', x + dx + 0.24, 0.82, f + 0.14, 0.008);
     box(g, 1.3, 0.14, 0.45, '#b8b0c8', x + dx, 0.07, f + 0.25);
-    if (i % 2 === 0) {          // shopfront with striped awning
+    if (i % 2 === 0) {
       box(g, w * 0.42, 1.2, 0.1, '#fff8ec', x + w * 0.22, 0.98, f + 0.02); box(g, w * 0.42 - 0.18, 1.02, 0.06, '#4f78d8', x + w * 0.22, 0.98, f + 0.07, 0);
       for (let k = 0; k < 7; k++) { const aw = w * 0.48 / 7; box(g, aw, 0.08, 0.72, k % 2 ? '#ffffff' : roofC, x + w * 0.22 - w * 0.24 + (k + 0.5) * aw, 1.78, f + 0.34, 0.008).rotation.x = 0.42; }
     } else windowAt(g, x - dx * 0.8, 1.15, f + 0.03, shut, true);
@@ -924,7 +1022,6 @@ const LOOK = (() => {
     lay(paving(150, 3.6, 100, 2.4, c => { speckle(c, '#ead6c4', '#dcc6b4', '#f4e4d4'); c.strokeStyle = '#b89c94'; c.lineWidth = 7; c.strokeRect(0, 0, 256, 256); c.beginPath(); c.moveTo(0, 128); c.lineTo(256, 128); c.moveTo(128, 0); c.lineTo(128, 128); c.moveTo(64, 128); c.lineTo(64, 256); c.stroke(); }), 0, -3.8);
     box(g, 80, 0.12, 0.22, '#f4e8dc', 0, 0.04, -1.95, 0.012);
     for (let x = -36; x < 36; x += 2.4) box(g, 1.1, 0.02, 0.13, '#fff6e0', x, 0.0, 1.6, 0);
-    // far row: hazy, taller, gives depth
     const haze = ['#b8cdf0', '#cdc4ee', '#e8c8d8', '#bcdce4'];
     for (let i = 0; i < 20; i++) {
       const x = -38 + i * 4 + rnd(i, 5), h = 5 + rnd(i, 6) * 3.6;
@@ -939,11 +1036,9 @@ const LOOK = (() => {
     g.userData.sun = true; g.userData.tick = q => ticks.forEach(f => f(q));
     return g;
   }
-  // a tree in the sharp layer, so it can stand in front of actors; call .at(...) then .sway(t)
   const tree = (seed = 2) => { let sway; const p = prop(g => { sway = leafTree(g, 0, 0, 1, seed); }, 1.6); p.sway = q => sway(q); return p; };
 
   // ---------- big city beside the beach ----------
-  // layout along z: towers (-40..-11), road (-8.5..-3.5), promenade (-3.5..4.5), sand (4.8..13), sea (13+)
   function palm(p, x, z, s = 1, seed = 1) {
     const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); p.add(t);
     const lean = rnd(seed, 1) - 0.5;
@@ -974,14 +1069,14 @@ const LOOK = (() => {
     const geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv;
     for (let k = 0; k < 24; k++) { const face = Math.floor(k / 4); uv.setXY(k, uv.getX(k) * Math.max(1, Math.round((face < 2 ? d : w) / 1.1)), uv.getY(k) * Math.max(1, Math.round(h / 1.15))); }
     const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map: tex, gradientMap: gm })); m.position.set(x, h / 2, z); g.add(m);
-    if (edge) { const o = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h + 0.1, d + 0.1), new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })); o.position.copy(m.position); g.add(o); }
+    if (edge) { const o = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, d + 0.08), new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })); o.position.copy(m.position); g.add(o); }
     box(g, w + 0.24, 0.24, d + 0.24, '#fff4e4', x, h + 0.1, z, 0);
     if (i % 3 === 0) { box(g, w * 0.6, 1.4, d * 0.6, col, x, h + 0.9, z, 0.03); cyl(g, 0.04, 0.07, 2.2, '#c8c4e0', x, h + 2.7, z, 0); }
     else if (i % 3 === 1) cyl(g, w * 0.24, w * 0.24, 0.8, '#fff4e4', x, h + 0.6, z, 0.03);
     else box(g, w * 0.5, 0.6, d * 0.5, '#a8a4c8', x - w * 0.15, h + 0.5, z, 0.03);
   }
 
-  // ---------- shopfronts: [name on sign, sign colour, wall colour] ----------
+  // ---------- shopfronts ----------
   const SHOPS = [['BAKERY', '#b8602c', '#ffe4b4'], ['FLOWERS', '#2f9c60', '#d8f4dc'], ['ICE CREAM', '#e8486c', '#ffe0ea'], ['SURF SHOP', '#1c88c0', '#d4f0fc'], ['CAFE', '#7a4a30', '#f4e0cc'],
     ['BOOKS', '#5a48a8', '#e8e0fc'], ['FRUIT', '#d8641c', '#fff0c8'], ['TOYS', '#d82c48', '#d8ecff'], ['SHOES', '#30344c', '#f0f0f8'], ['CLOTHES', '#a8408c', '#fce0f4']];
   function shop(p, cx, z, W, [name, sign, wall]) {
@@ -992,7 +1087,6 @@ const LOOK = (() => {
     const cy = (rt, rb, h, c, x, y, zz, th = 0.008) => cyl(g, rt, rb, h, c, x, y, z + zz, th);
     const row = (n, f) => { for (let i = 0; i < n; i++) f(wx - ww / 2 + ww * (i + 0.5) / n, i); };
     const pick = (i, a) => a[i % a.length];
-    // wall, display window, door
     b(W, 3.1, 0.08, wall, cx, 1.55, 0.04, 0.016);
     b(ww, 2.05, 0.05, '#4a3c74', wx, 1.42, 0.09, 0);
     for (const y of [0.38, 2.46]) b(ww + 0.14, 0.1, 0.2, '#fff8ec', wx, y, 0.15);
@@ -1027,12 +1121,11 @@ const LOOK = (() => {
       row(4, (x, i) => o(0.17, pick(i, ['#f03c46', '#ffc83c', '#40a8d8', '#52bf68']), x, 0.96, 0.3));
       row(3, (x, i) => { const c = pick(i, ['#b87848', '#f8a8c0', '#c8c0d8']); o(0.16, c, x, 1.7, 0.3); o(0.125, c, x, 1.95, 0.32); for (const s of [-1, 1]) { o(0.055, c, x + s * 0.1, 2.06, 0.3); o(0.018, '#2a1c78', x + s * 0.045, 1.97, 0.44, 0); } });
     } else if (name === 'SHOES') { shelves();
-      for (const [y, k] of [[0.78, 0], [1.53, 2]]) row(3, (x, i) => { const s = sneaker(g, 1, pick(i + k, ['#f03c46', '#3c6cd8', '#30a870', '#8c5ce0', '#ffc83c']), '#ffd23c'); s.position.set(x, y, z + 0.3); s.rotation.y = 1.25; s.scale.setScalar(0.8); });
+      for (const [y, k] of [[0.78, 0], [1.53, 2]]) row(3, (x, i) => { const s = sneaker(g, 1, pick(i + k, ['#f03c46', '#3c6cd8', '#30a870', '#8c5ce0', '#ffc83c']), '#f4f2f8'); s.position.set(x, y, z + 0.3); s.rotation.y = 1.25; s.scale.setScalar(0.8); });
     } else if (name === 'CLOTHES') {
       b(ww - 0.2, 0.05, 0.05, '#c8d0e4', wx, 2.16, 0.3);
       row(4, (x, i) => { const c = pick(i, ['#f03c46', '#ffc83c', '#40a8d8', '#52bf68']), sw = ww / 6; b(sw, 0.62, 0.12, c, x, 1.7, 0.3); for (const s of [-1, 1]) b(0.1, 0.34, 0.1, c, x + s * sw * 0.62, 1.82, 0.3).rotation.z = s * 0.5; o(0.06, '#fff8ec', x, 2.04, 0.36); b(sw * 0.9, 0.66, 0.1, pick(i + 2, ['#3448a8', '#30344c', '#b89068', '#7c84a8']), x, 0.9, 0.3); });
     }
-    // striped awning and sign board
     const n = 9; for (let i = 0; i < n; i++) { b(W / n, 0.07, 0.7, i % 2 ? '#ffffff' : sign, cx - W / 2 + W * (i + 0.5) / n, 2.82, 0.36).rotation.x = 0.4; o(W / n / 2, i % 2 ? '#ffffff' : sign, cx - W / 2 + W * (i + 0.5) / n, 2.68, 0.68, 0.006).scale.set(1, 0.65, 0.16); }
     b(W * 0.96, 0.78, 0.16, '#fff8ec', cx, 3.54, 0.14, 0.018);
     card(g, W * 0.9, 0.66, 768, 140, c => {
@@ -1059,13 +1152,10 @@ const LOOK = (() => {
     ticks.push(q => { sea.material.map.offset.x = q * 0.012; foam.forEach((f, k) => { f.position.z = [13.1, 14.3, 16.2][k] + Math.sin(q * 1.6 + k * 2) * 0.28; }); });
     for (const z of [-4.9, -7.1]) for (let x = -60; x < 60; x += 2.6) box(g, 1.2, 0.02, 0.12, '#fff6e0', x, 0.0, -6, 0);
     box(g, 120, 0.12, 0.2, '#fff4e4', 0, 0.04, -3.45, 0);
-    // low sea wall
     box(g, 120, 0.36, 0.34, '#fff4e4', 0, 0.18, 4.75, 0.016);
-    // skyline: two rows of towers with shops at street level
     const cols = ['#fff0dc', '#ffb89c', '#a8d8ee', '#d4b8f0', '#f8d878', '#b0e0c0'];
     const lots = [];
     for (let i = 0, x = -58; x < 56; i++) { const w = 3.9 + rnd(i, 7) * 1.7; lots.push({ i, x: x + w / 2, w, z: -16 - (i % 3) * 0.3 }); x += w + 0.7; }
-    // the bakery sits near x = -8, and the other shops follow it in order along +x
     const first = lots.reduce((a, b) => Math.abs(b.x + 8) < Math.abs(a.x + 8) ? b : a).i, shops = {};
     lots.forEach(({ i, x, w, z }) => {
       tower(g, i, x, z, w, 3.4, 9 + rnd(i, 8) * 9, cols[i % cols.length], true);
@@ -1075,17 +1165,13 @@ const LOOK = (() => {
     });
     g.userData.shops = shops;
     for (let i = 0; i < 24; i++) tower(g, i + 1, -66 + i * 5.8 + rnd(i, 9) * 2, -28 - rnd(i, 10) * 8, 3.2, 3.2, 17 + rnd(i, 11) * 15, ['#b8ccf0', '#ccc4ee', '#e4cce0'][i % 3], false);
-    // passing cars; they wrap around far out of sight so long scenes never run out
     for (let i = 0; i < 16; i++) { const c = car(g, ['#f03c46', '#ffc83c', '#30a0a8', '#8c5ce0', '#f4f6ff'][i % 5]);
       const x0 = i * 8, dir = i % 2 ? 1 : -1, z = i % 2 ? -4.75 : -7.25; c.rotation.y = dir > 0 ? 0 : PI;
       const move = q => { c.position.set((((x0 + dir * q * 4) % 128) + 128) % 128 - 64, 0, z); c.userData.spin(q * 4); }; ticks.push(move); move(0); }
-    // palms along both edges of the promenade
     [[-17, -2.9], [-9.5, -2.9], [-4.6, -2.9], [6.5, -2.9], [13, -2.9], [21, -2.9], [-13, 3.9], [-5.5, 3.9], [4.4, 3.9], [11.5, 3.9], [19, 3.9]].forEach(([px, pz], i) => ticks.push(palm(g, px, pz, 0.9 + rnd(i, 12) * 0.2, i + 2)));
-    // beach umbrellas and towels
     for (let i = 0; i < 14; i++) { const ux = -30 + i * 4.6 + rnd(i, 13) * 1.5, uz = 7 + rnd(i, 14) * 4, c = ['#f03c46', '#ffc83c', '#8c5ce0', '#2c9cd8'][i % 4];
       cyl(g, 0.04, 0.04, 1.6, '#fff4e4', ux, 0.8, uz, 0.01); cyl(g, 0.05, 1.05, 0.45, c, ux, 1.7, uz, 0.022); ball(g, 0.09, '#fff4e4', ux, 1.98, uz, 0.01);
       box(g, 0.8, 0.04, 1.5, ['#ffffff', '#ff8ca0', '#70d8c0'][i % 3], ux + 1.2, 0.03, uz, 0, 0.015); }
-    // sailboats and gulls
     for (let i = 0; i < 6; i++) { const b = new THREE.Group(); g.add(b); box(b, 2.2, 0.45, 0.8, '#ffffff', 0, 0.25, 0, 0.04, 0.2); cyl(b, 0.01, 0.95, 2.6, i % 2 ? '#ffffff' : '#ff9274', 0, 1.9, 0, 0.04).scale.z = 0.1;
       b.position.set(-45 + i * 18, 0, 30 + (i % 3) * 14); ticks.push(q => { b.position.y = Math.sin(q * 1.5 + i) * 0.08; b.rotation.z = Math.sin(q + i) * 0.04; }); }
     for (let i = 0; i < 5; i++) { const b = new THREE.Group(); g.add(b); const wings = [-1, 1].map(s => { const w = box(b, 0.5, 0.05, 0.16, '#ffffff', s * 0.24, 0, 0, 0.012, 0.02); return [w, s]; });
@@ -1094,7 +1180,7 @@ const LOOK = (() => {
     return g;
   }
 
-  // ---------- car: about 4.3 long and 1.9 tall, built along z then turned to face +x ----------
+  // ---------- car ----------
   const CAR_BODY = [[-2.14, 0.7, 0.58, 0.98], [-1.98, 0.93, 0.42, 1.12], [-1.25, 0.99, 0.36, 1.16], [0, 0.99, 0.36, 1.1], [1.15, 0.98, 0.36, 1.05], [1.9, 0.93, 0.42, 0.93], [2.15, 0.72, 0.52, 0.8]];
   const CAR_GLASS = [[-1.45, 0.7, 0.98, 1.1], [-1.05, 0.82, 0.98, 1.6], [-0.35, 0.86, 0.98, 1.76], [0.3, 0.84, 0.98, 1.7], [0.95, 0.8, 0.96, 1.14], [1.08, 0.72, 0.94, 1.02]];
   const CAR_ROOF = [[-1.08, 0.74, 1.54, 1.68], [-0.8, 0.85, 1.62, 1.8], [-0.35, 0.89, 1.66, 1.86], [0.15, 0.85, 1.62, 1.81], [0.45, 0.72, 1.55, 1.69]];
@@ -1107,16 +1193,13 @@ const LOOK = (() => {
     body(CAR_GLASS, '#34509c', 0.022, 0.45);
     body(CAR_ROOF, color, 0.022, 0.5);
     for (const s of [-1, 1]) {
-      // window pillars
       box(g, 0.06, 0.88, 0.09, color, s * 0.815, 1.39, 0.7, 0.008, 0.025).rotation.x = -0.82;
       box(g, 0.06, 0.74, 0.1, color, s * 0.86, 1.38, -0.22, 0.008, 0.025);
       box(g, 0.06, 0.76, 0.14, color, s * 0.81, 1.37, -1.17, 0.008, 0.025).rotation.x = 0.66;
-      // doors, handles, side moulding, mirror
       for (const z of [0.82, -0.22, -1.05]) box(g, 0.012, 0.62, 0.022, INK, s * 0.992, 0.75, z, 0, 0.004);
       for (const z of [0.02, -0.82]) box(g, 0.045, 0.055, 0.2, '#dfe6f4', s * 1.0, 0.94, z, 0.006, 0.02);
       box(g, 0.03, 0.09, 1.9, '#3c3468', s * 0.985, 0.58, -0.1, 0, 0.012);
       box(g, 0.2, 0.05, 0.07, '#3c3468', s * 1.04, 1.1, 0.88, 0, 0.02); box(g, 0.14, 0.17, 0.25, color, s * 1.17, 1.18, 0.88, 0.014, 0.06);
-      // wheels: arch, tyre, rim, spokes, hub
       for (const z of [-1.32, 1.34]) {
         torus(g, 0.49, 0.06, '#2c2458', s * 0.975, 0.44, z, 0.008).rotation.y = PI / 2;
         const w = new THREE.Group(); w.position.set(s * 0.94, 0.44, z); g.add(w); wheels.push(w);
@@ -1125,7 +1208,6 @@ const LOOK = (() => {
         for (let k = 0; k < 5; k++) { const a = k * 2 * PI / 5; box(w, 0.02, 0.07, 0.24, '#4c5480', s * 0.175, Math.sin(a) * 0.13, Math.cos(a) * 0.13, 0, 0.008).rotation.x = -a; }
         cyl(w, 0.075, 0.075, 0.04, '#ffffff', s * 0.19, 0, 0, 0.006).rotation.z = PI / 2;
       }
-      // lamps
       box(g, 0.34, 0.15, 0.08, '#fff6c8', s * 0.48, 0.72, 2.14, 0.012, 0.04);
       box(g, 0.3, 0.17, 0.08, '#e8243c', s * 0.48, 0.8, -2.13, 0.012, 0.04);
       box(g, 0.1, 0.07, 0.06, '#ffa028', s * 0.72, 0.72, 2.1, 0.006, 0.025);
@@ -1136,17 +1218,15 @@ const LOOK = (() => {
     return root;
   }
 
-  // ---------- camera helpers (measure the actors, so faces are never cut off) ----------
+  // ---------- camera helpers ----------
   const headAt = a => { stage.updateMatrixWorld(true); return a.head.getWorldPosition(new V3()); };
   const distFor = (h, fov) => h / 2 / Math.tan(fov * PI / 360);
   const C = {
     at: (pos, look, fov = 34) => () => cam(pos, look, fov),
-    // size = how many world units fit top to bottom: 2.3 close-up, 1.6 extreme, 3.2 half body
     close: (a, { yaw = 0, size = 2.3, fov = 28, rise = 0.05 } = {}) => () => {
       const h = headAt(a), s = a.root.scale.y, d = distFor(size * s, fov), dy = (size > 2.8 ? -0.55 : -0.02) * s;
       return cam([h.x + Math.sin(yaw) * d, h.y + dy + rise * d, h.z + Math.cos(yaw) * d], [h.x, h.y + dy, h.z], fov);
     },
-    // fits every listed actor inside the frame with a margin
     group: (list, { yaw = 0, fov = 32, margin = 1.15, lift = 0.16 } = {}) => () => {
       const pts = list.map(headAt), xs = pts.map(p => p.x), zs = pts.map(p => p.z);
       const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
@@ -1158,7 +1238,6 @@ const LOOK = (() => {
 
   // ---------- timing ----------
   const words = () => WORDS.map(w => String(w[2]).toLowerCase().replace(/[^a-z]/g, ''));
-  // start time of a phrase in the narration; `fallback` (0..1 of the audio) is used if it is not found
   function at(phrase, fallback) {
     const wd = words(), p = phrase.toLowerCase().split(/\s+/).map(x => x.replace(/[^a-z]/g, ''));
     for (let i = 0; i <= wd.length - p.length; i++) if (p.every((x, j) => wd[i + j] === x)) return WORDS[i][0];
@@ -1166,8 +1245,8 @@ const LOOK = (() => {
     return fallback * AUDIO_DUR;
   }
 
-  // ---------- film: scenes [{ t, set, cam | cams, blur, act(t) }] ----------
-  function film(scenes, { maxShot = 2.6, glow = 0.09 } = {}) {
+  // ---------- film ----------
+  function film(scenes, { maxShot = 2.6, glow = 0.11 } = {}) {
     const END_ = AUDIO_DUR + 1.0, list = [...scenes].sort((a, b) => a.t - b.t), shots = [];
     list.forEach((s, i) => {
       const t1 = i + 1 < list.length ? list[i + 1].t : END_, cams = s.cams || [s.cam];
@@ -1176,15 +1255,19 @@ const LOOK = (() => {
     });
     function render(time) {
       const t = Math.max(0, Math.min(END_, time)); T = t;
-      actors.forEach(a => { a.root.visible = false; }); sets.forEach(g => { g.visible = false; }); props.forEach(g => { g.visible = false; });
+      actors.forEach(a => { a.root.visible = false; });
+      sets.forEach(g => { g.visible = false; });
+      props.forEach(g => { if (g.parent !== FG) FG.add(g); g.visible = false; g.rotation.set(0, 0, 0); });
       const sh = shots.find(x => t >= x.a && t < x.b) || shots[shots.length - 1];
       sh.s.set.visible = true; sh.s.act(t);
       const c = sh.cam(); c.pos.lerp(c.look, 0.05 * sm((t - sh.a) / (sh.b - sh.a))); applyCam(c);
-      const blur = sh.cam.blur ?? sh.s.blur ?? 0, pad = blur ? 24 : 0;
+      const blur = sh.cam.blur ?? sh.s.blur ?? 0, pad = blur ? 28 : 0;
       const sunny = !!sh.s.set.userData.sun;
       if (sunny && !shadowsReady) { flagShadows(); shadowsReady = true; }
       sh.s.set.userData.tick?.(t);
-      key.visible = !sunny; hemi.intensity = sunny ? 1.15 : 1.45; catcher.visible = sunny;
+      key.visible = !sunny;
+      hemi.intensity = sunny ? 0.90 : 0.95;
+      catcher.visible = sunny;
       if (sunny) { const sp = sh.s.set.userData.sunPos || [-9, 11, 7]; sunBG.position.set(...sp); sunFG.position.set(...sp); }
       octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, out.width, out.height);
       BG.visible = true; FG.visible = false; sunBG.visible = sunny; sunFG.visible = false; renderer.render(stage, camera);
@@ -1212,22 +1295,25 @@ const LOOK = (() => {
     renderer.toneMapping = THREE.NoToneMapping;
     fg = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     fg.setSize(W * 1.5, H * 1.5); fg.setPixelRatio(1); fg.outputColorSpace = THREE.SRGBColorSpace; fg.setClearColor(0x000000, 0);
-    gm = new THREE.DataTexture(new Uint8Array([150, 188, 228, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.LinearFilter; gm.needsUpdate = true;
+    gm = new THREE.DataTexture(new Uint8Array([140, 182, 226, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.LinearFilter; gm.needsUpdate = true;
     stage = new THREE.Scene(); BG = new THREE.Group(); FG = new THREE.Group(); stage.add(BG, FG);
-    hemi = new THREE.HemisphereLight(0xffffff, 0x8a74c8, 1.45); key = new THREE.DirectionalLight(0xfff0d8, 1.45); key.position.set(4, 5, 5);
-    back = new THREE.DirectionalLight(0x7fd4ff, 1.6); back.position.set(-5, 3, -3); stage.add(hemi, key, back);
-    const mkSun = () => { const l = new THREE.DirectionalLight(0xffe2b0, 2.3); l.position.set(-9, 11, 7); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03;
-      Object.assign(l.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 60 }); l.shadow.camera.updateProjectionMatrix(); l.visible = false; stage.add(l); return l; };
+    hemi = new THREE.HemisphereLight(0xf5f8ff, 0x62508a, 0.95);
+    key = new THREE.DirectionalLight(0xffe6c4, 1.65); key.position.set(5, 6, 5);
+    back = new THREE.DirectionalLight(0x88ccff, 1.45); back.position.set(-5, 3, -3);
+    stage.add(hemi, key, back);
+    const mkSun = () => {
+      const l = new THREE.DirectionalLight(0xffe0aa, 2.5); l.position.set(-9, 11, 7); l.castShadow = true;
+      l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03;
+      Object.assign(l.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 55 });
+      l.shadow.camera.updateProjectionMatrix(); l.visible = false; stage.add(l); return l;
+    };
     sunBG = mkSun(); sunFG = mkSun();
     fg.shadowMap.enabled = true; fg.shadowMap.type = THREE.PCFSoftShadowMap;
-    // invisible floor in the sharp layer that shows only the shadows of actors and props
-    catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.ShadowMaterial({ color: 0x2c1860, opacity: 0.32, depthWrite: false }));
+    catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.ShadowMaterial({ color: 0x241450, opacity: 0.36, depthWrite: false }));
     catcher.rotation.x = -PI / 2; catcher.position.y = 0.012; catcher.receiveShadow = true; catcher.visible = false; FG.add(catcher);
     return api;
   }
-  // a single car as a prop: const taxi = L.car('#ffc83c'); taxi.at(x, z, ry)
   const oneCar = (color = '#f03c46') => { let c; const p = prop(g => { c = car(g, color); }, 2.4); p.drive = dist => c.userData.spin(dist); return p; };
-  // building blocks for kit.js, so new scenes and props do not need engine edits
   const tools = { newSet, prop, part, box, ball, cyl, torus, card, limb, toonM, loft, paving, speckle, rnd, palm, leafTree, tower, house, car, shop };
   const api = { init, actor, mc, crowd, tools, car: oneCar, prop, P, room, street, town, coast, tree, cam: C, at, film };
   return api;
