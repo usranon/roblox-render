@@ -213,32 +213,32 @@ L.easel = function (color = '#2f5d9e') {
     stall: {
       set: 'coast',
       act(t, o) {
-        me.put(FX - 1.05, -11.8, 0.8); me.stance({}); me.gesture(t, 'rest', o.g || 'hold');
-        rae.put(FX + 1.05, -11.8, -0.8); rae.stance({}); rae.gesture(t, 'rest', o.g2 || 'fist');
+        me.put(FX - 1.4, -11.8, 0.8); me.stance({}); me.gesture(t, 'rest', o.g || 'hold');
+        rae.put(FX + 1.4, -11.8, -0.8); rae.stance({}); rae.gesture(t, 'rest', o.g2 || 'fist');
         talk(me, o.m || 'happy', t, o.who === 'me'); talk(rae, o.rm || 'nervous', t, o.who === 'rae');
         me.holdProp(coffee, 'right', { upright: true });
       },
-      cams: () => [close(rae, 1.85, 0.4), at([FX + 1.6, 1.9, -9.3], [FX, 1.35, -11.8], 46), close(me, 1.85, -0.4),
-        at([FX - 1.6, 1.0, -9.3], [FX, 1.5, -11.8], 48)]
+      cams: () => [close(rae, 1.85, 0.4), at([FX + 1.4, 2.3, -8.7], [FX, 1.8, -11.8], 52), close(me, 1.85, -0.4),
+        at([FX - 1.4, 1.4, -8.7], [FX, 1.9, -11.8], 52)]
     },
     bakery: {
       set: 'coast',
       act(t, o) {
         me.put(BX, -11.6, 0.3); me.stance({}); me.gesture(t, 'rest', o.g || 'think'); me.face(o.m || 'happy', t, {});
-        rae.put(BX + 2.0, -12.2, -0.6); rae.stance({}); rae.gesture(t, 'rest', 'rest'); rae.face('happy', t, {});
+        rae.put(BX + 2.7, -12.2, -0.6); rae.stance({}); rae.gesture(t, 'rest', 'rest'); rae.face('happy', t, {});
       },
-      cams: () => [at([BX + 2, 2.0, -9.3], [BX + 0.4, 1.35, -11.8], 46), close(me, 1.85, -0.4)]
+      cams: () => [at([BX + 2.2, 2.3, -8.6], [BX + 1.2, 1.8, -11.8], 52), close(me, 1.85, -0.4)]
     },
     cafe: {
       set: 'coast',
       act(t, o) {
         counter.at(CX, -11.4, 0);
-        me.put(CX - 0.9, -12.2, 0.4); me.stance({}); me.gesture(t, 'rest', o.g || 'hold'); me.holdProp(coffee, 'right', { upright: true });
-        boss.put(CX + 1.25, -12.3, -0.8); boss.stance({ lean: o.lean || 0 }); boss.gesture(t, 'rest', o.g2 || 'point');
+        me.put(CX - 1.25, -12.2, 0.4); me.stance({}); me.gesture(t, 'rest', o.g || 'hold'); me.holdProp(coffee, 'right', { upright: true });
+        boss.put(CX + 1.55, -12.3, -0.8); boss.stance({ lean: o.lean || 0 }); boss.gesture(t, 'rest', o.g2 || 'point');
         talk(me, o.m || 'happy', t, o.who === 'me'); talk(boss, o.bm || 'smug', t, o.who === 'boss');
       },
-      cams: () => [close(me, 1.85, -0.35), at([CX + 2.4, 2.1, -9.3], [CX, 1.4, -11.7], 46), close(boss, 1.85, 0.4),
-        at([CX - 1.8, 1.1, -9.3], [CX, 1.55, -11.8], 48)]
+      cams: () => [close(me, 1.85, -0.35), at([CX + 2.0, 2.5, -8.7], [CX + 0.1, 1.85, -12.0], 52), close(boss, 1.85, 0.4),
+        at([CX - 1.6, 1.8, -8.7], [CX + 0.1, 1.9, -12.0], 52)]
     },
     show: {
       set: 'coast',
@@ -246,7 +246,7 @@ L.easel = function (color = '#2f5d9e') {
         easels.forEach((e, i) => e.at(-3 + i * 2, -0.6 + Math.abs(i - 1.5) * 0.35, (1.5 - i) * 0.15));
         rae.put(0.9, 0.3, 0.2); rae.stance({ lean: o.storm ? 0.25 : 0 });
         rae.gesture(t, o.storm ? 'hold' : 'rest', o.storm ? 'hold' : 'fist'); rae.face(o.rm || 'happy', t, {});
-        me.put(o.mx === undefined ? -1.7 : o.mx, o.mz === undefined ? 1.2 : o.mz, 0.5);
+        me.put(o.mx === undefined ? -1.9 : o.mx, o.mz === undefined ? 1.2 : o.mz, 0.5);
         me.stance(o.down ? { sit: 1, seat: 0.25, lean: 0.25 } : {});
         me.gesture(t, o.g || 'rest', o.g2 || 'rest'); me.face(o.m || 'calm', t, { sweat: o.sweat });
         if (o.boss) { boss.put(-3.4, 1.3, 0.9); boss.stance({}); boss.gesture(t, 'rest', 'fist'); talk(boss, 'smug', t, true); }
@@ -295,7 +295,7 @@ L.easel = function (color = '#2f5d9e') {
       set: 'coast',
       act(t, o, u) {
         easels.forEach((e, i) => { e.at(-3 + i * 2, -0.4, 0); e.rotation.z = Math.sin(t * 7 + i) * 0.18; });
-        brolly.at(-2.4 + u * 1.4, 2.4, 0, 1.4 + u * 0.5, 1.7); brolly.rotation.z = u * 4;
+        brolly.at(-3 + u * 1.5, -1.2, 0, 2.4 + u * 0.3, 0.9); brolly.rotation.z = u * 4;
         deck.at(2.2 - u, 2.2, u * 3, 0.4 + Math.abs(Math.sin(u * 2)) * 0.5, 1.2); deck.rotation.z = u * 3;
         W.coast(t, o.w); pour(t, 0, 2);
       },
@@ -340,8 +340,8 @@ L.easel = function (color = '#2f5d9e') {
       set: 'park',
       act(t, o) {
         bench.at(0, 0, 0);
-        me.put(-0.85, 0, 0.15); me.stance({ sit: 1, seat: 0.6 }); me.gesture(t, 'rest', o.g || 'rest'); me.face(o.m || 'calm', t, {});
-        rae.put(0.85, 0, -0.15); rae.stance({ sit: 1, seat: 0.6 }); rae.gesture(t, 'rest', 'rest'); rae.face('calm', t, {});
+        me.put(-1.05, 0, 0.15); me.stance({ sit: 1, seat: 0.6 }); me.gesture(t, 'rest', o.g || 'rest'); me.face(o.m || 'calm', t, {});
+        rae.put(1.05, 0, -0.15); rae.stance({ sit: 1, seat: 0.6 }); rae.gesture(t, 'rest', 'rest'); rae.face('calm', t, {});
         W.park(t, o.w);
       },
       cams: () => [at([2.8, 1.9, 4.2], [0, 1.3, 0], 40), close(me, 1.85, -0.4), at([-2.8, 0.8, 3.8], [0, 1.5, 0], 42)]
@@ -408,10 +408,10 @@ L.easel = function (color = '#2f5d9e') {
     ['Then the first bolt comes down', 0.5425, 'show', { m: 'shock', rm: 'shock', storm: 1, w: STORM }],
     ['You know exactly what would stop', 0.5745, 'show', { m: 'grin', rm: 'nervous', storm: 1, sweat: 1, w: STORM }],
     ['Here is the truth about you', 0.6003, 'show', { m: 'nervous', rm: 'grit', storm: 1, down: 1, sweat: 1, w: STORM }],
-    ['But Rae is losing her grip', 0.6269, 'show', { m: 'grit', rm: 'grit', storm: 1, down: 1, mx: -1.2, mz: 0.6, w: STORM }],
-    ['It is such an easy question', 0.6518, 'show', { m: 'nervous', rm: 'nervous', storm: 1, mx: -1.2, mz: 0.4, w: STORM }],
-    ['You say no', 0.6626, 'show', { m: 'sad', rm: 'shock', storm: 1, mx: -1.2, mz: 0.4, w: STORM }],
-    ['And the sky lets go', 0.6888, 'show', { m: 'sad', rm: 'calm', mx: -1.2, mz: 0.4, w: SOFT }],
+    ['But Rae is losing her grip', 0.6269, 'show', { m: 'grit', rm: 'grit', storm: 1, down: 1, mx: -1.6, mz: 0.6, w: STORM }],
+    ['It is such an easy question', 0.6518, 'show', { m: 'nervous', rm: 'nervous', storm: 1, mx: -1.6, mz: 0.4, w: STORM }],
+    ['You say no', 0.6626, 'show', { m: 'sad', rm: 'shock', storm: 1, mx: -1.6, mz: 0.4, w: STORM }],
+    ['And the sky lets go', 0.6888, 'show', { m: 'sad', rm: 'calm', mx: -1.6, mz: 0.4, w: SOFT }],
     ['Dorsey asks about Sunday', 0.7353, 'show', { boss: 1, m: 'bored', w: { cloud: 0.5 } }],
     ['By evening it is over', 0.7498, 'park', { m: 'calm', w: {} }],
     ['So why can you still hear thunder', 0.7687, 'park', { m: 'shock', w: {} }],
