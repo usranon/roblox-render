@@ -1,194 +1,21 @@
 const L = KIT(LOOK.init());
 
-// @kit phoneInsert
-// @doc const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + gripping hand & swiping thumb, picture-only)
-L.phoneInsert = () => {
+// @kit pottedPlant
+// @doc const p = L.pottedPlant(potColor); p.at(x,z,ry,y,s): small desk plant in a pot, about 0.65 tall
+L.pottedPlant = (pot = '#c4633f') => {
   const T = L.tools;
-  const cv = document.createElement('canvas');
-  cv.width = 320;
-  cv.height = 576;
-  const tx = new THREE.CanvasTexture(cv);
-  tx.colorSpace = THREE.SRGBColorSpace;
-  tx.anisotropy = 4;
-
-  let thumbGroup = null;
-  let lastKey = '';
-
-  const paint = (t, mode) => {
-    const g = cv.getContext('2d');
-    const ink = '#22185c';
-    const w = 320, h = 576;
-    const isScroll = mode === 'scroll' || mode === 'unlocked';
-    const shift = isScroll ? ((t * 150) % 210) : 0;
-
-    g.fillStyle = mode === 'unlocked' ? '#162b2d' : '#1b1d34';
-    g.fillRect(0, 0, w, h);
-
-    const cardColors = ['#ff8566', '#5eb8ff', '#ffd166', '#8de0a8', '#c69cff'];
-    for (let i = -1; i < 4; i++) {
-      const cy = 62 + i * 210 - shift;
-      g.fillStyle = '#272a47';
-      g.beginPath();
-      g.roundRect(22, cy, w - 44, 186, 20);
-      g.fill();
-      g.fillStyle = cardColors[((i % cardColors.length) + cardColors.length) % cardColors.length];
-      g.beginPath();
-      g.roundRect(36, cy + 14, w - 72, 118, 14);
-      g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.45)';
-      g.beginPath();
-      g.arc(92, cy + 56, 20, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = 'rgba(34,24,92,0.22)';
-      g.beginPath();
-      g.moveTo(36, cy + 132);
-      g.lineTo(132, cy + 72);
-      g.lineTo(222, cy + 132);
-      g.closePath();
-      g.fill();
-      g.fillStyle = '#4e5480';
-      g.beginPath();
-      g.roundRect(36, cy + 146, 128, 12, 6);
-      g.roundRect(36, cy + 164, 86, 10, 5);
-      g.fill();
-      g.fillStyle = '#ff6b8a';
-      g.beginPath();
-      g.arc(w - 52, cy + 158, 10, 0, Math.PI * 2);
-      g.fill();
+  return T.prop(g => {
+    T.cyl(g, 0.17, 0.13, 0.26, pot, 0, 0.13, 0, 0.014);
+    T.cyl(g, 0.19, 0.19, 0.05, pot, 0, 0.27, 0, 0.012);
+    T.cyl(g, 0.018, 0.022, 0.24, '#3f6b3a', 0, 0.4, 0, 0.008);
+    for (const [x, y, rz] of [[-0.11, 0.44, 0.5], [0.11, 0.5, -0.5], [0, 0.57, 0]]) {
+      const m = T.ball(g, 0.1, '#4f9a58', x, y, 0, 0.012);
+      if (m && m.scale) { m.scale.set(1, 0.55, 0.6); m.rotation.z = rz; }
     }
-
-    g.fillStyle = '#121324';
-    g.beginPath();
-    g.roundRect(108, 14, 104, 22, 11);
-    g.fill();
-
-    if (mode === 'locked' || mode === 'smile' || mode === 'shake') {
-      g.fillStyle = mode === 'shake' ? 'rgba(130,28,48,0.58)' : 'rgba(18,16,42,0.68)';
-      g.fillRect(0, 0, w, h);
-
-      const shakeX = mode === 'shake' ? Math.sin(t * 48) * 14 : 0;
-      const cx = w / 2 + shakeX;
-      const cy = h / 2 - 20;
-
-      g.fillStyle = mode === 'shake' ? '#ff596e' : '#ffcf5c';
-      g.strokeStyle = ink;
-      g.lineWidth = 8;
-      g.beginPath();
-      g.arc(cx, cy, 78, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-
-      if (mode === 'smile') {
-        const blink = (t % 1.1) < 0.14;
-        g.strokeStyle = g.fillStyle = ink;
-        g.lineCap = 'round';
-        g.lineWidth = 10;
-        for (const s of [-1, 1]) {
-          if (blink) {
-            g.beginPath();
-            g.moveTo(cx + s * 28 - 10, cy - 14);
-            g.lineTo(cx + s * 28 + 10, cy - 14);
-            g.stroke();
-          } else {
-            g.beginPath();
-            g.arc(cx + s * 28, cy - 14, 9, 0, Math.PI * 2);
-            g.fill();
-          }
-        }
-        g.beginPath();
-        g.arc(cx, cy + 4, 34, Math.PI * 0.18, Math.PI * 0.82);
-        g.stroke();
-      } else {
-        g.strokeStyle = ink;
-        g.lineWidth = 12;
-        g.beginPath();
-        g.arc(cx, cy - 16, 22, Math.PI, 0);
-        g.stroke();
-        g.fillStyle = ink;
-        g.beginPath();
-        g.roundRect(cx - 32, cy - 14, 64, 52, 12);
-        g.fill();
-        g.fillStyle = mode === 'shake' ? '#ff596e' : '#ffcf5c';
-        g.beginPath();
-        g.arc(cx, cy + 8, 8, 0, Math.PI * 2);
-        g.fill();
-        g.fillRect(cx - 3, cy + 12, 6, 14);
-      }
-    } else if (mode === 'unlocked') {
-      g.fillStyle = '#38d399';
-      g.strokeStyle = ink;
-      g.lineWidth = 6;
-      g.beginPath();
-      g.arc(w - 54, 58, 22, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      g.strokeStyle = ink;
-      g.lineWidth = 6;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.beginPath();
-      g.moveTo(w - 64, 58);
-      g.lineTo(w - 56, 66);
-      g.lineTo(w - 43, 50);
-      g.stroke();
-    }
-    tx.needsUpdate = true;
-  };
-
-  const p = T.prop(g => {
-    T.box(g, 0.78, 1.38, 0.08, '#232238', 0, 0.69, 0, 0.022, 0.06);
-    const screen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.66, 1.2),
-      new THREE.MeshBasicMaterial({ map: tx })
-    );
-    screen.position.set(0, 0.69, 0.044);
-    g.add(screen);
-
-    T.box(g, 0.03, 0.16, 0.04, '#393856', 0.4, 0.88, 0, 0.008, 0.01);
-
-    // Gripping fingers on the left edge
-    for (const fy of [0.60, 0.73, 0.86]) {
-      T.box(g, 0.1, 0.12, 0.1, '#faf8ff', -0.4, fy, 0.05, 0.014, 0.045);
-    }
-
-    // Palm, cuff & hoodie forearm extending cleanly off bottom-right
-    T.box(g, 0.24, 0.42, 0.16, '#faf8ff', 0.42, 0.34, 0.02, 0.018, 0.09);
-    const cuff = T.box(g, 0.28, 0.09, 0.2, '#b52831', 0.46, 0.15, 0.02, 0.014, 0.04);
-    if (cuff && cuff.rotation) cuff.rotation.z = 0.3;
-    const arm = T.box(g, 0.26, 0.56, 0.19, '#e23b44', 0.56, -0.05, 0.02, 0.02, 0.08);
-    if (arm && arm.rotation) arm.rotation.z = 0.36;
-
-    // Thumb pivoted right at the palm joint
-    thumbGroup = new THREE.Group();
-    thumbGroup.position.set(0.42, 0.28, 0.09);
-    T.box(thumbGroup, 0.15, 0.50, 0.11, '#faf8ff', 0, 0.23, 0, 0.016, 0.07);
-    T.box(thumbGroup, 0.1, 0.1, 0.025, '#e6dff5', 0, 0.41, 0.05, 0, 0.02);
-    g.add(thumbGroup);
   }, 0);
-
-  p.draw = (t, mode = 'scroll') => {
-    const step = Math.floor(t * 24);
-    const key = mode + ':' + step;
-    if (key !== lastKey) {
-      lastKey = key;
-      paint(t, mode);
-    }
-    if (thumbGroup) {
-      if (mode === 'scroll' || mode === 'unlocked') {
-        const u = (t * 1.65) % 1;
-        thumbGroup.rotation.set(-0.08, 0, 1.02 - u * 0.5);
-      } else if (mode === 'shake') {
-        thumbGroup.rotation.set(-0.06, 0, 1.08 + Math.sin(t * 36) * 0.06);
-      } else {
-        thumbGroup.rotation.set(-0.04, 0, 1.08);
-      }
-    }
-  };
-  return p;
 };
 // @end
 
-// Full 360° sky dome for town so zero black edges appear
 const twSet = L.town();
 {
   const cv = document.createElement('canvas');
@@ -202,204 +29,169 @@ const twSet = L.town();
   ctx.fillRect(0, 0, 64, 256);
   const st = new THREE.CanvasTexture(cv);
   st.colorSpace = THREE.SRGBColorSpace;
-  twSet.add(new THREE.Mesh(
-    new THREE.SphereGeometry(140, 32, 20),
-    new THREE.MeshBasicMaterial({ map: st, side: THREE.BackSide })
-  ));
+  twSet.add(new THREE.Mesh(new THREE.SphereGeometry(140, 32, 20),
+    new THREE.MeshBasicMaterial({ map: st, side: THREE.BackSide })));
 }
-
+const coSet = L.coast();
 const brSet = L.bedroom();
 const ktSet = L.kitchen();
+const fl = coSet.userData.shops['FLOWERS'];
 
 const hero = L.mc();
-const neighbor = L.actor({
-  outfit: 'cardigan',
-  top: '#5a6f62',
-  bottom: '#2b3448',
-  shoes: '#3b2e26',
-  hair: 'bun',
-  hairColor: '#3a2b28',
-  glasses: true,
-  lashes: true
-});
+const neighbor = L.actor({ outfit: 'cardigan', top: '#5a6f62', bottom: '#2b3448',
+  shoes: '#3b2e26', hair: 'bun', hairColor: '#3a2b28', glasses: true, lashes: true });
 
 const tbl = L.P.table('#8c5838', 2.2);
-const chA = L.P.chair('#3c4a64');
-const kitty = L.cat('#e08a46');
-const phoneScreen = L.phoneInsert();
-
-const handPhone = L.tools.prop(g => {
-  L.tools.box(g, 0.15, 0.27, 0.025, '#252438', 0, 0.135, 0, 0.01, 0.02);
-  L.tools.box(g, 0.125, 0.23, 0.008, '#7cc0ff', 0, 0.135, 0.014, 0, 0.01);
+const myPlant = L.pottedPlant();
+const shopPlants = [L.pottedPlant('#4a6a8a'), L.pottedPlant('#d0a04a')];
+const many = Array.from({ length: 8 }, (_, i) =>
+  L.pottedPlant(['#c4633f', '#4a6a8a', '#d0a04a', '#7a5a86'][i % 4]));
+const blanket = L.tools.prop(g => {
+  L.tools.cyl(g, 0.2, 0.17, 0.17, '#7d93c9', 0, 0.12, 0, 0.012);
+  L.tools.cyl(g, 0.205, 0.2, 0.035, '#f1e6d2', 0, 0.215, 0, 0.006);
+}, 0);
+const newLeaf = L.tools.prop(g => {
+  const m = L.tools.ball(g, 0.075, '#a6e35c', 0.06, 0.04, 0, 0.01);
+  if (m && m.scale) { m.scale.set(1, 0.55, 0.6); m.rotation.z = 0.6; }
 }, 0);
 
-const camClose = (a, size, yaw, blur = 12, rise = 0.03) => {
-  const c = L.cam.close(a, { size, yaw, rise });
-  c.blur = blur;
-  return c;
-};
-const phoneCam = (blur = 14, z = 4.15) => {
-  const c = L.cam.at([0.14, 2.09, z], [0.06, 2.09, 1.9], 40);
-  c.blur = blur;
-  return c;
+const holdPot = () => hero.holdProp(myPlant, 'right',
+  { x: 0, y: -0.12, z: 0.12, s: 0.9, upright: true });
+const blurred = (c, b) => { c.blur = b; return c; };
+const close = (a, size, yaw, b = 11) => blurred(L.cam.close(a, { size, yaw, rise: 0.03 }), b);
+const potCam = (x, z, y, b = 11) =>
+  blurred(L.cam.at([x + 0.55, y + 0.65, z + 1.85], [x, y + 0.32, z], 34), b);
+const onTable = () => { tbl.at(0, 0, 0); myPlant.at(0.15, 0.1, 0, 1.02); };
+const stall = () => {
+  tbl.at(fl.x, -12.55, 0);
+  myPlant.at(fl.x, -12.45, 0, 1.02, 0.75);
+  shopPlants[0].at(fl.x - 0.65, -12.55, 0, 1.02, 1.2);
+  shopPlants[1].at(fl.x + 0.65, -12.55, 0, 1.02, 1.35);
 };
 
-const tScroll = L.at('scrolling your phone', 0.08);
-const tFreeze = L.at('screen freezes', 0.20);
-const tIcon = L.at('smiling icon', 0.30);
-const tFake = L.at('fake grin', 0.40);
-const tLocked = L.at('Still locked', 0.49);
-const tCat = L.at('terrible joke', 0.56);
-const tAsleep = L.at('falls asleep', 0.65);
-const tLaugh = L.at('burst out laughing', 0.72);
-const tOutside = L.at('Outside', 0.82);
-const tPayoff = L.at('need the phone', 0.91);
+const tShop = L.at('flower shop', 0.11);
+const tSmall = L.at('smallest one', 0.17);
+const tCarry = L.at('carry it home', 0.26);
+const tWindow = L.at('best window', 0.34);
+const tLunch = L.at('By lunch', 0.42);
+const tNap = L.at('nap schedule', 0.52);
+const tMorning = L.at('next morning', 0.59);
+const tLeaf = L.at('new leaf', 0.66);
+const tCall = L.at('neighbor over', 0.73);
+const tForty = L.at('forty plants', 0.81);
+const tNot = L.at('not impressed', 0.88);
+const tAre = L.at('absolutely are', 0.94);
 
 L.film([
-  {
-    t: 0,
-    set: brSet,
+  { t: 0, set: ktSet,
+    act(t) {
+      tbl.at(0, 0, 0);
+      hero.put(-0.4, -0.78, 0.35);
+      hero.stance({});
+      hero.gesture(t, 'hips', 'think');
+      hero.face('think', t, { look: 0.25 });
+    },
+    cams: [L.cam.at([2.5, 1.88, 3.1], [0, 1.45, -0.2], 42)] },
+  { t: tShop, set: coSet,
+    act(t) {
+      stall();
+      hero.put(fl.x - 1.65, -12.1, 0.6);
+      hero.stance({});
+      hero.gesture(t, 'rest', 'think');
+      hero.face('think', t, { look: 0.35 });
+    },
+    cams: [L.cam.at([fl.x + 0.4, 2.05, -9.2], [fl.x - 0.5, 1.55, -12.4], 50)] },
+  { t: tSmall, set: coSet,
+    act(t) { stall(); },
+    cams: [potCam(fl.x, -12.45, 1.02)] },
+  { t: tCarry, set: twSet,
+    act(t) {
+      hero.walkTo(t, [-1.4, -3.4], [0.9, -3.4], tCarry, tWindow, 1.35);
+      hero.gesture(t, 'rest', 'hold');
+      holdPot();
+      hero.face('happy', t, { look: 0.15, tilt: 0.06 });
+    },
+    cams: [L.cam.at([2.0, 1.7, 1.4], [0, 1.5, -3.4], 44)] },
+  { t: tWindow, set: ktSet,
+    act(t) {
+      onTable();
+      hero.put(-0.75, -0.78, 0.6);
+      hero.stance({ lean: 0.14 });
+      hero.gesture(t, 'rest', 'point');
+      hero.face('happy', t, { look: 0.35 });
+    },
+    cams: [L.cam.at([-1.9, 2.15, 2.7], [-0.15, 1.4, -0.2], 40)] },
+  { t: tLunch, set: ktSet,
+    act(t) {
+      onTable();
+      blanket.at(0.15, 0.1, 0, 1.02);
+    },
+    cams: [potCam(0.15, 0.1, 1.02)] },
+  { t: tNap, set: ktSet,
+    act(t) {
+      onTable();
+      blanket.at(0.15, 0.1, 0, 1.02);
+      hero.put(-0.55, -0.78, 0.4);
+      hero.stance({ lean: 0.1 });
+      hero.gesture(t, 'hips', 'hips');
+      hero.face('calm', t, { look: 0.35, tilt: 0.1 });
+    },
+    cams: [close(hero, 1.85, -0.3)] },
+  { t: tMorning, set: brSet,
     act(t) {
       tbl.at(0, 1.42, 0);
-      chA.at(0, 0.2, 0);
-      hero.put(0, 0.2, 0);
-      hero.stance({ sit: true, seat: 0.56, lean: 0.08 });
+      myPlant.at(0, 1.42, 0, 1.02);
+      hero.put(-1.5, 0.55, 0.9);
+      hero.stance({});
+      hero.gesture(t, 'rest', 'rest');
+      hero.face('sleepy', t, { look: 0.3 });
+    },
+    cams: [L.cam.at([2.7, 2.5, 4.4], [-0.3, 1.25, 0.6], 44)] },
+  { t: tLeaf, set: brSet,
+    act(t) {
+      tbl.at(0, 1.42, 0);
+      myPlant.at(0, 1.42, 0, 1.02);
+      const k = Math.min(1, Math.max(0.01, (t - tLeaf) / 0.5));
+      newLeaf.at(0.03, 1.5, 0, 1.6, k);
+    },
+    cams: [potCam(0, 1.42, 1.02, 12)] },
+  { t: tCall, set: twSet,
+    act(t) {
+      hero.put(-0.95, -3.5, 0.5);
+      hero.stance({});
       hero.gesture(t, 'rest', 'hold');
-      hero.holdProp(handPhone, 'right', { x: 0, y: 0.1, z: 0.07, rx: -0.45, s: 0.9 });
-      hero.face('bored', t, { look: 0.15, tilt: 0.06 });
-    },
-    cams: [L.cam.at([2.9, 1.85, 3.85], [0, 1.28, 0.4], 42)]
-  },
-  {
-    t: tScroll,
-    set: brSet,
-    act(t) {
-      phoneScreen.at(0, 1.9, 0, 1.4, 1);
-      phoneScreen.draw(t, 'scroll');
-    },
-    cams: [phoneCam(14, 4.15)]
-  },
-  {
-    t: tFreeze,
-    set: brSet,
-    act(t) {
-      phoneScreen.at(0, 1.9, 0, 1.4, 1);
-      phoneScreen.draw(t, 'locked');
-    },
-    cams: [phoneCam(14, 4.05)]
-  },
-  {
-    t: tIcon,
-    set: brSet,
-    act(t) {
-      phoneScreen.at(0, 1.9, 0, 1.4, 1);
-      phoneScreen.draw(t, 'smile');
-    },
-    cams: [phoneCam(14, 4.15), phoneCam(14, 3.72)]
-  },
-  {
-    t: tFake,
-    set: brSet,
-    act(t) {
-      tbl.at(0, 1.08, 0);
-      chA.at(0, 0.2, 0);
-      hero.put(0, 0.2, 0);
-      hero.stance({ sit: true, seat: 0.56, lean: 0.06 });
-      hero.gesture(t, 'think', 'hold');
-      hero.holdProp(handPhone, 'right', { x: 0, y: 0.1, z: 0.07, rx: -0.45, s: 0.9 });
-      hero.face('grit', t, { tilt: 0.08 });
-    },
-    cams: [camClose(hero, 1.82, -0.25, 13)]
-  },
-  {
-    t: tLocked,
-    set: brSet,
-    act(t) {
-      phoneScreen.at(0, 1.9, 0, 1.4, 1);
-      phoneScreen.draw(t, 'shake');
-    },
-    cams: [phoneCam(14, 4.05)]
-  },
-  {
-    t: tCat,
-    set: ktSet,
-    act(t) {
-      tbl.at(0, 0, 0);
-      hero.put(-0.4, -0.78, 0.45);
-      hero.stance({ lean: 0.08 });
-      hero.gesture(t, 'rest', 'point');
-      hero.face('grin', t, { look: 0.35, talk: true });
-      kitty.at(0.68, 0.05, -0.5, 1.02);
-      kitty.tip(0);
-    },
-    cams: [L.cam.at([2.5, 1.88, 3.1], [0.05, 1.45, -0.2], 42)]
-  },
-  {
-    t: tAsleep,
-    set: ktSet,
-    act(t) {
-      tbl.at(0, 0, 0);
-      hero.put(-1.35, -0.78, 0.55);
-      hero.stance({});
-      hero.gesture(t, 'hips', 'rest');
-      hero.face('bored', t, { look: 0.35 });
-      const fall = Math.min(1, Math.max(0, (t - tAsleep) / 0.45));
-      kitty.at(0.68, 0.05, -0.5, 1.02 + fall * 0.28);
-      kitty.tip(-fall * 1.35);
-    },
-    cams: [L.cam.at([1.45, 1.56, 2.05], [0.72, 1.24, 0.05], 40)]
-  },
-  {
-    t: tLaugh,
-    set: ktSet,
-    act(t) {
-      const bounce = Math.sin(t * 22) * 0.05;
-      tbl.at(0, 0, 0);
-      hero.put(-0.25, -0.78, 0.15);
-      hero.stance({ lean: -0.1 + bounce });
-      hero.gesture(t, 'hips', 'hips');
-      hero.face('grin', t, { tilt: bounce * 2.0 });
-      kitty.at(0.68, 0.05, -0.5, 1.3);
-      kitty.tip(-1.35);
-    },
-    cams: [camClose(hero, 1.85, 0.25, 12)]
-  },
-  {
-    t: tLaugh + 1.15,
-    set: ktSet,
-    act(t) {
-      phoneScreen.at(0, 1.9, 0, 1.4, 1);
-      phoneScreen.draw(t, 'unlocked');
-    },
-    cams: [phoneCam(14, 4.15)]
-  },
-  {
-    t: tOutside,
-    set: twSet,
-    act(t) {
-      hero.put(-0.95, -3.5, 0.35);
-      hero.stance({});
-      hero.gesture(t, 'hips', 'hold');
-      hero.holdProp(handPhone, 'right', { x: 0, y: 0.1, z: 0.06, rx: -0.4, s: 0.9 });
-      hero.face('grin', t, { look: 0.2, tilt: 0.06 });
-
+      holdPot();
+      hero.face('grin', t, { look: 0.25 });
       neighbor.put(1.15, -3.7, -0.65);
       neighbor.stance({});
-      neighbor.gesture(t, 'cross', 'cross');
-      neighbor.face('side', t, { look: -0.38, tilt: -0.05 });
+      neighbor.gesture(t, 'rest', 'rest');
+      neighbor.face('calm', t, { look: -0.35 });
     },
-    cams: [
-      L.cam.at([2.1, 1.72, 1.65], [0, 1.56, -3.55], 44),
-      camClose(neighbor, 2.02, -0.2, 12)
-    ]
-  },
-  {
-    t: tPayoff,
-    set: twSet,
+    cams: [L.cam.at([2.1, 1.72, 1.65], [0, 1.5, -3.55], 44)] },
+  { t: tForty, set: twSet,
     act(t) {
-      hero.walkTo(t, [-1.2, -3.4], [1.6, -3.4], tPayoff, tPayoff + 3.0, 1.45);
-      hero.face('grin', t, { look: 0.15, tilt: 0.05 });
+      neighbor.put(0.9, -3.9, -0.15);
+      neighbor.stance({});
+      neighbor.gesture(t, 'hips', 'hips');
+      neighbor.face('smug', t, { tilt: -0.06 });
+      many.forEach((p, i) => p.at(-0.5 + (i % 4) * 0.9, i < 4 ? -3.1 : -2.5, i, 0, 1.1));
     },
-    cams: [L.cam.at([-2.2, 1.68, 1.85], [0.2, 1.56, -3.4], 44)]
-  }
+    cams: [L.cam.at([-0.8, 2.6, 1.6], [0.9, 1.1, -3.4], 44)] },
+  { t: tNot, set: twSet,
+    act(t) {
+      neighbor.put(0.9, -3.9, -0.4);
+      neighbor.stance({});
+      neighbor.gesture(t, 'cross', 'cross');
+      neighbor.face('side', t, { look: -0.4, tilt: -0.05 });
+    },
+    cams: [close(neighbor, 1.9, -0.2, 12)] },
+  { t: tAre, set: twSet,
+    act(t) {
+      hero.put(-0.95, -3.5, 0.3);
+      hero.stance({});
+      hero.gesture(t, 'rest', 'hold');
+      holdPot();
+      hero.face('happy', t, { tilt: 0.08, blush: true });
+    },
+    cams: [close(hero, 1.9, 0.2, 12)] }
 ]);
