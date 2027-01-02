@@ -346,7 +346,7 @@ const KIT = L => {
 
   // @kit phoneInsert
   {
-    // @doc const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + animated scrolling thumb, picture-only)
+    // @doc const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + gripping hand & swiping thumb, picture-only)
     L.phoneInsert = () => {
       const T = L.tools;
       const cv = document.createElement('canvas');
@@ -369,7 +369,6 @@ const KIT = L => {
         g.fillStyle = mode === 'unlocked' ? '#162b2d' : '#1b1d34';
         g.fillRect(0, 0, w, h);
 
-        // Picture-only feed cards
         const cardColors = ['#ff8566', '#5eb8ff', '#ffd166', '#8de0a8', '#c69cff'];
         for (let i = -1; i < 4; i++) {
           const cy = 62 + i * 210 - shift;
@@ -381,7 +380,6 @@ const KIT = L => {
           g.beginPath();
           g.roundRect(36, cy + 14, w - 72, 118, 14);
           g.fill();
-          // Simple landscape hill & sun icon inside card
           g.fillStyle = 'rgba(255,255,255,0.45)';
           g.beginPath();
           g.arc(92, cy + 56, 20, 0, Math.PI * 2);
@@ -393,26 +391,22 @@ const KIT = L => {
           g.lineTo(222, cy + 132);
           g.closePath();
           g.fill();
-          // Abstract bar lines (no text)
           g.fillStyle = '#4e5480';
           g.beginPath();
           g.roundRect(36, cy + 146, 128, 12, 6);
           g.roundRect(36, cy + 164, 86, 10, 5);
           g.fill();
-          // Tiny heart dot
           g.fillStyle = '#ff6b8a';
           g.beginPath();
           g.arc(w - 52, cy + 158, 10, 0, Math.PI * 2);
           g.fill();
         }
 
-        // Status notch bar
         g.fillStyle = '#121324';
         g.beginPath();
         g.roundRect(108, 14, 104, 22, 11);
         g.fill();
 
-        // Overlay states (picture-only icons)
         if (mode === 'locked' || mode === 'smile' || mode === 'shake') {
           g.fillStyle = mode === 'shake' ? 'rgba(130,28,48,0.58)' : 'rgba(18,16,42,0.68)';
           g.fillRect(0, 0, w, h);
@@ -450,7 +444,6 @@ const KIT = L => {
             g.arc(cx, cy + 4, 34, Math.PI * 0.18, Math.PI * 0.82);
             g.stroke();
           } else {
-            // Padlock picture icon
             g.strokeStyle = ink;
             g.lineWidth = 12;
             g.beginPath();
@@ -488,7 +481,6 @@ const KIT = L => {
       };
 
       const p = T.prop(g => {
-        // Sleek dark smartphone frame
         T.box(g, 0.78, 1.38, 0.08, '#232238', 0, 0.69, 0, 0.022, 0.06);
         const screen = new THREE.Mesh(
           new THREE.PlaneGeometry(0.66, 1.2),
@@ -497,15 +489,25 @@ const KIT = L => {
         screen.position.set(0, 0.69, 0.044);
         g.add(screen);
 
-        // Side button details
         T.box(g, 0.03, 0.16, 0.04, '#393856', 0.4, 0.88, 0, 0.008, 0.01);
 
-        // Animated white cartoon thumb + red hoodie cuff sliding over screen
+        // Gripping fingers on the left edge
+        for (const fy of [0.60, 0.73, 0.86]) {
+          T.box(g, 0.1, 0.12, 0.1, '#faf8ff', -0.4, fy, 0.05, 0.014, 0.045);
+        }
+
+        // Palm, cuff & hoodie forearm extending cleanly off bottom-right
+        T.box(g, 0.24, 0.42, 0.16, '#faf8ff', 0.42, 0.34, 0.02, 0.018, 0.09);
+        const cuff = T.box(g, 0.28, 0.09, 0.2, '#b52831', 0.46, 0.15, 0.02, 0.014, 0.04);
+        if (cuff && cuff.rotation) cuff.rotation.z = 0.3;
+        const arm = T.box(g, 0.26, 0.56, 0.19, '#e23b44', 0.56, -0.05, 0.02, 0.02, 0.08);
+        if (arm && arm.rotation) arm.rotation.z = 0.36;
+
+        // Thumb pivoted right at the palm joint
         thumbGroup = new THREE.Group();
-        T.box(thumbGroup, 0.16, 0.34, 0.12, '#faf8ff', 0, 0.0, 0, 0.016, 0.075);
-        T.box(thumbGroup, 0.11, 0.1, 0.03, '#e8e2f6', 0, 0.11, -0.055, 0, 0.02);
-        T.box(thumbGroup, 0.19, 0.12, 0.14, '#e23b44', 0.06, -0.22, 0.02, 0.016, 0.05);
-        thumbGroup.rotation.set(0.18, 0, 0.42);
+        thumbGroup.position.set(0.42, 0.28, 0.09);
+        T.box(thumbGroup, 0.15, 0.50, 0.11, '#faf8ff', 0, 0.23, 0, 0.016, 0.07);
+        T.box(thumbGroup, 0.1, 0.1, 0.025, '#e6dff5', 0, 0.41, 0.05, 0, 0.02);
         g.add(thumbGroup);
       }, 0);
 
@@ -519,11 +521,11 @@ const KIT = L => {
         if (thumbGroup) {
           if (mode === 'scroll' || mode === 'unlocked') {
             const u = (t * 1.65) % 1;
-            thumbGroup.position.set(0.24, 0.36 + u * 0.34, 0.14 - Math.sin(u * Math.PI) * 0.04);
+            thumbGroup.rotation.set(-0.08, 0, 1.02 - u * 0.5);
           } else if (mode === 'shake') {
-            thumbGroup.position.set(0.22, 0.46 + Math.sin(t * 36) * 0.04, 0.14);
+            thumbGroup.rotation.set(-0.06, 0, 1.08 + Math.sin(t * 36) * 0.06);
           } else {
-            thumbGroup.position.set(0.26, 0.42, 0.17);
+            thumbGroup.rotation.set(-0.04, 0, 1.08);
           }
         }
       };
