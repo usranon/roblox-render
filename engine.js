@@ -74,7 +74,7 @@ function shadeHex(c, f = -0.16) {
 
 // ---------- theZia Ai minimalist deadpan/cute faces (crisp 512px) ----------
 function drawFace(g, o, lidCol = '#ffffff', outCol = DEF_OUT) {
-  g.save(); g.clearRect(0, 0, 512, 512); g.scale(2, 2);
+  g.save(); g.clearRect(0, 0, 512, 448); g.scale(2, 2);
   const ey = o.ey ?? 118, ex = o.ex ?? 46, k = o.k ?? 1;
   const lx = (o.lx ?? 0) * 5, ly = (o.ly ?? 0) * 4;
 
@@ -450,7 +450,7 @@ function reset() {
 
 // ============================================================================
 // LOOK KIT v3 — adult proportions, comic ink outfits, hand props (upright),
-// sharper deadpan faces, sip gesture, stronger shadow contrast.
+// sharper deadpan faces, sip gesture, stronger shadow contrast, camera moves.
 //   const L = LOOK.init();   then L.actor / L.room / L.street / L.prop / L.film
 // ============================================================================
 const LOOK = (() => {
@@ -1223,17 +1223,70 @@ const LOOK = (() => {
   const headAt = a => { stage.updateMatrixWorld(true); return a.head.getWorldPosition(new V3()); };
   const distFor = (h, fov) => h / 2 / Math.tan(fov * PI / 360);
   const C = {
-    at: (pos, look, fov = 34) => () => cam(pos, look, fov),
-    close: (a, { yaw = 0, size = 2.3, fov = 28, rise = 0.05 } = {}) => () => {
-      const h = headAt(a), s = a.root.scale.y, d = distFor(size * s, fov), dy = (size > 2.8 ? -0.55 : -0.02) * s;
-      return cam([h.x + Math.sin(yaw) * d, h.y + dy + rise * d, h.z + Math.cos(yaw) * d], [h.x, h.y + dy, h.z], fov);
+    at: (pos, look, fov = 34, opts = {}) => {
+      const o = typeof opts === 'number' ? { roll: opts } : opts;
+      const fn = () => cam(pos, look, fov, o.roll ?? 0);
+      fn.push = o.push ?? 0.05;
+      return fn;
     },
-    group: (list, { yaw = 0, fov = 32, margin = 1.15, lift = 0.16 } = {}) => () => {
-      const pts = list.map(headAt), xs = pts.map(p => p.x), zs = pts.map(p => p.z);
-      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-      const top = Math.max(...pts.map(p => p.y)) + 1.0, mid = top / 2, wide = Math.max(...xs) - Math.min(...xs) + 2.0;
-      const d = Math.max(distFor(top * margin, fov), distFor(wide * margin * 9 / 16, fov)) + (Math.max(...zs) - cz);
-      return cam([cx + Math.sin(yaw) * d, mid + lift * d, cz + Math.cos(yaw) * d], [cx, mid, cz], fov);
+    still: (pos, look, fov = 34, roll = 0) => {
+      const fn = () => cam(pos, look, fov, roll);
+      fn.push = 0;
+      return fn;
+    },
+    push: (pos, look, fov = 34, amount = 0.06, roll = 0) => {
+      const fn = () => cam(pos, look, fov, roll);
+      fn.push = amount;
+      return fn;
+    },
+    pan: (pos0, look0, pos1, look1, fov = 34, { fov1 = fov, roll = 0, roll1 = roll, ease = true } = {}) => {
+      const fn = (u = 0) => {
+        const k = ease ? sm(u) : cl(u);
+        return cam(
+          [mix(pos0[0], pos1[0], k), mix(pos0[1], pos1[1], k), mix(pos0[2], pos1[2], k)],
+          [mix(look0[0], look1[0], k), mix(look0[1], look1[1], k), mix(look0[2], look1[2], k)],
+          mix(fov, fov1, k),
+          mix(roll, roll1, k)
+        );
+      };
+      fn.noAutoPush = true;
+      return fn;
+    },
+    follow: (a, offset = [0, 1.8, 5.2], { lookOffset = [0, 1.4, 0], fov = 36, roll = 0, local = false } = {}) => {
+      const fn = () => {
+        stage.updateMatrixWorld(true);
+        const base = a.root.getWorldPosition(new V3());
+        const ry = local ? a.root.rotation.y : 0;
+        const off = v3(offset[0], offset[1], offset[2]).applyAxisAngle(UP, ry);
+        const lkOff = v3(lookOffset[0], lookOffset[1], lookOffset[2]).applyAxisAngle(UP, ry);
+        return cam(
+          [base.x + off.x, base.y + off.y, base.z + off.z],
+          [base.x + lkOff.x, base.y + lkOff.y, base.z + lkOff.z],
+          fov,
+          roll
+        );
+      };
+      fn.noAutoPush = true;
+      return fn;
+    },
+    close: (a, { yaw = 0, size = 2.3, fov = 28, rise = 0.05, roll = 0, push = 0.05 } = {}) => {
+      const fn = () => {
+        const h = headAt(a), s = a.root.scale.y, d = distFor(size * s, fov), dy = (size > 2.8 ? -0.55 : -0.02) * s;
+        return cam([h.x + Math.sin(yaw) * d, h.y + dy + rise * d, h.z + Math.cos(yaw) * d], [h.x, h.y + dy, h.z], fov, roll);
+      };
+      fn.push = push;
+      return fn;
+    },
+    group: (list, { yaw = 0, fov = 32, margin = 1.15, lift = 0.16, roll = 0, push = 0.05 } = {}) => {
+      const fn = () => {
+        const pts = list.map(headAt), xs = pts.map(p => p.x), zs = pts.map(p => p.z);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+        const top = Math.max(...pts.map(p => p.y)) + 1.0, mid = top / 2, wide = Math.max(...xs) - Math.min(...xs) + 2.0;
+        const d = Math.max(distFor(top * margin, fov), distFor(wide * margin * 9 / 16, fov)) + (Math.max(...zs) - cz);
+        return cam([cx + Math.sin(yaw) * d, mid + lift * d, cz + Math.cos(yaw) * d], [cx, mid, cz], fov, roll);
+      };
+      fn.push = push;
+      return fn;
     },
   };
 
@@ -1260,8 +1313,12 @@ const LOOK = (() => {
       sets.forEach(g => { g.visible = false; });
       props.forEach(g => { if (g.parent !== FG) FG.add(g); g.visible = false; g.rotation.set(0, 0, 0); });
       const sh = shots.find(x => t >= x.a && t < x.b) || shots[shots.length - 1];
+      const u = cl((t - sh.a) / Math.max(0.001, sh.b - sh.a));
       sh.s.set.visible = true; sh.s.act(t);
-      const c = sh.cam(); c.pos.lerp(c.look, 0.05 * sm((t - sh.a) / (sh.b - sh.a))); applyCam(c);
+      const c = sh.cam(u, t);
+      const pushAmt = sh.cam.noAutoPush ? 0 : (sh.cam.push ?? c.push ?? 0.05);
+      if (pushAmt) c.pos.lerp(c.look, pushAmt * sm(u));
+      applyCam(c);
       const blur = sh.cam.blur ?? sh.s.blur ?? 0, pad = blur ? 28 : 0;
       const sunny = !!sh.s.set.userData.sun;
       if (sunny && !shadowsReady) { flagShadows(); shadowsReady = true; }
