@@ -618,5 +618,316 @@ const KIT = L => {
   }
   // @end easel
 
+  // @kit keyRing
+  {
+    // @doc L.keyRing(): brass house key ring with dark navy leather fob; use .at(x,z,ry,y,s) or holdProp
+    L.keyRing = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.torus(p, 0.085, 0.015, '#d4a644', 0, 0.02, 0, 0.012);
+        const fob = T.box(p, 0.095, 0.022, 0.16, '#283655', -0.09, 0.016, 0.10, 0.012, 0.015);
+        fob.rotation.y = 0.45;
+        T.ball(p, 0.018, '#f0d88c', -0.07, 0.03, 0.055, 0);
+        const k1 = T.box(p, 0.042, 0.012, 0.19, '#e0b84f', 0.055, 0.016, 0.11, 0.01, 0.004);
+        k1.rotation.y = -0.35;
+        T.box(p, 0.018, 0.012, 0.025, '#e0b84f', 0.095, 0.016, 0.175, 0.008, 0);
+        const k2 = T.box(p, 0.036, 0.012, 0.165, '#c4c9d4', 0.005, 0.014, 0.135, 0.01, 0.004);
+        k2.rotation.y = 0.08;
+        T.box(p, 0.018, 0.012, 0.024, '#c4c9d4', 0.025, 0.014, 0.19, 0.008, 0);
+        const k3 = T.box(p, 0.034, 0.012, 0.145, '#b88635', -0.045, 0.014, 0.115, 0.01, 0.004);
+        k3.rotation.y = 0.42;
+      }, 0.14);
+    };
+  }
+  // @end keyRing
+
+  // @kit croissant
+  {
+    // @doc L.croissant(): flaky golden crescent pastry; use .at(x,z,ry,y,s) or holdProp
+    L.croissant = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        const cols = ['#c47a32', '#d98f3f', '#e5a452', '#d98f3f', '#bf742c'];
+        const offs = [
+          [-0.14, 0.04, 0.048, -0.58],
+          [-0.07, 0.005, 0.064, -0.28],
+          [0.0, -0.01, 0.074, 0.0],
+          [0.07, 0.005, 0.064, 0.28],
+          [0.14, 0.04, 0.048, 0.58]
+        ];
+        offs.forEach(([ox, oz, r, ry], i) => {
+          const s = T.ball(p, r, cols[i], ox, r * 0.85, oz, 0.014);
+          s.scale.set(1.05, 0.82, 1.35);
+          s.rotation.y = ry;
+        });
+        T.ball(p, 0.032, '#a85f20', -0.185, 0.03, 0.085, 0.01);
+        T.ball(p, 0.032, '#a85f20', 0.185, 0.03, 0.085, 0.01);
+      }, 0.18);
+    };
+  }
+  // @end croissant
+
+  // @kit kettle
+  {
+    // @doc L.kettle(): brushed steel stovetop kettle with walnut handle and subtle steam; call .steam(t) each frame
+    L.kettle = () => {
+      const T = L.tools;
+      const g = T.prop(p => {
+        T.cyl(p, 0.145, 0.19, 0.21, '#b8c2cc', 0, 0.105, 0, 0.018);
+        T.cyl(p, 0.105, 0.145, 0.06, '#d0d8e0', 0, 0.23, 0, 0.016);
+        T.cyl(p, 0.085, 0.085, 0.02, '#4f3a2c', 0, 0.27, 0, 0.012);
+        T.ball(p, 0.026, '#3b2b20', 0, 0.295, 0, 0.012);
+        const arch = T.torus(p, 0.145, 0.018, '#2b303a', 0, 0.295, 0, 0.01);
+        arch.rotation.y = Math.PI / 2;
+        T.box(p, 0.044, 0.036, 0.14, '#5a3c29', 0, 0.435, 0, 0.012, 0.012);
+        const spout = T.cyl(p, 0.02, 0.038, 0.18, '#c7d0d8', 0, 0.16, 0.17, 0.014);
+        spout.rotation.x = 0.85;
+        T.ball(p, 0.02, '#b8443e', 0, 0.235, 0.245, 0.01);
+      }, 0.22);
+      const puffs = [];
+      for (let i = 0; i < 3; i++) {
+        const m = new THREE.Mesh(
+          new THREE.SphereGeometry(0.042, 10, 8),
+          new THREE.MeshBasicMaterial({ color: 0xf6f8fb, transparent: true, opacity: 0.42, depthWrite: false })
+        );
+        g.add(m);
+        puffs.push(m);
+      }
+      g.steam = t => {
+        puffs.forEach((m, i) => {
+          const ph = (t * 0.72 + i * 0.33) % 1;
+          m.position.set(Math.sin(t * 2.2 + i * 2) * 0.035 * ph, 0.25 + ph * 0.42, 0.24 + ph * 0.08);
+          const s = 0.65 + ph * 1.45;
+          m.scale.set(s, s, s);
+          m.material.opacity = (1 - ph) * 0.45;
+        });
+      };
+      return g;
+    };
+  }
+  // @end kettle
+
+  // @kit cardboardBox
+  {
+    // @doc L.cardboardBox(): weathered corrugated delivery box with open flaps for porch or storage; .at(x,z,ry,y,s)
+    L.cardboardBox = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        // inner dark cavity
+        T.box(p, 0.68, 0.42, 0.56, '#231c18', 0, 0.22, -0.02, 0, 0);
+        // outer walls
+        T.box(p, 0.74, 0.04, 0.62, '#997149', 0, 0.02, 0, 0.015, 0);
+        T.box(p, 0.04, 0.48, 0.62, '#ad8256', -0.35, 0.24, 0, 0.015, 0);
+        T.box(p, 0.04, 0.48, 0.62, '#9e764d', 0.35, 0.24, 0, 0.015, 0);
+        T.box(p, 0.74, 0.48, 0.04, '#8d6640', 0, 0.24, -0.29, 0.015, 0);
+        T.box(p, 0.74, 0.04, 0.62, '#b58b5e', 0, 0.48, 0, 0.015, 0);
+        // tape seam on top
+        T.box(p, 0.75, 0.008, 0.09, '#d6c196', 0, 0.504, 0, 0, 0);
+        // side open flaps
+        const lf = T.box(p, 0.03, 0.44, 0.24, '#b88d60', -0.43, 0.24, 0.38, 0.014, 0);
+        lf.rotation.y = -0.62;
+        const rf = T.box(p, 0.03, 0.44, 0.24, '#a67d53', 0.43, 0.24, 0.38, 0.014, 0);
+        rf.rotation.y = 0.58;
+        // damp dark rim at bottom
+        T.box(p, 0.748, 0.085, 0.628, '#664a2e', 0, 0.045, 0, 0, 0);
+        // shipping sticker
+        T.box(p, 0.16, 0.11, 0.012, '#e6dfd1', -0.374, 0.31, 0.08, 0.006, 0);
+      }, 0.45);
+    };
+  }
+  // @end cardboardBox
+
+  // @kit fernPot
+  {
+    // @doc L.fernPot(): terracotta planter filled with arching deep-green fern fronds; .at(x,z,ry,y,s)
+    L.fernPot = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.cyl(p, 0.24, 0.17, 0.32, '#b56343', 0, 0.16, 0, 0.016);
+        T.cyl(p, 0.265, 0.25, 0.065, '#c46f4c', 0, 0.32, 0, 0.016);
+        T.cyl(p, 0.22, 0.22, 0.03, '#3c2a1e', 0, 0.34, 0, 0);
+        const greens = ['#2f6b47', '#3a7d52', '#4c8f5e', '#26593b'];
+        for (let i = 0; i < 11; i++) {
+          const a = (i / 11) * Math.PI * 2 + (i % 2) * 0.18;
+          const tilt = 0.45 + (i % 3) * 0.22;
+          const len = 0.34 + (i % 2) * 0.14;
+          const holder = new THREE.Group();
+          holder.position.set(0, 0.34, 0);
+          holder.rotation.y = a;
+          const frond = T.box(holder, 0.11, 0.025, len, greens[i % 4], 0, 0.12, len * 0.48, 0.012, 0.02);
+          frond.rotation.x = -tilt;
+          const tip = T.box(holder, 0.065, 0.018, len * 0.55, greens[(i + 1) % 4], 0, 0.22 - tilt * 0.15, len * 0.92, 0.01, 0.015);
+          tip.rotation.x = -tilt + 0.32;
+          p.add(holder);
+        }
+      }, 0.28);
+    };
+  }
+  // @end fernPot
+
+  // @kit doormat
+  {
+    // @doc L.doormat(): woven coir entry mat with dark navy border trim; .at(x,z,ry,y,s)
+    L.doormat = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.box(p, 1.08, 0.026, 0.62, '#2d3344', 0, 0.013, 0, 0.012, 0.01);
+        T.box(p, 0.96, 0.032, 0.50, '#a37f53', 0, 0.016, 0, 0, 0.008);
+        for (let i = -3; i <= 3; i++) {
+          T.box(p, 0.88, 0.035, 0.012, '#7d5f3c', 0, 0.017, i * 0.062, 0, 0);
+        }
+      }, 0);
+    };
+  }
+  // @end doormat
+
+  // @kit milkCrate
+  {
+    // @doc L.milkCrate(): slate-navy utility crate with rolled newspaper; .at(x,z,ry,y,s)
+    L.milkCrate = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.box(p, 0.44, 0.34, 0.36, '#364459', 0, 0.17, 0, 0.016, 0.015);
+        for (let i = 0; i < 3; i++) {
+          T.box(p, 0.36, 0.045, 0.372, '#232c3b', 0, 0.09 + i * 0.085, 0, 0, 0);
+        }
+        const paper = T.cyl(p, 0.045, 0.045, 0.32, '#dcd5c7', -0.06, 0.36, 0.03, 0.01);
+        paper.rotation.z = 0.55;
+        paper.rotation.x = 0.25;
+        T.cyl(p, 0.09, 0.07, 0.18, '#a65e41', 0.1, 0.41, -0.04, 0.012);
+      }, 0.28);
+    };
+  }
+  // @end milkCrate
+
+  // @kit waterCan
+  {
+    // @doc L.waterCan(): muted sage metal garden watering can; .at(x,z,ry,y,s)
+    L.waterCan = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.cyl(p, 0.12, 0.135, 0.26, '#5f7f6b', 0, 0.13, 0, 0.015);
+        const spout = T.cyl(p, 0.018, 0.032, 0.28, '#5f7f6b', 0, 0.18, 0.18, 0.012);
+        spout.rotation.x = 0.88;
+        const rose = T.cyl(p, 0.042, 0.022, 0.04, '#b8a06a', 0, 0.275, 0.285, 0.012);
+        rose.rotation.x = 0.88;
+        const h = T.torus(p, 0.11, 0.016, '#486151', 0, 0.15, -0.11, 0.01);
+        h.rotation.y = Math.PI / 2;
+      }, 0.2);
+    };
+  }
+  // @end waterCan
+
+  // @kit trashBin
+  {
+    // @doc L.trashBin(): matte charcoal wheeled outdoor bin with ribbed lid; .at(x,z,ry,y,s)
+    L.trashBin = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.box(p, 0.62, 0.88, 0.62, '#3a414d', 0, 0.48, 0, 0.018, 0.03);
+        T.box(p, 0.66, 0.09, 0.66, '#2a303a', 0, 0.94, 0, 0.018, 0.025);
+        T.box(p, 0.46, 0.035, 0.06, '#525b6b', 0, 0.99, -0.05, 0.01, 0);
+        T.cyl(p, 0.11, 0.11, 0.07, '#1d2129', -0.32, 0.11, -0.22, 0.012).rotation.z = Math.PI / 2;
+        T.cyl(p, 0.11, 0.11, 0.07, '#1d2129', 0.32, 0.11, -0.22, 0.012).rotation.z = Math.PI / 2;
+      }, 0.38);
+    };
+  }
+  // @end trashBin
+
+  // @kit ceramicDish
+  {
+    // @doc L.ceramicDish(): shallow glazed cream catch-all dish for keys or trinkets; .at(x,z,ry,y,s)
+    L.ceramicDish = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.cyl(p, 0.24, 0.16, 0.048, '#e6dfd1', 0, 0.024, 0, 0.014);
+        T.cyl(p, 0.20, 0.15, 0.038, '#536e82', 0, 0.036, 0, 0);
+        T.torus(p, 0.23, 0.012, '#c89b60', 0, 0.048, 0, 0.008).rotation.x = Math.PI / 2;
+      }, 0.22);
+    };
+  }
+  // @end ceramicDish
+
+  // @kit towelFold
+  {
+    // @doc L.towelFold(): folded warm cream linen towel with woven stripe trim; .at(x,z,ry,y,s)
+    L.towelFold = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        T.box(p, 0.88, 0.06, 0.68, '#ddd4c3', 0, 0.03, 0, 0.015, 0.025);
+        T.box(p, 0.89, 0.022, 0.09, '#b85c48', 0, 0.035, 0.2, 0, 0);
+        T.box(p, 0.89, 0.022, 0.04, '#3e5369', 0, 0.035, 0.12, 0, 0);
+      }, 0.3);
+    };
+  }
+  // @end towelFold
+
+  // @kit stickyNote
+  {
+    // @doc L.stickyNote(): warm cream reminder note card with minimal key icon doodle; .at(x,z,ry,y,s)
+    L.stickyNote = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        const c = T.card(p, 0.24, 0.24, 128, 128, (ctx, w, h) => {
+          ctx.fillStyle = '#f2da83';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#dec05c';
+          ctx.fillRect(0, 0, w, 18);
+          ctx.strokeStyle = '#22185c';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(46, 56, 16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(60, 68);
+          ctx.lineTo(96, 98);
+          ctx.moveTo(80, 85);
+          ctx.lineTo(72, 95);
+          ctx.moveTo(90, 93);
+          ctx.lineTo(82, 103);
+          ctx.stroke();
+        }, 0, 0.008, 0);
+        c.rotation.x = -Math.PI / 2;
+      }, 0);
+    };
+  }
+  // @end stickyNote
+
+  // @kit lightBeam
+  {
+    // @doc L.lightBeam(): soft translucent warm flashlight cone pointing along +z from origin; .at(x,z,ry,y,s)
+    L.lightBeam = () => {
+      const T = L.tools;
+      return T.prop(p => {
+        const geo = new THREE.ConeGeometry(0.95, 3.0, 20, 1, true);
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0xffeeb0,
+          transparent: true,
+          opacity: 0.2,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const cone = new THREE.Mesh(geo, mat);
+        cone.rotation.x = Math.PI / 2;
+        cone.position.set(0, 0, 1.5);
+        p.add(cone);
+        const core = new THREE.Mesh(
+          new THREE.ConeGeometry(0.45, 2.75, 16, 1, true),
+          new THREE.MeshBasicMaterial({
+            color: 0xfff7d6,
+            transparent: true,
+            opacity: 0.16,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          })
+        );
+        core.rotation.x = Math.PI / 2;
+        core.position.set(0, 0, 1.4);
+        p.add(core);
+      }, 0);
+    };
+  }
+  // @end lightBeam
+
   return L;
 };

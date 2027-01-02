@@ -191,4 +191,17 @@ The hero is an adult (about 20); the fear can come from when "you" were a child.
 - const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + animated scrolling thumb, picture-only) <!-- kit:phoneInsert -->
 - L.weather(set): returns w(t,{cloud,rain,hail,fog,flash,sun,x,z}) for outdoor sets; values 0 to 1; call every frame. <!-- kit:weather -->
 - L.easel(color): wooden easel with a painting; use .at(x,z,ry). <!-- kit:easel -->
+- L.keyRing(): brass house key ring with dark navy leather fob; use .at(x,z,ry,y,s) or holdProp <!-- kit:keyRing -->
+- L.croissant(): flaky golden crescent pastry; use .at(x,z,ry,y,s) or holdProp <!-- kit:croissant -->
+- L.kettle(): brushed steel stovetop kettle with walnut handle and subtle steam; call .steam(t) each frame <!-- kit:kettle -->
+- L.cardboardBox(): weathered corrugated delivery box with open flaps for porch or storage; .at(x,z,ry,y,s) <!-- kit:cardboardBox -->
+- L.fernPot(): terracotta planter filled with arching deep-green fern fronds; .at(x,z,ry,y,s) <!-- kit:fernPot -->
+- L.doormat(): woven coir entry mat with dark navy border trim; .at(x,z,ry,y,s) <!-- kit:doormat -->
+- L.milkCrate(): slate-navy utility crate with rolled newspaper; .at(x,z,ry,y,s) <!-- kit:milkCrate -->
+- L.waterCan(): muted sage metal garden watering can; .at(x,z,ry,y,s) <!-- kit:waterCan -->
+- L.trashBin(): matte charcoal wheeled outdoor bin with ribbed lid; .at(x,z,ry,y,s) <!-- kit:trashBin -->
+- L.ceramicDish(): shallow glazed cream catch-all dish for keys or trinkets; .at(x,z,ry,y,s) <!-- kit:ceramicDish -->
+- L.towelFold(): folded warm cream linen towel with woven stripe trim; .at(x,z,ry,y,s) <!-- kit:towelFold -->
+- L.stickyNote(): warm cream reminder note card with minimal key icon doodle; .at(x,z,ry,y,s) <!-- kit:stickyNote -->
+- L.lightBeam(): soft translucent warm flashlight cone pointing along +z from origin; .at(x,z,ry,y,s) <!-- kit:lightBeam -->
 <!-- kit:end -->
