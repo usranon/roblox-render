@@ -1,144 +1,52 @@
 {
-  "title": "Under the Bed",
+  "title": "The Dark Porch Rule",
   "language": "en",
   "script": [
-    [
-      "N",
-      "You are twenty, and you still jump into bed."
-    ],
-    [
-      "N",
-      "Because something lives under it."
-    ],
-    [
-      "N",
-      "There is only one rule."
-    ],
-    [
-      "N",
-      "Never let your foot hang over the edge."
-    ],
-    [
-      "N",
-      "Tonight one foot slips out."
-    ],
-    [
-      "N",
-      "Something touches your toe."
-    ],
-    [
-      "N",
-      "You do not scream."
-    ],
-    [
-      "N",
-      "You scream a lot."
-    ],
-    [
-      "N",
-      "Then you grab your bravest weapon."
-    ],
-    [
-      "N",
-      "It is a frying pan."
-    ],
-    [
-      "N",
-      "You creep closer, knees shaking."
-    ],
-    [
-      "N",
-      "The floor creaks."
-    ],
-    [
-      "N",
-      "You kneel beside the bed."
-    ],
-    [
-      "N",
-      "Two yellow eyes stare back."
-    ],
-    [
-      "N",
-      "The eyes blink slowly."
-    ],
-    [
-      "N",
-      "Out walks a tiny orange cat."
-    ],
-    [
-      "N",
-      "It looks more scared than you."
-    ],
-    [
-      "N",
-      "So you put the pan down,"
-    ],
-    [
-      "N",
-      "and the cat jumps into your lap."
-    ],
-    [
-      "N",
-      "Then the empty space under the bed blinks."
-    ]
+    ["N", "You were seven when the dark got teeth."],
+    ["N", "Something always waited beneath the porch steps."],
+    ["N", "Now you are twenty, renting alone."],
+    ["N", "Keeping one rule you never break."],
+    ["N", "Never drop your keys after dark."],
+    ["N", "Tuesday runs late down the park path."],
+    ["N", "Wind tugs your torn grocery bag."],
+    ["N", "Your phone flashes one last percent."],
+    ["N", "Midnight greets you at the brick steps."],
+    ["N", "Cold fingers hunt inside your pocket."],
+    ["N", "Above you, the porch bulb clicks dim."],
+    ["N", "Long shadows crawl across the bricks."],
+    ["N", "Something scrapes underneath the wooden boards."],
+    ["N", "You flinch, and the brass keys slip."],
+    ["N", "They bounce straight toward the ferns."],
+    ["N", "You set the paper bag carefully down."],
+    ["N", "Every nerve screams at you to run."],
+    ["N", "Instead, you shine your phone light low."],
+    ["N", "Two bright eyes blink back at you."],
+    ["N", "Not a monster, just a wet cat."],
+    ["N", "Guarding your keys inside a box."],
+    ["N", "One warm croissant buys them back."],
+    ["N", "Soon your kitchen kettle softly hums."],
+    ["N", "And the dark finally feels small."]
   ],
   "cues": [
-    {
-      "sfx": "whoosh",
-      "word": "jump",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "tap",
-      "word": "toe",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "boing",
-      "word": "scream",
-      "nth": 1,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "clang",
-      "word": "pan",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "crack",
-      "word": "creaks",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "pop",
-      "word": "cat",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "thud",
-      "word": "lap",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "chime",
-      "word": "blinks",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    }
+    { "sfx": "rumble", "word": "teeth", "nth": 0, "delay": 0.0, "vol": 0.14 },
+    { "sfx": "crack", "word": "beneath", "nth": 0, "delay": 0.1, "vol": 0.12 },
+    { "sfx": "ding", "word": "rule", "nth": 0, "delay": 0.0, "vol": 0.14 },
+    { "sfx": "breeze", "word": "path", "nth": 0, "delay": 0.0, "vol": 0.1 },
+    { "sfx": "rush", "word": "torn", "nth": 0, "delay": 0.0, "vol": 0.12 },
+    { "sfx": "click", "word": "percent", "nth": 0, "delay": 0.0, "vol": 0.15 },
+    { "sfx": "click", "word": "clicks", "nth": 0, "delay": 0.0, "vol": 0.22 },
+    { "sfx": "hiss", "word": "dim", "nth": 0, "delay": 0.05, "vol": 0.12 },
+    { "sfx": "crack", "word": "scrapes", "nth": 0, "delay": 0.0, "vol": 0.18 },
+    { "sfx": "whoosh", "word": "flinch", "nth": 0, "delay": 0.0, "vol": 0.14 },
+    { "sfx": "clang", "word": "slip", "nth": 0, "delay": 0.0, "vol": 0.16 },
+    { "sfx": "tap", "word": "bounce", "nth": 0, "delay": 0.0, "vol": 0.18 },
+    { "sfx": "tap", "word": "bounce", "nth": 0, "delay": 0.28, "vol": 0.14 },
+    { "sfx": "thud", "word": "set", "nth": 0, "delay": 0.35, "vol": 0.14 },
+    { "sfx": "click", "word": "shine", "nth": 0, "delay": 0.0, "vol": 0.18 },
+    { "sfx": "pop", "word": "blink", "nth": 0, "delay": 0.0, "vol": 0.12 },
+    { "sfx": "chime", "word": "cat", "nth": 0, "delay": 0.0, "vol": 0.16 },
+    { "sfx": "pop", "word": "croissant", "nth": 0, "delay": 0.0, "vol": 0.14 },
+    { "sfx": "hiss", "word": "hums", "nth": 0, "delay": 0.0, "vol": 0.1 },
+    { "sfx": "chime", "word": "small", "nth": 0, "delay": 0.0, "vol": 0.14 }
   ]
 }
