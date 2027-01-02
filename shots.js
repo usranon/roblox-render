@@ -1,78 +1,63 @@
 const L = KIT(LOOK.init());
-{ // block scope: no name clashes with the engine or renderer
-const T = L.tools;
-const bed = L.bedroom(), kit = L.kitchen(), coast = L.coast(), town = L.town();
-{
-  const cv = document.createElement('canvas'); cv.width = 8; cv.height = 256;
-  const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#3fa6ff'); g.addColorStop(0.55, '#cfe6ff'); c.fillStyle = g; c.fillRect(0, 0, 8, 256);
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-  town.add(new THREE.Mesh(new THREE.SphereGeometry(140, 32, 20), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide })));
-}
-const BX = coast.userData.shops['BAKERY'].x;
-const me = L.mc();
-const baker = L.actor({ outfit: 'apron', top: '#b7643c', bottom: '#33304a', hair: 'short', hairColor: '#2b1a16' });
-const table = L.P.table('#8c5838', 2.2), chair = L.P.chair('#3c4a64'), cat = L.cat('#e08a46');
-const mk = build => T.prop(build, 0);
-const pan = mk(g => { T.cyl(g, 0.34, 0.28, 0.1, '#33344a', 0, 0.05, 0, 0.016); T.box(g, 0.1, 0.06, 0.5, '#26273a', 0, 0.08, -0.55, 0.012, 0.02); });
-const cake = mk(g => { T.cyl(g, 0.27, 0.27, 0.07, '#e7a94f', 0, 0.035, 0, 0.012); T.box(g, 0.12, 0.04, 0.12, '#fff0a8', 0, 0.09, 0, 0.008, 0.01); });
-const bowl = mk(g => { T.cyl(g, 0.32, 0.2, 0.24, '#5f86c9', 0, 0.12, 0, 0.016); T.cyl(g, 0.28, 0.28, 0.02, '#ffd75e', 0, 0.245, 0, 0); });
-const egg = mk(g => { const m = T.ball(g, 0.11, '#fff6e8', 0, 0, 0, 0.012); if (m && m.scale) m.scale.set(1, 1.25, 1); });
-const shell = mk(g => { for (const x of [-0.09, 0.08]) T.box(g, 0.12, 0.05, 0.1, '#fff6e8', x, 0, x, 0.01, 0.02); });
-const spoon = mk(g => { T.box(g, 0.05, 0.5, 0.05, '#c99a62', 0, 0.25, 0, 0.01, 0.02); T.ball(g, 0.08, '#c99a62', 0, 0, 0, 0.01); });
-const towel = mk(g => { T.box(g, 0.5, 0.36, 0.03, '#f1e6d2', 0, 0, 0, 0.012, 0.02); T.box(g, 0.5, 0.06, 0.035, '#b52831', 0, -0.1, 0, 0, 0.01); });
-const keys = mk(g => { T.torus(g, 0.1, 0.022, '#e0ac3c', 0, 0, 0, 0.008); for (const x of [-0.05, 0.06]) T.box(g, 0.04, 0.2, 0.02, '#c9ced8', x, -0.18, 0, 0.007, 0.008); });
-const plate = mk(g => { T.cyl(g, 0.38, 0.32, 0.05, '#f7f4ee', 0, 0.025, 0, 0.012); });
-const roof = mk(g => { T.box(g, 5, 0.2, 2.4, '#e9dcc6', 0, 0.1, 0, 0.016, 0.02); });
-const puffs = Array.from({ length: 6 }, () => mk(g => { T.ball(g, 0.12, '#c9c9d6', 0, 0, 0, 0); }));
+{ // block scope: no name clashes with the engine
+const T = L.tools, C = L.cam;
+const room = L.shell({ wall: '#3b3f6b', floor: '#5a4038', sky: ['#0b0e2a', '#27305c'], night: true, city: true, winX: 2.6, winW: 2 });
+const me = L.mc(), cat = L.cat('#e08a46');
+const mk = b => T.prop(b, 0);
+const bed = mk(g => {
+  T.box(g, 3.4, 0.3, 1.7, '#e9e4dc', 0, 1.0, 0, 0.02, 0.1);
+  T.box(g, 0.2, 1.7, 1.7, '#6e4a34', -1.8, 0.85, 0, 0.02, 0.05);
+  T.box(g, 0.8, 0.22, 1.2, '#ffffff', -1.15, 1.22, 0, 0.018, 0.1);
+  for (const x of [-1.6, 1.6]) for (const z of [-0.75, 0.75]) T.box(g, 0.16, 0.85, 0.16, '#6e4a34', x, 0.43, z, 0.014, 0.03);
+  T.box(g, 3.2, 0.85, 0.05, '#0d0b1e', 0, 0.43, -0.8, 0, 0);
+});
+const flap = mk(g => { T.box(g, 2.2, 0.55, 0.08, '#355070', 0, -0.25, 0, 0.016, 0.03); });
+const cover = mk(g => { T.box(g, 2.1, 0.5, 1.75, '#355070', 0, 0, 0, 0.02, 0.2); });
+const foot = mk(g => { T.box(g, 0.3, 0.55, 0.3, '#2b3160', 0, 0.35, 0, 0.018, 0.12); T.box(g, 0.28, 0.24, 0.52, '#ffffff', 0, 0, 0.12, 0.018, 0.11); });
+const eyes = mk(g => { for (const x of [-0.17, 0.17]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffe45c' })); m.position.x = x; g.add(m); T.box(g, 0.025, 0.12, 0.02, '#22185c', x, 0, 0.085, 0, 0); } });
+const pan = mk(g => { T.cyl(g, 0.36, 0.3, 0.1, '#33344a', 0, 0.62, 0, 0.018); T.box(g, 0.09, 0.55, 0.07, '#26273a', 0, 0.28, 0, 0.012, 0.02); });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-// place a prop on a hand after the pose is set
-const inHand = (p, a = me, dx = 0, dy = 0, dz = 0.12, side = 'right') => {
-  a.root.updateMatrixWorld(true);
-  const h = a.hands[side].localToWorld(V(0, 0.09, 0));
-  p.at(h.x + dx, h.z + dz, 0, h.y + dy);
-};
-const pose = (t, x, z, ry, l, r, mood, o = {}, st = {}) => {
-  me.put(x, z, ry); me.stance(st); me.gesture(t, l, r, st.walk || 0); me.face(mood, t, o);
-};
-const at = (p, l, f = 40) => L.cam.at(p, l, f);
-const close = (a, yaw, size = 1.9) => { const c = L.cam.close(a, { size, yaw, rise: 0.03 }); c.blur = 10; return c; };
-const macro = (x, y, z, blur = 10) => { const c = at([x + 0.8, y + 1.1, z + 2.2], [x, y, z], 34); c.blur = blur; return c; };
-const K = -0.95; // standing spot behind the table, clear of it
-const counter = () => table.at(0, 0, 0);
 const cl = v => Math.min(1, Math.max(0, v));
+const mix = (a, b, k) => a + (b - a) * cl(k);
+const hand = (a = me, side = 'right') => { a.root.updateMatrixWorld(true); return a.hands[side].localToWorld(V(0, 0.09, 0)); };
+const holdPan = () => { const h = hand(); pan.at(h.x, h.z + 0.1, 0, h.y - 0.15); };
+const base = () => bed.at(0, -0.4);
+const pose = (t, x, z, ry, l, r, mood, o = {}, st = {}) => { me.put(x, z, ry); me.stance(st); me.gesture(t, l, r, st.walk || 0); me.face(mood, t, o); };
+const lie = (t, mood) => { // head on the pillow, feet to the right
+  me.put(1.25, -0.4, Math.PI / 2); me.root.rotation.order = 'YXZ'; me.root.rotation.x = -Math.PI / 2; me.root.position.y = 1.62;
+  me.stance({}); me.gesture(t, 'rest', 'rest'); me.face(mood, t, {}); cover.at(0.35, -0.4, 0, 1.75);
+};
+const still = (p, l, f = 38, r = 0) => C.still(p, l, f, r);
+const push = (p, l, f = 38, n = 0.07, r = 0) => C.push(p, l, f, n, r);
+const slide = (p0, l0, p1, l1, f = 38) => C.pan(p0, l0, p1, l1, f);
+const soft = c => { c.blur = 9; return c; };
+const face = (yaw, roll = 0, p = 0) => soft(C.close(me, { yaw, size: 1.9, roll, push: p }));
+const sit = { sit: 1, seat: 1.15 };
 
-// one entry per spoken phrase: [anchor, fallback, set, action(t, u), camera]
+// [first words, fallback, action(t, u), camera]
 const S = [
- ['You wake up', 0, bed, (t, u) => { const k = cl((u - 0.7) / 0.5); pose(t, 0, -0.4 + k * 0.7, 0, 'fist', 'fist', 'grin', {}, k < 1 ? { sit: 1 - k, seat: 0.6 } : {}); }, at([2.6, 2.2, 4.4], [0, 1.6, -0.2], 42)],
- ['You march into', 0.04, kit, (t, u) => { const d = u * 1.6; counter(); pose(t, -3 + d, 1.3, Math.PI / 2, 'fist', 'fist', 'happy', {}, { walk: d }); }, at([0.5, 1.6, 6.2], [-1, 1.6, 1], 44)],
- ['You crack one', 0.08, kit, (t, u) => { counter(); bowl.at(0.25, 0, 0, 1.02); pose(t, -0.1, K, 0.15, 'rest', 'hold', 'think', { look: 0.3 }, { lean: 0.06 }); egg.at(0.25, 0, 0, u < 0.6 ? 1.85 : Math.max(1.25, 1.85 - (u - 0.6) * 2)); }, at([1.9, 2.4, 3.2], [0.1, 1.6, -0.2], 40)],
- ['Half the shell', 0.12, kit, (t, u) => { counter(); bowl.at(0.25, 0, 0, 1.02); shell.at(0.25, 0, u, Math.max(1.28, 2 - u * 1.4)); }, macro(0.25, 1.25, 0)],
- ['You fish it', 0.16, kit, (t, u) => { counter(); bowl.at(0.35, 0, 0, 1.02); pose(t, -0.15, K, 0.35, 'hips', 'point', 'smug', { tilt: -0.1 }, { lean: 0.14 }); if (u > 0.7) inHand(shell, me, 0, 0.08); else shell.at(0.35, 0, 0, 1.28); }, at([-2, 2.3, 3.2], [0.1, 1.7, -0.3], 38)],
- ['You stir like', 0.2, kit, (t, u) => { counter(); bowl.at(0.25, 0, 0, 1.02); spoon.at(0.25 + Math.cos(u * 11) * 0.12, Math.sin(u * 11) * 0.12, 0, 1.3); pose(t, -0.1, K, 0.15, 'rest', 'hold', 'grin', { tilt: Math.sin(u * 11) * 0.08 }); }, at([0.3, 2.9, 3.4], [0.1, 1.5, -0.3], 40)],
- ['You have not', 0.25, kit, t => { counter(); pose(t, -0.1, K, 0, 'rest', 'rest', 'side', { look: 0.4 }); }, close(me, 0.35)],
- ['The pan begins', 0.28, kit, (t, u) => { counter(); pan.at(0.2, 0, 0.6, 1.02); puffs.forEach((p, i) => { const k = (u * 0.8 + i / 6) % 1; p.at(0.2 + Math.sin(i * 2 + u) * 0.18, 0, 0, 1.2 + k * 1.1, 0.5 + k); }); }, macro(0.2, 1.5, 0, 8)],
- ['You wave it', 0.32, kit, (t, u) => { counter(); pan.at(0.6, 0, 0.6, 1.02); pose(t, -0.3, K, 0.3, 'hips', 'hold', 'grit', { sweat: 1 }, { lean: Math.sin(u * 12) * 0.08 }); inHand(towel, me, Math.sin(u * 12) * 0.35, 0); towel.rotation.z = Math.sin(u * 12) * 0.6; puffs.forEach((p, i) => p.at(0.7 + i * 0.25 + u * 0.5, 0, 0, 1.6 + (i % 3) * 0.3, 0.8)); }, at([2.4, 1.9, 3.6], [0, 1.8, -0.4], 42)],
- ['The batter hits', 0.37, kit, (t, u) => { counter(); pan.at(0.2, 0, 0.6, 1.02); bowl.at(0.2, -0.15, 0, 1.75 - cl(u) * 0.1); bowl.rotation.x = cl(u * 2) * 1.1; cake.at(0.2, 0, 0, 1.13, 0.2 + cl(u - 0.3) * 0.8); }, macro(0.2, 1.4, 0)],
- ['You count to', 0.42, kit, (t, u) => { counter(); pan.at(0.4, 0, 0, 1.02); cake.at(0.4, 0, 0, 1.12); pose(t, -0.45, K, 0.3, 'hips', 'think', 'think', { tilt: Math.floor(u * 3) % 2 ? 0.12 : -0.12 }); }, close(me, -0.35)],
- ['Then you flip', 0.46, kit, (t, u) => { counter(); pose(t, -0.2, K, 0.2, 'fist', 'hold', 'grit', {}, { lean: u < 0.3 ? 0.18 : -0.12 }); inHand(pan, me, 0, 0, 0.45); cake.at(0.05, -0.1, u * 9, 1.6 + Math.max(0, u - 0.25) * 3.2); cake.rotation.x = u * 9; }, at([1.8, 1.0, 4.2], [0, 2.3, -0.4], 46)],
- ['It does not', 0.5, kit, (t, u) => { counter(); pose(t, -0.2, K, 0, 'rest', 'hold', 'nervous', { tilt: -0.15 - cl(u) * 0.1, sweat: 1 }); inHand(pan, me, 0, 0, 0.45); }, at([0, 2.2, 4.6], [-0.1, 2.2, -0.6], 40)],
- ['You stare at', 0.54, kit, t => { counter(); pose(t, -0.2, K, 0, 'rest', 'rest', 'shock', { tilt: -0.25 }); }, at([0.4, 4.6, 2.2], [-0.2, 2.2, -0.9], 34)],
- ['The ceiling stares', 0.58, kit, (t, u) => { roof.at(0, -0.6, 0, 3.9); cake.at(-0.2 + Math.sin(u * 2) * 0.05, -0.4, 0, 3.78, 1.6); cake.rotation.z = Math.sin(u * 5) * 0.12; }, at([0.6, 1.9, 2.4], [-0.2, 3.7, -0.5], 34)],
- ['Your cat arrives', 0.62, kit, (t, u) => { counter(); const k = cl(u / 1.2); cat.at(1.1 - k * 0.5, 0.05, -1.57, 1.02 + Math.abs(Math.sin(k * 9)) * 0.12); pose(t, -0.6, K, 0.5, 'rest', 'rest', 'nervous', { look: 0.4 }); }, at([2.4, 2.0, 3.0], [0.2, 1.6, -0.2], 40)],
- ['You offer it', 0.67, kit, (t, u) => { counter(); cat.at(0.65, 0.05, -1.2, 1.02); pose(t, -0.25, K, 0.8, 'rest', 'hold', 'happy', {}, { lean: 0.05 + cl(u) * 0.15 }); inHand(plate, me, 0.15, 0, 0.15); }, at([-1.6, 2.2, 3.4], [0.2, 1.6, -0.2], 40)],
- ['The cat leaves', 0.71, kit, (t, u) => { counter(); cat.at(0.65 + u * 1.1, 0.05, 1.57, 1.02 + Math.abs(Math.sin(u * 9)) * 0.1); pose(t, -0.4, K, 0.7, 'rest', 'hold', 'bored'); inHand(plate, me, 0.1, 0); }, at([0.8, 1.7, 4.4], [0.4, 1.6, 0], 42)],
- ['So you grab', 0.74, kit, (t, u) => { counter(); table.at(0, 0, 0); keys.at(1.6, 1.0, 0, 1.6 + cl(u - 0.5)); pose(t, 1.5, 0.8, 0.2, 'rest', 'fist', 'grit'); if (u > 0.5) inHand(keys, me, 0, 0.1); }, at([2.8, 2.0, 4.6], [1.4, 1.8, 0.6], 38)],
- ['and walk to', 0.78, coast, (t, u) => { const d = u * 1.5; pose(t, BX - 3 + d, -11.4, Math.PI / 2, 'fist', 'fist', 'happy', {}, { walk: d }); }, at([BX - 0.6, 1.4, -8.7], [BX - 1.4, 1.8, -11.6], 52)],
- ['You buy one', 0.82, coast, (t, u) => { pose(t, BX - 1.4, -11.8, 1.1, 'rest', 'hold', 'grin'); baker.put(BX + 1.4, -11.8, -1.1); baker.stance({}); baker.gesture(t, 'rest', 'hold'); baker.face('happy', t, {}); const k = cl(u / 1.2); plate.at(BX + 0.7 - k * 1.4, -11.4, 0, 1.6); cake.at(BX + 0.7 - k * 1.4, -11.4, 0, 1.65); }, at([BX + 1.2, 2.3, -8.7], [BX, 1.75, -11.8], 52)],
- ['You carry it', 0.87, town, (t, u) => { const d = u * 1.2; pose(t, -1.5 + d, -3.4, Math.PI / 2, 'fist', 'hold', 'smug', { tilt: -0.08 }, { walk: d }); inHand(plate, me, 0.1, 0.25, 0.1); inHand(cake, me, 0.1, 0.3, 0.1); }, at([2.2, 1.0, 1.8], [-0.3, 1.9, -3.4], 44)],
- ['You sit down', 0.91, kit, (t, u) => { table.at(0, 0, 0); chair.at(-1.65, 0, Math.PI / 2); plate.at(-0.55, 0, 0, 1.02); cake.at(-0.55, 0, 0, 1.08); pose(t, -1.65, 0, Math.PI / 2, 'hold', 'hold', 'smug', { tilt: Math.sin(u * 3) * 0.08 }, { sit: 1, seat: 0.6 }); }, at([0.6, 2.2, 4.4], [-0.8, 1.6, 0], 40)],
- ['and the one', 0.95, kit, (t, u) => { table.at(0, 0, 0); chair.at(-1.65, 0, Math.PI / 2); plate.at(-0.55, 0, 0, 1.02); const hit = u > 0.8; pose(t, -1.65, 0, Math.PI / 2, 'hold', 'hold', hit ? 'shock' : 'smug', {}, { sit: 1, seat: 0.6, lean: hit ? 0.12 : 0 }); me.root.updateMatrixWorld(true); const h = me.head.getWorldPosition(V(0, 0, 0)); cake.at(h.x, h.z, 0, hit ? h.y + 0.64 : h.y + 0.64 + (0.8 - u) * 3, 1.5); }, at([0.2, 2.4, 4.6], [-1.4, 2.2, 0], 40)]
+ ['You are twenty', 0, (t, u) => { base(); const k = cl((u - 1) / 0.8), d = Math.min(u, 1) * 2.2; pose(t, 4.4 - d - k * 1.8, mix(1.1, 0.2, k), -Math.PI / 2, 'fist', 'fist', 'nervous', {}, k > 0 ? {} : { walk: d }); me.root.position.y = Math.sin(k * Math.PI) * 0.9 + k * 1.15; }, slide([3.4, 2.4, 6], [2.4, 1.7, 0.4], [0.2, 2.6, 6], [0, 1.9, 0], 44)],
+ ['Because something lives', 0.05, () => { base(); eyes.at(0.2, -0.5, 0, 0.42); }, push([0.5, 0.75, 3.8], [0.2, 0.45, -0.5], 30, 0.14)],
+ ['There is only', 0.1, t => { base(); pose(t, 0, 0.2, 0, 'rest', 'point', 'think', {}, sit); }, face(0.3)],
+ ['Never let your', 0.14, t => { base(); pose(t, 0, 0.2, 0, 'rest', 'rest', 'nervous', { look: 0.2 }, sit); }, slide([0.4, 3.2, 4.6], [0, 2.7, 0], [0.8, 1.6, 4.4], [0, 0.6, 0.6], 36)],
+ ['Tonight one foot', 0.22, (t, u) => { base(); lie(t, 'sleepy'); foot.at(0.7, 0.6, 0, mix(1.55, 0.75, u / 1.2)); }, still([0.6, 2.2, 4.8], [0.1, 1.3, 0], 38, -0.1)],
+ ['Something touches your', 0.28, (t, u) => { base(); foot.at(0.7, 0.6, 0, 0.75); eyes.at(mix(-0.3, 0.55, u / 1.1), 0.25, 0.3, 0.55); }, push([1.9, 1.1, 3.4], [0.6, 0.65, 0.4], 30, 0.12)],
+ ['You do not', 0.33, t => { base(); lie(t, 'bored'); }, still([-0.9, 4.4, 1.2], [-0.9, 1.5, -0.4], 32)],
+ ['You scream a', 0.37, (t, u) => { base(); pose(t, Math.sin(u * 40) * 0.04, 0.2, 0, 'fist', 'fist', 'shock', {}, sit); }, face(-0.2, 0.15, 0.09)],
+ ['Then you grab', 0.41, (t, u) => { base(); pose(t, 2.2, 0.7, -0.3, 'rest', 'hold', 'grit', {}, { lean: 0.1 }); if (u > 0.5) holdPan(); else pan.at(2.7, 1.2, 0, 0.2); }, slide([4.6, 2.2, 4.6], [2.7, 1.1, 1], [3.4, 2.6, 5.2], [2.2, 1.8, 0.7], 38)],
+ ['It is a', 0.47, t => { base(); pose(t, 2.2, 0.7, 0, 'hips', 'hold', 'smug'); holdPan(); }, still([2.4, 1.0, 5.2], [2.2, 1.9, 0.7], 40)],
+ ['You creep closer', 0.52, (t, u) => { base(); const d = u * 0.7; pose(t, 3.2 - d, 1.4, -Math.PI / 2, 'rest', 'hold', 'nervous', { sweat: 1 }, { walk: d }); holdPan(); }, C.follow(me, [-1, 2.1, 5.6], { lookOffset: [0, 1.5, 0], fov: 38 })],
+ ['The floor creaks', 0.57, t => { base(); pose(t, 2, 1.4, -0.8, 'rest', 'hold', 'shock', { look: -0.3 }); holdPan(); }, slide([-2.5, 0.8, 4.4], [-1.5, 0.3, 0], [2.2, 0.8, 4.6], [1.9, 0.6, 1], 36)],
+ ['You kneel beside', 0.61, (t, u) => { base(); pose(t, 1.2, 1.2, -2.5, 'rest', 'hold', 'nervous', {}, { lean: mix(0, 0.5, u) }); me.root.position.y = -mix(0, 0.45, u); holdPan(); eyes.at(0, -0.4, 0, 0.42); }, still([4.4, 2.2, 3.4], [0.4, 1.1, 0.4], 38)],
+ ['Two yellow eyes', 0.66, (t, u) => { base(); eyes.at(0, -0.3, 0, 0.42, 1 + cl(u) * 0.35); }, push([0, 0.6, 3], [0, 0.42, -0.3], 30, 0.2)],
+ ['The eyes blink', 0.71, (t, u) => { base(); if (!(u > 0.5 && u < 0.75)) eyes.at(0, -0.3, 0, 0.42, 1.35); }, still([-0.9, 0.9, 2.8], [0, 0.45, -0.3], 30)],
+ ['Out walks a', 0.75, (t, u) => { base(); cat.at(mix(0, 1.4, u / 1.5), mix(-0.4, 1.3, u / 1.5), 0.7, Math.abs(Math.sin(u * 9)) * 0.05); }, slide([-0.8, 1.3, 4.6], [0, 0.4, 0], [1.8, 1.3, 4.8], [1.4, 0.4, 1.2], 34)],
+ ['It looks more', 0.8, (t, u) => { base(); cat.at(1.4, 1.3, Math.sin(u * 30) * 0.05, 0); }, push([2, 0.9, 3.6], [1.4, 0.4, 1.3], 30, 0.1, 0.07)],
+ ['So you put', 0.84, (t, u) => { base(); cat.at(1.4, 1.3, -0.6, 0); const k = cl(u / 1.1); pose(t, 2.6, 1.2, -1.2, 'rest', 'hold', 'calm', {}, { lean: Math.sin(k * 1.57) * 0.55 }); const h = hand(); pan.at(h.x, h.z, 0, mix(h.y - 0.15, -0.55, k)); }, slide([2.8, 2.8, 5.8], [2.1, 1.6, 1.2], [2.8, 1.6, 5.4], [2.1, 0.7, 1.2], 38)],
+ ['and the cat', 0.89, (t, u) => { base(); pose(t, 0.4, 0.2, 0, 'hold', 'hold', 'happy', {}, sit); const k = cl(u / 1.1); cat.at(mix(1.8, 0.45, k), mix(1.5, 0.7, k), -0.4, mix(0, 1.45, k) + Math.sin(k * Math.PI) * 0.8); }, still([1.6, 2.4, 5.4], [0.5, 1.7, 0.3], 40)],
+ ['Then the empty', 0.94, (t, u) => { base(); cat.at(-0.9, -0.1, 0.3, 1.15); eyes.at(0.5, -0.3, 0, 0.42, cl(u / 0.8) * 1.4 + 0.01); }, slide([0.2, 2.4, 4.8], [-0.6, 1.5, -0.2], [0.6, 0.8, 3.8], [0.5, 0.45, -0.3], 34)]
 ];
 const starts = S.map(s => L.at(s[0], s[1]));
-L.film(S.map((s, i) => {
-  const t0 = i ? starts[i] : 0;
-  return { t: t0, set: s[2], act: t => s[3](t, t - t0), cams: [s[4]] };
-}), { maxShot: 60 });
+L.film(S.map((s, i) => { const t0 = i ? starts[i] : 0; return { t: t0, set: room, act: t => s[2](t, t - t0), cams: [s[3]] }; }), { maxShot: 60 });
 }
