@@ -534,5 +534,23 @@ const KIT = L => {
   }
   // @end phoneInsert
 
+  // @kit pottedPlant
+  {
+    // @doc const p = L.pottedPlant(potColor); p.at(x,z,ry,y,s): small desk plant in a pot, about 0.65 tall
+    L.pottedPlant = (pot = '#c4633f') => {
+      const T = L.tools;
+      return T.prop(g => {
+        T.cyl(g, 0.17, 0.13, 0.26, pot, 0, 0.13, 0, 0.014);
+        T.cyl(g, 0.19, 0.19, 0.05, pot, 0, 0.27, 0, 0.012);
+        T.cyl(g, 0.018, 0.022, 0.24, '#3f6b3a', 0, 0.4, 0, 0.008);
+        for (const [x, y, rz] of [[-0.11, 0.44, 0.5], [0.11, 0.5, -0.5], [0, 0.57, 0]]) {
+          const m = T.ball(g, 0.1, '#4f9a58', x, y, 0, 0.012);
+          if (m && m.scale) { m.scale.set(1, 0.55, 0.6); m.rotation.z = rz; }
+        }
+      }, 0);
+    };
+  }
+  // @end pottedPlant
+
   return L;
 };

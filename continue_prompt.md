@@ -114,4 +114,5 @@ Every `shots.js` starts with `const L = KIT(LOOK.init());`
 - L.paperBag(): kraft bakery/grocery bag with baguette and orange peeking out; use .at(x,z,ry,y,s) or holdProp with upright:true <!-- kit:paperBag -->
 - L.umbrella(color, open): adult umbrella closed or open; use .at(x,z,ry,y,s) or holdProp <!-- kit:umbrella -->
 - const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + gripping hand & swiping thumb, picture-only) <!-- kit:phoneInsert -->
+- const p = L.pottedPlant(potColor); p.at(x,z,ry,y,s): small desk plant in a pot, about 0.65 tall <!-- kit:pottedPlant -->
 <!-- kit:end -->
