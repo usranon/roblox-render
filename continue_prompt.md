@@ -128,10 +128,17 @@ The hero is an adult (about 20); the fear can come from when "you" were a child.
 - Add a small movement on the key word when it helps. Do not cut on every single word.
 
 ## Camera movement
-- Keep the engine's movement: one slow push-in per shot, from start to finish. Always pass `{ maxShot: 60 }` to `L.film`, otherwise long shots restart the push and snap back.
-- No fast zoom in and out, no added shake or swinging cameras.
-- Change the framing on each cut: wide, medium, close, insert of an object, high angle, low angle, over the shoulder.
-- `L.cam.close` size 1.85 or more. Whole heads stay in frame, with space above.
+- Choose the camera motion to fit the beat — do **not** push in on every shot:
+  - **Locked static:** comedy holds, deadpan reactions, dialogue close-ups, mirror inserts, and wide shots where characters move through the frame.
+  - **Slow push-in (gentle):** focus, tension, realization, or key object/insert close-ups (e.g. phone screen, scanner, clue).
+  - **Smooth lateral pan / sweep:** revealing a queue, room, shelf, or line of people left-to-right or right-to-left.
+  - **Vertical or short insert pan:** tilting down a tall object or panning from an object to a character's feet/hands.
+  - **Tracking / chase-follow:** gliding alongside a walking subject or travelling ahead of/behind a running subject so background depth moves past smoothly.
+  - **Subtle roll (Dutch tilt, 4–10°):** rare, only for jumps, slips, panic, or fast action.
+- No fast zoom in/out, no random handheld shake, no swinging cameras back and forth. Always pass `{ maxShot: 60 }` to `L.film` so one move plays cleanly from start to finish of each shot without snapping back.
+- Pacing: calm dialogue/reactions cut every 2–3.5 s (one shot per phrase); physical comedy or chase beats can split into faster 0.7–1.5 s insert/action cuts.
+- Change the angle and shot size on each cut: wide 3/4, medium, close, POV hands, mirror frame, high/bird's-eye angle, low floor angle, over the shoulder.
+- Keep whole heads inside the frame with space above on character/dialogue shots (`L.cam.close` size 1.85+). Tight crops are allowed only on intentional action/object inserts (feet, hands, shoes, doors, screens).
 - For close-ups of one of two characters, keep them about 2.8 apart so half a face does not creep in.
 - Check that no head, chair, counter or flying prop sits between the camera and the subject.
 
