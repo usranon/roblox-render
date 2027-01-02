@@ -36,14 +36,19 @@ The file must be named exactly `story.json`. One `script` item = one spoken phra
 - `sfx` names: click, pop, breeze, bark, tap, knock, chime, snap, crash, rumble, boing, whoosh, clang, hiss, thud, thunder, zap, boom, boom_big, siren, ricochet, glass, crack, rush, ding.
 
 ## script.md (ready to paste into Gemini TTS)
+I use Gemini 3.8 TTS, which reads the text box word for word. Anything that is not a supported tag gets spoken aloud.
+
 - The whole file is pasted as is: narration only, no title, headings, notes or scene directions.
-- Put expression tags in angle brackets before the line they apply to, for example:
+- Inline tags are **only** for pauses and human vocal sounds, in angle brackets: `<short pause>`, `<long pause>`, `<breath>`, `<heavy breath>`, `<gasp>`, `<sigh>`, `<laugh>`, `<chuckle>`, `<cough>`, `<yawn>`, `<scream>`.
+- **Never** put moods or delivery in tags: no `<warm>`, `<serious>`, `<deadpan>`, `<excited>`, `<whisper>`, `<soft pause>` or `<relieved, warm>`.
+- Never stack two tags. Keep words or punctuation between them.
+- Use punctuation, `...` and an occasional CAPITALISED word to guide the acting.
+- Delivery goes in Gemini's separate **Style** field. With the script, tell me one short Style line in your reply (for example `warm, dryly witty storyteller`), not inside `script.md`. If the mood changes a lot and I ask for it, split the script into parts with a Style line for each.
+- If I say I am on Gemini 3.1 or Cloud TTS, use square brackets instead (`[short pause]`).
 
-      <warm, dry narrator> You are twenty, and you still check behind the curtain.
-      <short pause> <quiet> There is only one rule.
-      <excited> So you run.
+Example:
 
-- Use tags such as `<warm>`, `<quiet>`, `<deadpan>`, `<excited>`, `<nervous>`, `<amused>`, `<soft pause>`, `<short pause>`, `<long pause>`. Use them where the feeling changes, not on every line.
+    You are twenty, and you still jump into bed. <short pause> There is only one rule... never let your foot hang over the edge.
 
 ## shots.js
     const L = KIT(LOOK.init());
