@@ -552,5 +552,71 @@ const KIT = L => {
   }
   // @end pottedPlant
 
+  // @kit weather
+  {
+    // @doc L.weather(set): returns w(t,{cloud,rain,hail,fog,flash,sun,x,z}) for outdoor sets; values 0 to 1; call every frame.
+    L.weather = function (set) {
+      const root = new THREE.Group(); set.add(root);
+      const h = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+      const flat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o >= 1 });
+      const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); root.add(m); return m; };
+      const rainGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.35, 4), hailGeo = new THREE.SphereGeometry(0.045, 6, 4);
+      const cloudGeo = new THREE.SphereGeometry(1, 12, 8);
+      const drops = [], ice = [], clouds = [], mist = [], bolt = [];
+      const rm = flat('#a9c4ee', 0.65), hm = flat('#f2f6ff', 1), cm = flat('#4b4f6e', 0.92), fm = flat('#cfd3e0', 0.22);
+      for (let i = 0; i < 260; i++) drops.push(add(rainGeo, rm));
+      for (let i = 0; i < 90; i++) ice.push(add(hailGeo, hm));
+      for (let i = 0; i < 22; i++) clouds.push(add(cloudGeo, cm));
+      for (let i = 0; i < 10; i++) mist.push(add(cloudGeo, fm));
+      for (let i = 0; i < 7; i++) bolt.push(add(new THREE.BoxGeometry(0.09, 0.9, 0.05), flat('#fff6c2', 1)));
+      const sunBall = add(cloudGeo, flat('#ffd76a', 1));
+      return (t, o = {}) => {
+        const { cloud = 0, rain = 0, hail = 0, fog = 0, flash = 0, sun = 0, x = 0, z = 0 } = o;
+        const fall = (list, amount, speed, k) => list.forEach((m, i) => {
+          m.visible = i < list.length * amount;
+          const y = 6 - ((t * speed + h(i, k) * 6) % 6);
+          m.position.set(x + (h(i, k + 1) - 0.5) * 12, y, z + (h(i, k + 2) - 0.5) * 8);
+        });
+        fall(drops, rain, 8, 1); fall(ice, hail, 6, 5);
+        clouds.forEach((m, i) => {
+          m.visible = i < clouds.length * cloud;
+          m.position.set(x + (h(i, 9) - 0.5) * 18 + Math.sin(t * 0.2 + i) * 0.4, 6.3 + h(i, 10) * 1.2, z - 2 - h(i, 11) * 5);
+          m.scale.set(1.6 + h(i, 12), 0.6, 1);
+        });
+        mist.forEach((m, i) => {
+          m.visible = i < mist.length * fog;
+          m.position.set(x + (h(i, 13) - 0.5) * 12 + Math.sin(t * 0.3 + i), 0.5 + h(i, 14), z - 1 - h(i, 15) * 3);
+          m.scale.set(1.8, 0.5, 0.8);
+        });
+        const on = flash > 0 && ((t * 0.8) % 1) < 0.14 * flash;
+        const bx = x + (h(Math.floor(t * 0.8), 3) - 0.5) * 7;
+        bolt.forEach((m, i) => {
+          m.visible = on;
+          m.position.set(bx + (i % 2 ? 0.22 : -0.22), 6 - i * 0.75, z - 3);
+          m.rotation.z = i % 2 ? 0.55 : -0.55;
+        });
+        sunBall.visible = sun > 0;
+        sunBall.position.set(x + 4, 5.5, z - 6); sunBall.scale.setScalar(0.7 * sun);
+      };
+    };
+  }
+  // @end weather
+
+  // @kit easel
+  {
+    // @doc L.easel(color): wooden easel with a painting; use .at(x,z,ry).
+    L.easel = function (color = '#2f5d9e') {
+      const T = L.tools;
+      return L.prop(p => {
+        [-0.42, 0.42].forEach(x => T.box(p, 0.07, 1.7, 0.07, '#8a5a34', x, 0.85, 0, 0.015));
+        T.box(p, 0.07, 1.6, 0.07, '#734a2b', 0, 0.8, -0.35, 0.01);
+        T.box(p, 1.05, 0.8, 0.07, '#f1e7d4', 0, 1.25, 0.06, 0.02);
+        T.box(p, 0.9, 0.65, 0.02, color, 0, 1.25, 0.11, 0);
+        T.box(p, 0.32, 0.36, 0.02, '#f3c96b', 0.1, 1.3, 0.13, 0.01);
+      });
+    };
+  }
+  // @end easel
+
   return L;
 };
