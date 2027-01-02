@@ -195,7 +195,7 @@ jobs:
           npx playwright install-deps chromium
       - name: Render part ${{ matrix.part }}
         run: |
-          cat engine.js kit.js shots.js > film.js
+          cat engine.js kit.js director.js shots.js > film.js
           node -e '
             const fs = require("fs");
             const { execFileSync } = require("child_process");
