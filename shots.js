@@ -88,6 +88,30 @@ L.easel = function (color = '#2f5d9e') {
   const toast = L.P.sandwich();
   const easels = ['#2f5d9e', '#a4486a', '#3f7d5c', '#c9823a'].map(c => L.easel(c));
 
+  const lady = L.actor({ outfit: 'dress', top: '#6d5a8c', shoes: '#2b2430', hair: 'bun', hairColor: '#b9b6c4', glasses: true, lashes: true });
+  const neighbor = L.actor({ outfit: 'tee', top: '#4f7a6a', bottom: '#33304a', hair: 'short', hairColor: '#2b1a16' });
+  const T = L.tools;
+  const phone = L.phone(), brolly = L.umbrella('#2b4c6f', true), deck = L.P.chair('#3f7d8c');
+  const blanket = T.prop(g => { T.box(g, 1.6, 0.55, 2.0, '#355070', 0, 0, 0, 0.02, 0.22); T.box(g, 1.62, 0.12, 0.3, '#e9e4dc', 0, 0.26, -0.9, 0.014, 0.05); }, 0);
+  const shoe = T.prop(g => { T.box(g, 0.28, 0.16, 0.5, '#d9343f', 0, 0.12, 0, 0.018, 0.07); T.box(g, 0.3, 0.07, 0.53, '#f4f1ea', 0, 0.035, 0, 0.014, 0.03); }, 0);
+  const trumpet = T.prop(g => { T.box(g, 0.08, 0.08, 0.7, '#e0ac3c', 0, 0, 0.3, 0.012, 0.03); T.cyl(g, 0.22, 0.05, 0.22, '#e0ac3c', 0, 0, 0.72, 0.012).rotation.x = Math.PI / 2; }, 0);
+  const jar = T.prop(g => {
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
+    glass.position.y = 0.5; g.add(glass);
+    T.torus(g, 0.42, 0.025, '#9ccfee', 0, 1.0, 0, 0.01).rotation.x = Math.PI / 2;
+    T.cyl(g, 0.43, 0.43, 0.05, '#9ccfee', 0, 0.02, 0, 0.012);
+  }, 0);
+  const coins = Array.from({ length: 30 }, () => T.prop(g => { T.cyl(g, 0.13, 0.13, 0.05, '#ffc83c', 0, 0, 0, 0.01); }, 0));
+  const streaks = [];
+  const frontRain = T.prop(g => {
+    const geo = new THREE.CylinderGeometry(0.01, 0.01, 0.4, 4), mat = new THREE.MeshBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: 0.55 });
+    for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(geo, mat); g.add(m); streaks.push(m); }
+  }, 0);
+  const pour = (t, x, z) => {
+    frontRain.at(x, z, 0);
+    streaks.forEach((m, i) => m.position.set(((i * 0.618) % 1 - 0.5) * 8, 5 - ((t * 9 + i * 0.77) % 5), ((i * 0.377) % 1 - 0.5) * 3));
+  };
+
   // ---------- camera helpers ----------
   const at = (p, l, f = 40) => L.cam.at(p, l, f);
   const close = (a, size = 1.85, yaw = 0.45, rise = 0) => {
@@ -220,6 +244,87 @@ L.easel = function (color = '#2f5d9e') {
       cams: () => [at([3.8, 2.4, 5.2], [-0.3, 1.2, 0], 42), close(me, 1.6, 0.4), at([-4, 0.8, 4.4], [0, 1.7, -0.5], 46),
         close(rae, 1.8, -0.45), at([0.5, 4.6, 5.6], [-0.3, 0.9, 0], 44)]
     },
+    lying: {
+      set: 'night',
+      act(t, o) {
+        nightBed.at(0, -0.4, 0, 0, 1.5);
+        me.put(0, 1.0, 0); me.root.rotation.order = 'YXZ'; me.root.rotation.x = -Math.PI / 2; me.root.position.y = 1.0;
+        me.stance({}); me.gesture(t, 'rest', 'rest'); me.face(o.m || 'nervous', t, { sweat: o.sweat });
+        blanket.at(0, 0.2, 0, 1.15);
+      },
+      cams: () => [at([2.4, 4.4, 2.4], [0, 1.1, -0.7], 40), at([0.2, 4.6, 0.3], [0, 1.2, -1.2], 34), at([-2.8, 3.2, 1.6], [0, 1.1, -0.8], 40)]
+    },
+    ring: {
+      set: 'bed',
+      act(t) { const j = Math.sin(t * 40) * 0.05; table.at(0, 1.4, 0); phone.at(j, 1.4, j * 3, 1.03, 2); },
+      cams: () => [at([0.4, 2.4, 3.6], [0, 1.4, 1.4], 30)]
+    },
+    jar: {
+      set: 'night',
+      act(t, o, u) {
+        table.at(0, 1, 0); jar.at(0, 1, 0, 1.02);
+        const n = Math.min(coins.length, Math.floor(o.from + u * o.rate));
+        for (let i = 0; i < n; i++) coins[i].at((i % 3 - 1) * 0.22, 1 + ((i * 7) % 3 - 1) * 0.08, 0, 1.08 + Math.floor(i / 3) * 0.085);
+        if (o.drop && n < coins.length) coins[n].at(0, 1, 0, 2.6 - ((u * o.rate) % 1) * 1.2);
+        if (o.broken) for (let i = 0; i < coins.length; i++) { const a = i * 2.4, r = Math.min(1.5, u * (1 + (i % 4) * 0.4)); coins[i].at(Math.cos(a) * r, 1 + Math.sin(a) * r, 0, 1.1 + Math.max(0, u * 2 - u * u * 2.4)); }
+      },
+      cams: () => [at([0.6, 2.1, 4.0], [0, 1.55, 1], 34), at([-1.2, 2.6, 3.4], [0, 1.45, 1], 34)]
+    },
+    trumpet: {
+      set: 'town',
+      act(t, o) {
+        neighbor.put(0.9, -3.6, -0.5); neighbor.stance({}); neighbor.gesture(t, 'sip', 'sip'); neighbor.face('calm', t, {});
+        trumpet.at(0.75, -3.15, -0.5, 2.15);
+        me.put(-1.0, -3.4, 0.6); me.stance({}); me.gesture(t, 'rest', 'rest'); me.face('grin', t, {});
+        W.town(t, { z: -3.5, sun: 1 });
+      },
+      cams: () => [at([2.4, 2.4, 2.0], [0, 1.8, -3.5], 44)]
+    },
+    wind: {
+      set: 'coast',
+      act(t, o, u) {
+        easels.forEach((e, i) => { e.at(-3 + i * 2, -0.4, 0); e.rotation.z = Math.sin(t * 7 + i) * 0.18; });
+        brolly.at(-3 + u * 2.4, 0.6, 0, 1 + u * 0.8); brolly.rotation.z = u * 4;
+        deck.at(2.5 - u * 1.8, 1.4, u * 3, Math.abs(Math.sin(u * 5)) * 0.5); deck.rotation.z = u * 3;
+        W.coast(t, o.w); pour(t, 0, 2);
+      },
+      cams: () => [at([0.5, 1.2, 6.5], [0, 2.0, 0], 46)]
+    },
+    grab: {
+      set: 'coast',
+      act(t, o) {
+        easels[0].at(0, 0, 0); easels[0].rotation.z = Math.sin(t * 8) * 0.07;
+        rae.put(0.95, 0, -Math.PI / 2); rae.stance({ lean: 0.15 }); rae.gesture(t, 'reach', 'reach'); rae.face(o.rm || 'grit', t, {});
+        if (o.both) { me.put(-0.95, 0, Math.PI / 2); me.stance({ lean: 0.15 }); me.gesture(t, 'reach', 'reach'); me.face(o.m || 'grit', t, { sweat: 1 }); }
+        W.coast(t, o.w); pour(t, 0, 1.5);
+      },
+      cams: () => [at([0.4, 1.8, 5.2], [0, 1.6, 0], 40), at([1.8, 2.6, 4.2], [0, 1.6, 0], 40)]
+    },
+    crawl: {
+      set: 'coast',
+      act(t, o, u) {
+        easels[0].at(1.8, 0, 0); rae.put(2.7, 0, -Math.PI / 2); rae.stance({}); rae.gesture(t, 'reach', 'reach'); rae.face('grit', t, {});
+        me.put(-2.2 + u * 0.4, 0.6, Math.PI / 2); me.root.rotation.order = 'YXZ'; me.root.rotation.x = 1.2; me.root.position.y = 0.3;
+        me.stance({ walk: u * 0.8 }); me.gesture(t, 'reach', 'reach'); me.face('grit', t, { sweat: 1 });
+        W.coast(t, o.w); pour(t, 0, 1.5);
+      },
+      cams: () => [at([0.3, 1.0, 5.6], [0, 1.1, 0.4], 42)]
+    },
+    shoe: {
+      set: 'coast',
+      act(t, o, u) { shoe.at(-1 + u * 0.7, 1.5, 1.2 + u, 0, 1.4); W.coast(t, o.w); pour(t, 0, 1.5); },
+      cams: () => [at([0.6, 1.5, 4.6], [-0.2, 0.3, 1.5], 30)]
+    },
+    lady: {
+      set: 'coast',
+      act(t, o) {
+        easels[0].at(0, 0, 0);
+        lady.put(-1.2, 0.5, 0.9); lady.stance({}); lady.gesture(t, 'rest', o.g || 'think'); lady.face('calm', t, {});
+        rae.put(1.3, 0.1, -0.5); rae.stance({}); rae.gesture(t, 'rest', 'rest'); rae.face('happy', t, {});
+        W.coast(t, o.w);
+      },
+      cams: () => [at([1.4, 2.2, 5.4], [0, 1.6, 0], 42), at([-2.8, 2.3, 4.0], [0, 1.5, 0], 42)]
+    },
     park: {
       set: 'park',
       act(t, o) {
@@ -237,16 +342,33 @@ L.easel = function (color = '#2f5d9e') {
   const SOFT = { cloud: 0.6, rain: 0.5 };
   const SUN = { sun: 1 };
   const SCENES = [
+    ['A soft smile brings sun', 0.0935, 'town', { m: 'happy', w: SUN }],
+    ['A real laugh', 0.0958, 'town', { m: 'grin', w: SUN }],
+    ['Boredom gives you', 0.1012, 'town', { m: 'bored', w: { cloud: 1 } }],
+    ['Worry brings fog', 0.1075, 'town', { m: 'nervous', w: { fog: 1 } }],
+    ['Embarrassment', 0.1089, 'town', { m: 'side', w: { cloud: 0.8, hail: 0.5 } }],
+    ['Anger brings thunder', 0.1125, 'town', { m: 'angry', w: STORM }],
+    ['Then your phone rings', 0.1165, 'ring', {}],
+    ['It is your mother', 0.1183, 'bed', { m: 'nervous', g: 'rest' }],
+    ['like a coin dropped', 0.3519, 'jar', { from: 3, rate: 1, drop: 1 }],
+    ['You smile when your neighbor', 0.3374, 'trumpet', {}],
+    ['By Wednesday the jar', 0.4070, 'jar', { from: 24, rate: 1, drop: 1 }],
+    ['You can feel it when you climb', 0.4115, 'town', { walk: 1, m: 'nervous', w: { cloud: 0.2, sun: 1 } }],
+    ['A woman with silver glasses', 0.4842, 'lady', { w: SUN }],
+    ['The jar breaks', 0.5303, 'jar', { from: 0, rate: 0, broken: 1 }],
+    ['It does not start with rain', 0.5316, 'show', { m: 'shock', rm: 'shock', w: { cloud: 1 } }],
+    ['The wind takes an umbrella', 0.5533, 'wind', { w: STORM }],
+    ['And Rae does not run', 0.5646, 'grab', { w: STORM }],
+    ['So you crawl', 0.6296, 'crawl', { w: STORM }],
+    ['and you lose one shoe', 0.6373, 'shoe', { w: STORM }],
+    ['You reach the easel', 0.6409, 'grab', { both: 1, w: STORM }],
+    ['The silver glasses woman', 0.7236, 'lady', { g: 'hold', w: { cloud: 0.4, rain: 0.15 } }],
     ['The monster outside your window', 0.0000, 'storm', {}],
-    ['You are twenty years old', 0.0050, 'night', {}],
+    ['You are twenty years old', 0.0050, 'lying', {}],
     ['when you were sure', 0.0348, 'memory', {}],
-    ['Tonight you try something new', 0.0479, 'night', { m: 'sleepy' }],
-    ['You stare at the ceiling', 0.0614, 'night', { m: 'side', g: 'think' }],
+    ['Tonight you try something new', 0.0479, 'lying', { m: 'sleepy' }],
+    ['You stare at the ceiling', 0.0614, 'lying', { m: 'side', g: 'think' }],
     ['By sunrise you have done', 0.0790, 'bed', { m: 'think' }],
-    ['A soft smile brings sun', 0.0935, 'bed', { m: 'happy' }],
-    ['Boredom gives you', 0.1012, 'bed', { m: 'bored' }],
-    ['Anger brings thunder', 0.1125, 'bed', { m: 'angry' }],
-    ['Then your phone rings', 0.1165, 'bed', { m: 'nervous', g: 'rest' }],
     ['Your mother lives across town', 0.1369, 'porch', {}],
     ['In the kitchen she sets down', 0.1626, 'kitchen', { who: 'mum' }],
     ['there is only one rule', 0.1694, 'kitchen', { who: 'mum', mm: 'calm', g2: 'point' }],
@@ -265,7 +387,6 @@ L.easel = function (color = '#2f5d9e') {
     ['Then there is Rae', 0.3550, 'stall', { rm: 'happy', who: 'rae' }],
     ['She hands you a coffee', 0.3826, 'stall', { who: 'rae' }],
     ['So you give her your biggest smile', 0.4020, 'stall', { m: 'grin', who: 'me' }],
-    ['By Wednesday the jar', 0.4070, 'town', { walk: 1, m: 'nervous', w: { cloud: 0.2, sun: 1 } }],
     ['Old Mrs', 0.4151, 'bakery', { m: 'grin' }],
     ['On Thursday night', 0.4318, 'night', { m: 'grin', g2: 'hold' }],
     ['Then she says that is wonderful', 0.4485, 'memory', { g: 'hold' }],
@@ -273,7 +394,6 @@ L.easel = function (color = '#2f5d9e') {
     ['Saturday arrives golden', 0.4720, 'show', { m: 'happy', w: SUN }],
     ['Dorsey appears at your shoulder', 0.4991, 'show', { boss: 1, m: 'shock', sweat: 1, w: SUN }],
     ['You mind enormously', 0.5126, 'show', { boss: 1, m: 'grit', sweat: 1, w: { cloud: 0.3, sun: 0.6 } }],
-    ['The jar breaks', 0.5303, 'show', { m: 'shock', rm: 'shock', w: { cloud: 1 } }],
     ['Then the first bolt comes down', 0.5425, 'show', { m: 'shock', rm: 'shock', storm: 1, w: STORM }],
     ['You know exactly what would stop', 0.5745, 'show', { m: 'grin', rm: 'nervous', storm: 1, sweat: 1, w: STORM }],
     ['Here is the truth about you', 0.6003, 'show', { m: 'nervous', rm: 'grit', storm: 1, down: 1, sweat: 1, w: STORM }],
@@ -281,7 +401,6 @@ L.easel = function (color = '#2f5d9e') {
     ['It is such an easy question', 0.6518, 'show', { m: 'nervous', rm: 'nervous', storm: 1, mx: -0.4, mz: 0.4, w: STORM }],
     ['You say no', 0.6626, 'show', { m: 'sad', rm: 'shock', storm: 1, mx: -0.4, mz: 0.4, w: STORM }],
     ['And the sky lets go', 0.6888, 'show', { m: 'sad', rm: 'calm', mx: -0.5, mz: 0.4, w: SOFT }],
-    ['The silver glasses woman', 0.7236, 'show', { m: 'calm', mx: -0.5, mz: 0.4, w: { cloud: 0.4, rain: 0.15 } }],
     ['Dorsey asks about Sunday', 0.7353, 'show', { boss: 1, m: 'bored', w: { cloud: 0.5 } }],
     ['By evening it is over', 0.7498, 'park', { m: 'calm', w: {} }],
     ['So why can you still hear thunder', 0.7687, 'park', { m: 'shock', w: {} }],
@@ -307,6 +426,7 @@ L.easel = function (color = '#2f5d9e') {
 
   // ---------- build cuts of about 2.6 s ----------
   const END = typeof AUDIO_DUR !== 'undefined' ? AUDIO_DUR + 1.0 : 915;
+  SCENES.sort((p, q) => p[1] - q[1]);
   const starts = SCENES.map(([a, f]) => L.at(a, f));
   const shots = [], used = {};
   SCENES.forEach(([a, f, name, opts], i) => {
