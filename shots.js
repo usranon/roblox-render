@@ -1,4 +1,5 @@
 const L = KIT(LOOK.init());
+{ // block scope: no name clashes with the engine or renderer
 const T = L.tools;
 const bed = L.bedroom(), kit = L.kitchen(), coast = L.coast(), town = L.town();
 {
@@ -74,3 +75,4 @@ L.film(S.map((s, i) => {
   const t0 = i ? starts[i] : 0;
   return { t: t0, set: s[2], act: t => s[3](t, t - t0), cams: [s[4]] };
 }), { maxShot: 60 });
+}
