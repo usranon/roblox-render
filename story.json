@@ -1,29 +1,123 @@
 {
-  "title": "The Honest Phone",
+  "title": "Plant Person",
   "language": "en",
   "script": [
-    ["N", "Late at night, you sit at your desk,"],
-    ["N", "scrolling your phone with a deadpan face."],
-    ["N", "Suddenly, your screen freezes."],
-    ["N", "A tiny smiling icon blinks back at you."],
-    ["N", "You try a fake grin."],
-    ["N", "Still locked."],
-    ["N", "You tell your cat a terrible joke."],
-    ["N", "It falls asleep."],
-    ["N", "Then you burst out laughing at yourself."],
-    ["N", "Outside, your neighbor sees you grinning at a blank wall."],
-    ["N", "Honestly, you didn't even need the phone anymore."]
+    [
+      "N",
+      "You decide you are finally a plant person."
+    ],
+    [
+      "N",
+      "At the flower shop,"
+    ],
+    [
+      "N",
+      "you pick the smallest one, just to be safe."
+    ],
+    [
+      "N",
+      "You carry it home like a newborn."
+    ],
+    [
+      "N",
+      "You give it the best window."
+    ],
+    [
+      "N",
+      "By lunch, it has a name, a blanket,"
+    ],
+    [
+      "N",
+      "and a nap schedule."
+    ],
+    [
+      "N",
+      "The next morning,"
+    ],
+    [
+      "N",
+      "there is one new leaf."
+    ],
+    [
+      "N",
+      "You call your neighbor over."
+    ],
+    [
+      "N",
+      "She owns forty plants."
+    ],
+    [
+      "N",
+      "She is not impressed."
+    ],
+    [
+      "N",
+      "You absolutely are."
+    ]
   ],
   "cues": [
-    { "sfx": "click", "word": "desk", "nth": 0, "delay": 0.0, "vol": 0.14 },
-    { "sfx": "zap", "word": "freezes", "nth": 0, "delay": 0.0, "vol": 0.18 },
-    { "sfx": "chime", "word": "blinks", "nth": 0, "delay": 0.0, "vol": 0.18 },
-    { "sfx": "boing", "word": "grin", "nth": 0, "delay": 0.0, "vol": 0.16 },
-    { "sfx": "thud", "word": "locked", "nth": 0, "delay": 0.0, "vol": 0.18 },
-    { "sfx": "whoosh", "word": "joke", "nth": 0, "delay": 0.0, "vol": 0.14 },
-    { "sfx": "boing", "word": "asleep", "nth": 0, "delay": 0.0, "vol": 0.16 },
-    { "sfx": "pop", "word": "laughing", "nth": 0, "delay": 0.0, "vol": 0.18 },
-    { "sfx": "breeze", "word": "Outside", "nth": 0, "delay": 0.0, "vol": 0.14 },
-    { "sfx": "chime", "word": "anymore", "nth": 0, "delay": 0.0, "vol": 0.2 }
+    {
+      "sfx": "pop",
+      "word": "person",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.16
+    },
+    {
+      "sfx": "chime",
+      "word": "smallest",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.14
+    },
+    {
+      "sfx": "breeze",
+      "word": "home",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.12
+    },
+    {
+      "sfx": "tap",
+      "word": "window",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.18
+    },
+    {
+      "sfx": "pop",
+      "word": "blanket",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.16
+    },
+    {
+      "sfx": "ding",
+      "word": "leaf",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.2
+    },
+    {
+      "sfx": "knock",
+      "word": "neighbor",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.18
+    },
+    {
+      "sfx": "thud",
+      "word": "impressed",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.16
+    },
+    {
+      "sfx": "chime",
+      "word": "absolutely",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.2
+    }
   ]
 }
