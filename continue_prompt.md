@@ -195,7 +195,7 @@ The hero is an adult (about 20); the fear can come from when "you" were a child.
 - L.croissant(): flaky golden crescent pastry; use .at(x,z,ry,y,s) or holdProp <!-- kit:croissant -->
 - L.kettle(): brushed steel stovetop kettle with walnut handle and subtle steam; call .steam(t) each frame <!-- kit:kettle -->
 - L.cardboardBox(): weathered corrugated delivery box with open flaps for porch or storage; .at(x,z,ry,y,s) <!-- kit:cardboardBox -->
-- L.fernPot(): terracotta planter filled with arching deep-green fern fronds; .at(x,z,ry,y,s) <!-- kit:fernPot -->
+- L.fernPot(): terracotta planter filled with soft arching deep-green fern fronds; .at(x,z,ry,y,s) <!-- kit:fernPot -->
 - L.doormat(): woven coir entry mat with dark navy border trim; .at(x,z,ry,y,s) <!-- kit:doormat -->
 - L.milkCrate(): slate-navy utility crate with rolled newspaper; .at(x,z,ry,y,s) <!-- kit:milkCrate -->
 - L.waterCan(): muted sage metal garden watering can; .at(x,z,ry,y,s) <!-- kit:waterCan -->

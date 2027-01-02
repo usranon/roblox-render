@@ -713,24 +713,18 @@ const KIT = L => {
     L.cardboardBox = () => {
       const T = L.tools;
       return T.prop(p => {
-        // inner dark cavity
         T.box(p, 0.68, 0.42, 0.56, '#231c18', 0, 0.22, -0.02, 0, 0);
-        // outer walls
         T.box(p, 0.74, 0.04, 0.62, '#997149', 0, 0.02, 0, 0.015, 0);
         T.box(p, 0.04, 0.48, 0.62, '#ad8256', -0.35, 0.24, 0, 0.015, 0);
         T.box(p, 0.04, 0.48, 0.62, '#9e764d', 0.35, 0.24, 0, 0.015, 0);
         T.box(p, 0.74, 0.48, 0.04, '#8d6640', 0, 0.24, -0.29, 0.015, 0);
         T.box(p, 0.74, 0.04, 0.62, '#b58b5e', 0, 0.48, 0, 0.015, 0);
-        // tape seam on top
         T.box(p, 0.75, 0.008, 0.09, '#d6c196', 0, 0.504, 0, 0, 0);
-        // side open flaps
         const lf = T.box(p, 0.03, 0.44, 0.24, '#b88d60', -0.43, 0.24, 0.38, 0.014, 0);
         lf.rotation.y = -0.62;
         const rf = T.box(p, 0.03, 0.44, 0.24, '#a67d53', 0.43, 0.24, 0.38, 0.014, 0);
         rf.rotation.y = 0.58;
-        // damp dark rim at bottom
         T.box(p, 0.748, 0.085, 0.628, '#664a2e', 0, 0.045, 0, 0, 0);
-        // shipping sticker
         T.box(p, 0.16, 0.11, 0.012, '#e6dfd1', -0.374, 0.31, 0.08, 0.006, 0);
       }, 0.45);
     };
@@ -739,28 +733,28 @@ const KIT = L => {
 
   // @kit fernPot
   {
-    // @doc L.fernPot(): terracotta planter filled with arching deep-green fern fronds; .at(x,z,ry,y,s)
+    // @doc L.fernPot(): terracotta planter filled with soft arching deep-green fern fronds; .at(x,z,ry,y,s)
     L.fernPot = () => {
       const T = L.tools;
       return T.prop(p => {
-        T.cyl(p, 0.24, 0.17, 0.32, '#b56343', 0, 0.16, 0, 0.016);
-        T.cyl(p, 0.265, 0.25, 0.065, '#c46f4c', 0, 0.32, 0, 0.016);
-        T.cyl(p, 0.22, 0.22, 0.03, '#3c2a1e', 0, 0.34, 0, 0);
+        T.cyl(p, 0.22, 0.15, 0.29, '#b56343', 0, 0.145, 0, 0.012);
+        T.cyl(p, 0.245, 0.23, 0.055, '#c46f4c', 0, 0.29, 0, 0.012);
+        T.cyl(p, 0.20, 0.20, 0.025, '#3c2a1e', 0, 0.305, 0, 0);
         const greens = ['#2f6b47', '#3a7d52', '#4c8f5e', '#26593b'];
-        for (let i = 0; i < 11; i++) {
-          const a = (i / 11) * Math.PI * 2 + (i % 2) * 0.18;
-          const tilt = 0.45 + (i % 3) * 0.22;
-          const len = 0.34 + (i % 2) * 0.14;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + (i % 2) * 0.2;
           const holder = new THREE.Group();
-          holder.position.set(0, 0.34, 0);
+          holder.position.set(0, 0.31, 0);
           holder.rotation.y = a;
-          const frond = T.box(holder, 0.11, 0.025, len, greens[i % 4], 0, 0.12, len * 0.48, 0.012, 0.02);
-          frond.rotation.x = -tilt;
-          const tip = T.box(holder, 0.065, 0.018, len * 0.55, greens[(i + 1) % 4], 0, 0.22 - tilt * 0.15, len * 0.92, 0.01, 0.015);
-          tip.rotation.x = -tilt + 0.32;
+          const stem = T.ball(holder, 0.09, greens[i % 4], 0, 0.14, 0.18, 0.006);
+          stem.scale.set(0.62, 0.22, 2.2);
+          stem.rotation.x = -0.38 - (i % 3) * 0.12;
+          const tip = T.ball(holder, 0.072, greens[(i + 1) % 4], 0, 0.22, 0.34, 0.005);
+          tip.scale.set(0.55, 0.18, 1.85);
+          tip.rotation.x = 0.15 + (i % 2) * 0.14;
           p.add(holder);
         }
-      }, 0.28);
+      }, 0.25);
     };
   }
   // @end fernPot
@@ -899,30 +893,30 @@ const KIT = L => {
     L.lightBeam = () => {
       const T = L.tools;
       return T.prop(p => {
-        const geo = new THREE.ConeGeometry(0.95, 3.0, 20, 1, true);
+        const geo = new THREE.ConeGeometry(0.85, 2.8, 20, 1, true);
         const mat = new THREE.MeshBasicMaterial({
           color: 0xffeeb0,
           transparent: true,
-          opacity: 0.2,
+          opacity: 0.16,
           depthWrite: false,
           side: THREE.DoubleSide
         });
         const cone = new THREE.Mesh(geo, mat);
-        cone.rotation.x = Math.PI / 2;
-        cone.position.set(0, 0, 1.5);
+        cone.rotation.x = -Math.PI / 2; // tip at z=0, wide mouth at +z
+        cone.position.set(0, 0, 1.4);
         p.add(cone);
         const core = new THREE.Mesh(
-          new THREE.ConeGeometry(0.45, 2.75, 16, 1, true),
+          new THREE.ConeGeometry(0.38, 2.6, 16, 1, true),
           new THREE.MeshBasicMaterial({
             color: 0xfff7d6,
             transparent: true,
-            opacity: 0.16,
+            opacity: 0.14,
             depthWrite: false,
             side: THREE.DoubleSide
           })
         );
-        core.rotation.x = Math.PI / 2;
-        core.position.set(0, 0, 1.4);
+        core.rotation.x = -Math.PI / 2;
+        core.position.set(0, 0, 1.3);
         p.add(core);
       }, 0);
     };
