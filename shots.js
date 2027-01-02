@@ -1,4 +1,5 @@
 const L = KIT(LOOK.init());
+const D = DIRECTOR(L);
 {
   const T = L.tools;
 
@@ -90,52 +91,46 @@ const L = KIT(LOOK.init());
   L.cardboardBox = () => {
     const T = L.tools;
     return T.prop(p => {
-      // inner dark cavity
       T.box(p, 0.68, 0.42, 0.56, '#231c18', 0, 0.22, -0.02, 0, 0);
-      // outer walls
       T.box(p, 0.74, 0.04, 0.62, '#997149', 0, 0.02, 0, 0.015, 0);
       T.box(p, 0.04, 0.48, 0.62, '#ad8256', -0.35, 0.24, 0, 0.015, 0);
       T.box(p, 0.04, 0.48, 0.62, '#9e764d', 0.35, 0.24, 0, 0.015, 0);
       T.box(p, 0.74, 0.48, 0.04, '#8d6640', 0, 0.24, -0.29, 0.015, 0);
       T.box(p, 0.74, 0.04, 0.62, '#b58b5e', 0, 0.48, 0, 0.015, 0);
-      // tape seam on top
       T.box(p, 0.75, 0.008, 0.09, '#d6c196', 0, 0.504, 0, 0, 0);
-      // side open flaps
       const lf = T.box(p, 0.03, 0.44, 0.24, '#b88d60', -0.43, 0.24, 0.38, 0.014, 0);
       lf.rotation.y = -0.62;
       const rf = T.box(p, 0.03, 0.44, 0.24, '#a67d53', 0.43, 0.24, 0.38, 0.014, 0);
       rf.rotation.y = 0.58;
-      // damp dark rim at bottom
       T.box(p, 0.748, 0.085, 0.628, '#664a2e', 0, 0.045, 0, 0, 0);
-      // shipping sticker
       T.box(p, 0.16, 0.11, 0.012, '#e6dfd1', -0.374, 0.31, 0.08, 0.006, 0);
     }, 0.45);
   };
   // @end
 
   // @kit fernPot
-  // @doc L.fernPot(): terracotta planter filled with arching deep-green fern fronds; .at(x,z,ry,y,s)
+  // @doc L.fernPot(): terracotta planter filled with soft arching deep-green fern fronds; .at(x,z,ry,y,s)
   L.fernPot = () => {
     const T = L.tools;
     return T.prop(p => {
-      T.cyl(p, 0.24, 0.17, 0.32, '#b56343', 0, 0.16, 0, 0.016);
-      T.cyl(p, 0.265, 0.25, 0.065, '#c46f4c', 0, 0.32, 0, 0.016);
-      T.cyl(p, 0.22, 0.22, 0.03, '#3c2a1e', 0, 0.34, 0, 0);
+      T.cyl(p, 0.22, 0.15, 0.29, '#b56343', 0, 0.145, 0, 0.012);
+      T.cyl(p, 0.245, 0.23, 0.055, '#c46f4c', 0, 0.29, 0, 0.012);
+      T.cyl(p, 0.20, 0.20, 0.025, '#3c2a1e', 0, 0.305, 0, 0);
       const greens = ['#2f6b47', '#3a7d52', '#4c8f5e', '#26593b'];
-      for (let i = 0; i < 11; i++) {
-        const a = (i / 11) * Math.PI * 2 + (i % 2) * 0.18;
-        const tilt = 0.45 + (i % 3) * 0.22;
-        const len = 0.34 + (i % 2) * 0.14;
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + (i % 2) * 0.2;
         const holder = new THREE.Group();
-        holder.position.set(0, 0.34, 0);
+        holder.position.set(0, 0.31, 0);
         holder.rotation.y = a;
-        const frond = T.box(holder, 0.11, 0.025, len, greens[i % 4], 0, 0.12, len * 0.48, 0.012, 0.02);
-        frond.rotation.x = -tilt;
-        const tip = T.box(holder, 0.065, 0.018, len * 0.55, greens[(i + 1) % 4], 0, 0.22 - tilt * 0.15, len * 0.92, 0.01, 0.015);
-        tip.rotation.x = -tilt + 0.32;
+        const stem = T.ball(holder, 0.09, greens[i % 4], 0, 0.14, 0.18, 0.006);
+        stem.scale.set(0.62, 0.22, 2.2);
+        stem.rotation.x = -0.38 - (i % 3) * 0.12;
+        const tip = T.ball(holder, 0.072, greens[(i + 1) % 4], 0, 0.22, 0.34, 0.005);
+        tip.scale.set(0.55, 0.18, 1.85);
+        tip.rotation.x = 0.15 + (i % 2) * 0.14;
         p.add(holder);
       }
-    }, 0.28);
+    }, 0.25);
   };
   // @end
 
@@ -258,51 +253,87 @@ const L = KIT(LOOK.init());
   L.lightBeam = () => {
     const T = L.tools;
     return T.prop(p => {
-      const geo = new THREE.ConeGeometry(0.95, 3.0, 20, 1, true);
+      const geo = new THREE.ConeGeometry(0.85, 2.8, 20, 1, true);
       const mat = new THREE.MeshBasicMaterial({
         color: 0xffeeb0,
         transparent: true,
-        opacity: 0.2,
+        opacity: 0.16,
         depthWrite: false,
         side: THREE.DoubleSide
       });
       const cone = new THREE.Mesh(geo, mat);
-      cone.rotation.x = Math.PI / 2;
-      cone.position.set(0, 0, 1.5);
+      cone.rotation.x = -Math.PI / 2; // tip at z=0, wide mouth at +z
+      cone.position.set(0, 0, 1.4);
       p.add(cone);
       const core = new THREE.Mesh(
-        new THREE.ConeGeometry(0.45, 2.75, 16, 1, true),
+        new THREE.ConeGeometry(0.38, 2.6, 16, 1, true),
         new THREE.MeshBasicMaterial({
           color: 0xfff7d6,
           transparent: true,
-          opacity: 0.16,
+          opacity: 0.14,
           depthWrite: false,
           side: THREE.DoubleSide
         })
       );
-      core.rotation.x = Math.PI / 2;
-      core.position.set(0, 0, 1.4);
+      core.rotation.x = -Math.PI / 2;
+      core.position.set(0, 0, 1.3);
       p.add(core);
     }, 0);
   };
   // @end
 
-  // --- Shared sets & hero props ---
+  // --- Shared sets ---
   const bedSet = L.bedroom();
   const parkSet = L.sunsetPark();
   const kitchenSet = L.kitchen();
 
-  // Custom bespoke night porch with exact contact heights:
-  // Concrete slab / sidewalk: y = 0.0
-  // Step 1: z -0.63..-0.15, top y = 0.22
-  // Step 2: z -1.11..-0.63, top y = 0.44
-  // Porch deck: z -3.41..-1.11, top y = 0.66
+  // FIX #1: Full 360-degree twilight sky dome on parkSet so side-tracking never shows black
+  {
+    const sc = document.createElement('canvas');
+    sc.width = 512;
+    sc.height = 256;
+    const ctx = sc.getContext('2d');
+    const gr = ctx.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0.0, '#4a4582');
+    gr.addColorStop(0.28, '#9c638a');
+    gr.addColorStop(0.46, '#ed977a');
+    gr.addColorStop(0.58, '#ffd29e');
+    gr.addColorStop(0.75, '#4c577d');
+    gr.addColorStop(1.0, '#363f5e');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 512, 256);
+    const tex = new THREE.CanvasTexture(sc);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(95, 28, 18),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
+    );
+    parkSet.add(dome);
+  }
+
+  // Soft radial glow texture (used behind porch lantern — zero flat yellow sticker over door)
+  const makeGlowTex = (inner = 'rgba(255,216,130,0.48)', outer = 'rgba(255,216,130,0)') => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const g = cv.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, inner);
+    gr.addColorStop(0.55, inner.replace(/[\d.]+\)$/, '0.18)'));
+    gr.addColorStop(1, outer);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    const tx = new THREE.CanvasTexture(cv);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    return tx;
+  };
+
+  // Custom bespoke night porch (exact contact heights: ground 0.0, step1 0.22, step2 0.44, deck 0.66)
   const buildPorchSet = () => {
     const set = T.newSet();
     set.userData.sun = true;
     set.userData.sunPos = [-7, 11, 9];
 
-    // Full starry midnight indigo sky dome (no black edges anywhere)
+    // Starry midnight indigo sky dome
     const skyCanvas = document.createElement('canvas');
     skyCanvas.width = 512;
     skyCanvas.height = 256;
@@ -326,13 +357,13 @@ const L = KIT(LOOK.init());
     }
     sctx.globalAlpha = 1;
     const skyTex = new THREE.CanvasTexture(skyCanvas);
-    const dome = new THREE.Mesh(
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    set.add(new THREE.Mesh(
       new THREE.SphereGeometry(52, 24, 16),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-    );
-    set.add(dome);
+    ));
 
-    // Subtle soft moon disc
+    // Soft moon
     const moon = new THREE.Mesh(
       new THREE.CircleGeometry(1.75, 24),
       new THREE.MeshBasicMaterial({ color: 0xf4ecd0, fog: false })
@@ -341,140 +372,125 @@ const L = KIT(LOOK.init());
     moon.lookAt(0, 0, 0);
     set.add(moon);
 
-    // Ground concrete slab, lawn, walkway, curb & street
+    // Ground concrete, lawns, walkway, curb & street
     T.box(set, 32, 0.2, 26, '#363b52', 0, -0.1, 4, 0, 0);
-    // Left and right night lawns
     T.box(set, 12, 0.04, 7.6, '#283e3b', -7.4, 0.0, 1.5, 0, 0);
     T.box(set, 12, 0.04, 7.6, '#283e3b', 7.4, 0.0, 1.5, 0, 0);
-    // Concrete sidewalk pavers
     T.box(set, 2.8, 0.02, 5.6, '#5a5e72', 0, -0.005, 2.6, 0, 0);
     for (let i = 0; i < 6; i++) {
       T.box(set, 2.82, 0.022, 0.04, '#3e4254', 0, -0.004, 0.3 + i * 0.92, 0, 0);
     }
-    // Asphalt street + curb
     T.box(set, 32, 0.14, 0.26, '#4d5266', 0, 0.04, 5.45, 0, 0);
     T.box(set, 32, 0.06, 12, '#222638', 0, -0.06, 11.4, 0, 0);
 
     // Brick house facade
     T.box(set, 9.6, 7.6, 2.4, '#6e433d', 0, 3.8, -4.35, 0, 0);
-    // Brick mortar accents
     for (let r = 0; r < 14; r++) {
-      const y = 0.95 + r * 0.42;
-      T.box(set, 9.5, 0.03, 0.02, '#53302b', 0, y, -3.14, 0, 0);
+      T.box(set, 9.5, 0.03, 0.02, '#53302b', 0, 0.95 + r * 0.42, -3.14, 0, 0);
     }
-    // Stone foundation trim
     T.box(set, 9.7, 0.72, 2.5, '#424658', 0, 0.36, -4.35, 0, 0);
 
-    // Porch deck (top y = 0.66) & side recessed cavities
+    // Porch deck (top y = 0.66) & dark under-step cavity
     T.box(set, 6.8, 0.14, 2.3, '#5c524f', 0, 0.59, -2.26, 0.015, 0);
-    // Dark recessed wall deep under the porch (so cat cavity looks truly deep!)
     T.box(set, 6.4, 0.56, 0.12, '#101222', 0, 0.28, -2.15, 0, 0);
-    // Wooden slat framing leaving open right cavity around x 1.8..2.85 for box + cat
-    const slatXs = [-3.1, -2.75, -2.4, -2.05, -1.7, -1.42, 1.42, 1.66, 2.98, 3.2];
-    slatXs.forEach(sx => {
+    [-3.1, -2.75, -2.4, -2.05, -1.7, -1.42, 1.42, 1.66, 2.98, 3.2].forEach(sx => {
       T.box(set, 0.12, 0.54, 0.06, '#38302f', sx, 0.27, -1.16, 0.01, 0);
     });
-    // Horizontal cross skirt boards
     T.box(set, 6.8, 0.08, 0.08, '#463b38', 0, 0.52, -1.16, 0.01, 0);
     T.box(set, 1.9, 0.06, 0.06, '#312826', -2.3, 0.06, -1.16, 0, 0);
 
     // Wooden porch steps (exact heights 0.22 and 0.44)
-    T.box(set, 2.6, 0.22, 0.48, '#665a55', 0, 0.11, -0.39, 0.016, 0.01);
-    T.box(set, 2.66, 0.045, 0.52, '#7d6e66', 0, 0.20, -0.39, 0.014, 0.01);
-    T.box(set, 2.6, 0.44, 0.48, '#5f534e', 0, 0.22, -0.87, 0.016, 0.01);
-    T.box(set, 2.66, 0.045, 0.52, '#7d6e66', 0, 0.42, -0.87, 0.014, 0.01);
+    T.box(set, 2.6, 0.22, 0.48, '#665a55', 0, 0.11, -0.39, 0.014, 0.01);
+    T.box(set, 2.66, 0.045, 0.52, '#7d6e66', 0, 0.20, -0.39, 0.012, 0.01);
+    T.box(set, 2.6, 0.44, 0.48, '#5f534e', 0, 0.22, -0.87, 0.014, 0.01);
+    T.box(set, 2.66, 0.045, 0.52, '#7d6e66', 0, 0.42, -0.87, 0.012, 0.01);
 
-    // Door frame, door, transom, handle
-    T.box(set, 1.38, 2.55, 0.14, '#cfc6b8', 0, 1.92, -3.11, 0, 0);
-    T.box(set, 1.12, 2.34, 0.10, '#2c4a52', 0, 1.83, -3.09, 0.016, 0);
-    T.box(set, 0.78, 0.65, 0.06, '#233b42', 0, 2.28, -3.03, 0, 0);
-    T.box(set, 0.78, 0.75, 0.06, '#233b42', 0, 1.24, -3.03, 0, 0);
-    T.ball(set, 0.055, '#d4a644', 0.42, 1.62, -2.98, 0.012);
-    // Warm transom glow above door
-    T.box(set, 1.05, 0.30, 0.06, '#ffcf7d', 0, 3.24, -3.08, 0, 0);
+    // Front door (clean z-offset spacing to prevent z-fighting/overlap glitches)
+    T.box(set, 1.38, 2.55, 0.10, '#cfc6b8', 0, 1.92, -3.11, 0, 0);
+    T.box(set, 1.12, 2.34, 0.08, '#2c4a52', 0, 1.83, -3.05, 0.014, 0);
+    T.box(set, 0.78, 0.65, 0.04, '#233b42', 0, 2.28, -3.00, 0, 0);
+    T.box(set, 0.78, 0.75, 0.04, '#233b42', 0, 1.24, -3.00, 0, 0);
+    T.ball(set, 0.055, '#d4a644', 0.42, 1.62, -2.95, 0.01);
+    T.box(set, 1.05, 0.28, 0.05, '#ffcf7d', 0, 3.28, -3.06, 0, 0);
 
-    // Left glowing window & right night window
-    T.box(set, 1.48, 1.62, 0.14, '#cfc6b8', -2.35, 2.32, -3.11, 0, 0);
-    T.box(set, 1.22, 1.36, 0.08, '#f0bc6b', -2.35, 2.32, -3.06, 0, 0);
-    T.box(set, 0.06, 1.38, 0.10, '#cfc6b8', -2.35, 2.32, -3.04, 0, 0);
-    T.box(set, 1.24, 0.06, 0.10, '#cfc6b8', -2.35, 2.32, -3.04, 0, 0);
-    T.box(set, 1.62, 0.14, 0.24, '#b8aea0', -2.35, 1.48, -3.06, 0, 0);
+    // Left warm window & right night window
+    T.box(set, 1.48, 1.62, 0.12, '#cfc6b8', -2.35, 2.32, -3.11, 0, 0);
+    T.box(set, 1.22, 1.36, 0.06, '#f0bc6b', -2.35, 2.32, -3.05, 0, 0);
+    T.box(set, 0.06, 1.38, 0.08, '#cfc6b8', -2.35, 2.32, -3.02, 0, 0);
+    T.box(set, 1.24, 0.06, 0.08, '#cfc6b8', -2.35, 2.32, -3.02, 0, 0);
+    T.box(set, 1.62, 0.14, 0.24, '#b8aea0', -2.35, 1.48, -3.04, 0, 0);
 
-    T.box(set, 1.48, 1.62, 0.14, '#cfc6b8', 2.35, 2.32, -3.11, 0, 0);
-    T.box(set, 1.22, 1.36, 0.08, '#283659', 2.35, 2.32, -3.06, 0, 0);
-    T.box(set, 0.06, 1.38, 0.10, '#cfc6b8', 2.35, 2.32, -3.04, 0, 0);
-    T.box(set, 1.24, 0.06, 0.10, '#cfc6b8', 2.35, 2.32, -3.04, 0, 0);
-    T.box(set, 1.62, 0.14, 0.24, '#b8aea0', 2.35, 1.48, -3.06, 0, 0);
+    T.box(set, 1.48, 1.62, 0.12, '#cfc6b8', 2.35, 2.32, -3.11, 0, 0);
+    T.box(set, 1.22, 1.36, 0.06, '#283659', 2.35, 2.32, -3.05, 0, 0);
+    T.box(set, 0.06, 1.38, 0.08, '#cfc6b8', 2.35, 2.32, -3.02, 0, 0);
+    T.box(set, 1.24, 0.06, 0.08, '#cfc6b8', 2.35, 2.32, -3.02, 0, 0);
+    T.box(set, 1.62, 0.14, 0.24, '#b8aea0', 2.35, 1.48, -3.04, 0, 0);
 
-    // Columns, awning roof & porch railings
+    // Columns, awning roof & railings
     T.box(set, 0.28, 2.95, 0.28, '#cfc6b8', -3.08, 2.12, -1.25, 0.012, 0);
     T.box(set, 0.28, 2.95, 0.28, '#cfc6b8', 3.08, 2.12, -1.25, 0.012, 0);
     const roof = T.box(set, 7.6, 0.22, 2.9, '#31374d', 0, 3.68, -2.1, 0.014, 0);
     roof.rotation.x = 0.16;
-    // Left & right deck rails
     [-2.2, 2.2].forEach(rx => {
-      T.box(set, 1.75, 0.09, 0.12, '#cfc6b8', rx, 1.46, -1.25, 0.012, 0);
-      T.box(set, 1.75, 0.06, 0.08, '#b5ac9d', rx, 0.78, -1.25, 0.01, 0);
+      T.box(set, 1.75, 0.09, 0.12, '#cfc6b8', rx, 1.46, -1.25, 0.01, 0);
+      T.box(set, 1.75, 0.06, 0.08, '#b5ac9d', rx, 0.78, -1.25, 0.008, 0);
       for (let i = -3; i <= 3; i++) {
         T.box(set, 0.055, 0.66, 0.055, '#cfc6b8', rx + i * 0.24, 1.12, -1.25, 0, 0);
       }
     });
-    // Sloped stair handrails
     [-1.28, 1.28].forEach(sx => {
-      T.box(set, 0.10, 0.85, 0.10, '#cfc6b8', sx, 0.42, -0.22, 0.012, 0);
-      const hr = T.box(set, 0.09, 0.08, 1.24, '#cfc6b8', sx, 1.12, -0.74, 0.012, 0);
+      T.box(set, 0.10, 0.85, 0.10, '#cfc6b8', sx, 0.42, -0.22, 0.01, 0);
+      const hr = T.box(set, 0.09, 0.08, 1.24, '#cfc6b8', sx, 1.12, -0.74, 0.01, 0);
       hr.rotation.x = 0.46;
     });
 
-    // Hanging wrought-iron porch lantern with animated glow controller
-    const lantern = new THREE.Group();
-    lantern.position.set(0.92, 2.52, -2.92);
-    T.box(lantern, 0.14, 0.18, 0.06, '#232836', 0, 0.08, -0.18, 0.012, 0);
-    T.box(lantern, 0.04, 0.04, 0.24, '#232836', 0, 0.14, -0.06, 0.01, 0);
-    T.cyl(lantern, 0.10, 0.17, 0.09, '#232836', 0, 0.06, 0.04, 0.014);
-    T.cyl(lantern, 0.11, 0.09, 0.26, '#fff0b8', 0, -0.09, 0.04, 0.012);
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe49c });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), bulbMat);
-    bulb.position.set(0, -0.09, 0.04);
-    lantern.add(bulb);
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xffcf70,
+    // FIX #4: Clean wall-mounted lantern placed cleanly right of door trim + feathered wall glow disc
+    const wallGlowMat = new THREE.MeshBasicMaterial({
+      map: makeGlowTex('rgba(255,212,120,0.52)'),
       transparent: true,
-      opacity: 0.32,
       depthWrite: false
     });
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), haloMat);
-    halo.position.set(0, -0.09, 0.04);
-    lantern.add(halo);
-    T.cyl(lantern, 0.12, 0.09, 0.05, '#232836', 0, -0.22, 0.04, 0.012);
+    const wallGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), wallGlowMat);
+    wallGlow.position.set(1.06, 2.40, -3.11);
+    set.add(wallGlow);
+
+    const lantern = new THREE.Group();
+    lantern.position.set(1.06, 2.48, -2.90);
+    T.box(lantern, 0.14, 0.18, 0.06, '#232836', 0, 0.08, -0.20, 0.01, 0);
+    T.box(lantern, 0.04, 0.04, 0.24, '#232836', 0, 0.14, -0.07, 0.008, 0);
+    T.cyl(lantern, 0.10, 0.16, 0.08, '#232836', 0, 0.06, 0.04, 0.012);
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe49c });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.085, 0.24, 14), bulbMat);
+    glass.position.set(0, -0.09, 0.04);
+    lantern.add(glass);
+    T.cyl(lantern, 0.11, 0.08, 0.05, '#232836', 0, -0.22, 0.04, 0.012);
     set.add(lantern);
 
-    // Street lamp on far left curb
+    // Street lamp on far left curb (soft feathered glow disc)
     T.cyl(set, 0.075, 0.11, 4.4, '#272c3c', -2.7, 2.2, 5.1, 0.014);
     T.box(set, 0.42, 0.10, 0.42, '#272c3c', -2.7, 4.45, 5.1, 0.014, 0);
-    const streetHalo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.75, 14, 12),
-      new THREE.MeshBasicMaterial({ color: 0xffe09c, transparent: true, opacity: 0.24, depthWrite: false })
+    const slGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.7, 1.7),
+      new THREE.MeshBasicMaterial({ map: makeGlowTex('rgba(255,224,152,0.34)'), transparent: true, depthWrite: false })
     );
-    streetHalo.position.set(-2.7, 4.2, 5.1);
-    set.add(streetHalo);
+    slGlow.position.set(-2.7, 4.18, 5.1);
+    slGlow.lookAt(0, 2, 12);
+    set.add(slGlow);
 
-    // Mailbox on sidewalk edge
-    T.box(set, 0.11, 1.18, 0.11, '#3b3330', -1.85, 0.59, 0.95, 0.014, 0);
-    T.box(set, 0.28, 0.26, 0.46, '#2f4557', -1.85, 1.25, 0.95, 0.016, 0.03);
-    T.box(set, 0.03, 0.14, 0.08, '#c2463d', -1.69, 1.32, 0.98, 0.008, 0);
+    // Mailbox, garden hose, trees
+    T.box(set, 0.11, 1.18, 0.11, '#3b3330', -1.85, 0.59, 0.95, 0.012, 0);
+    T.box(set, 0.28, 0.26, 0.46, '#2f4557', -1.85, 1.25, 0.95, 0.014, 0.03);
+    T.box(set, 0.03, 0.14, 0.08, '#c2463d', -1.69, 1.32, 0.98, 0.006, 0);
 
-    // Coiled garden hose beside brick foundation right
     const hose = T.torus(set, 0.24, 0.042, '#3d634a', 3.45, 0.26, -1.25, 0.012);
     hose.rotation.x = Math.PI / 2 - 0.12;
     const hose2 = T.torus(set, 0.17, 0.038, '#32543e', 3.45, 0.30, -1.25, 0.01);
     hose2.rotation.x = Math.PI / 2 - 0.12;
 
-    // Background trees for rich silhouette
     T.leafTree(set, -5.8, -1.8, 1.15, 11);
     T.leafTree(set, 5.9, -2.0, 1.22, 23);
 
-    // Elongated animated shadow wedges across bricks & porch step when bulb dims
+    // Elongated animated shadow wedges
     const shadowWedge = new THREE.Mesh(
       new THREE.PlaneGeometry(3.8, 1.35),
       new THREE.MeshBasicMaterial({ color: 0x0b0e24, transparent: true, opacity: 0.0, depthWrite: false })
@@ -484,33 +500,32 @@ const L = KIT(LOOK.init());
     set.add(shadowWedge);
 
     const railShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.6, 2.2),
+      new THREE.PlaneGeometry(2.4, 2.2),
       new THREE.MeshBasicMaterial({ color: 0x0b0e24, transparent: true, opacity: 0.0, depthWrite: false })
     );
-    railShadow.position.set(2.2, 1.55, -3.02);
+    railShadow.position.set(2.2, 1.55, -2.98);
     set.add(railShadow);
 
-    // Tiny moth orbiting the lantern
+    // Moth orbiting lantern
     const moth = new THREE.Group();
     T.ball(moth, 0.022, '#e3d8b8', 0, 0, 0, 0);
     const mwL = T.box(moth, 0.055, 0.008, 0.032, '#cfc3a3', -0.032, 0.005, 0, 0, 0);
     const mwR = T.box(moth, 0.055, 0.008, 0.032, '#cfc3a3', 0.032, 0.005, 0, 0, 0);
     set.add(moth);
 
-    // Two curled dry autumn leaves on the concrete slab
-    const leaf1 = T.box(set, 0.14, 0.012, 0.09, '#a66838', 1.65, 0.014, -0.08, 0.008, 0.01);
-    const leaf2 = T.box(set, 0.12, 0.012, 0.08, '#8c4c30', 2.05, 0.014, -0.42, 0.008, 0.01);
+    const leaf1 = T.box(set, 0.14, 0.012, 0.09, '#a66838', 1.65, 0.014, -0.08, 0.006, 0.01);
+    const leaf2 = T.box(set, 0.12, 0.012, 0.08, '#8c4c30', 2.05, 0.014, -0.42, 0.006, 0.01);
 
     set.userData.setGlow = (level, t) => {
       const lv = Math.max(0.08, Math.min(1, level));
-      haloMat.opacity = 0.05 + lv * 0.30;
-      halo.scale.setScalar(0.55 + lv * 0.55);
+      wallGlowMat.opacity = 0.08 + lv * 0.90;
+      wallGlow.scale.setScalar(0.6 + lv * 0.55);
       bulbMat.color.setHex(lv > 0.45 ? 0xffe49c : 0xd9843b);
-      shadowWedge.material.opacity = (1 - lv) * 0.52;
-      shadowWedge.scale.set(0.75 + (1 - lv) * 0.7, 0.8 + (1 - lv) * 0.9, 1);
-      railShadow.material.opacity = (1 - lv) * 0.36;
+      shadowWedge.material.opacity = (1 - lv) * 0.50;
+      shadowWedge.scale.set(0.75 + (1 - lv) * 0.65, 0.8 + (1 - lv) * 0.85, 1);
+      railShadow.material.opacity = (1 - lv) * 0.34;
       const ma = t * 4.4;
-      moth.position.set(0.92 + Math.cos(ma) * 0.34, 2.46 + Math.sin(ma * 1.7) * 0.11, -2.86 + Math.sin(ma) * 0.24);
+      moth.position.set(1.06 + Math.cos(ma) * 0.30, 2.44 + Math.sin(ma * 1.7) * 0.10, -2.84 + Math.sin(ma) * 0.22);
       moth.rotation.y = -ma;
       const flap = Math.sin(t * 28) * 0.55;
       mwL.rotation.z = flap;
@@ -523,7 +538,7 @@ const L = KIT(LOOK.init());
 
   const porchSet = buildPorchSet();
 
-  // Characters & reusable props (made once)
+  // Characters & props
   const mc = L.mc();
   const cat = L.cat('#d67b38');
   const keys = L.keyRing();
@@ -550,7 +565,7 @@ const L = KIT(LOOK.init());
   const towel = L.towelFold();
   const plate = L.P.plate();
 
-  // Glowing amber eyes inside the dark cardboard box (one-off reveal)
+  // Glowing amber eyes inside cardboard box
   const glowEyes = L.prop(p => {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffd84f });
     const eL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), mat);
@@ -564,7 +579,7 @@ const L = KIT(LOOK.init());
     p.userData.eyes = [eL, eR];
   }, 0);
 
-  // Small oak bedside table for bedroom (exact top height = 0.62)
+  // Exact-height nightstand (top y = 0.62) & kitchen dining table (top y = 0.76)
   const nightstand = L.prop(p => {
     T.box(p, 0.66, 0.62, 0.56, '#7a583b', 0, 0.31, 0, 0.016, 0.02);
     T.box(p, 0.56, 0.19, 0.04, '#8d6746', 0, 0.44, 0.27, 0.012, 0.01);
@@ -573,7 +588,6 @@ const L = KIT(LOOK.init());
     T.ball(p, 0.028, '#d4a644', 0, 0.19, 0.31, 0.01);
   }, 0.45);
 
-  // Adult walnut dining table for kitchen (exact top height = 0.76)
   const kitchenTable = L.prop(p => {
     T.box(p, 1.92, 0.07, 1.06, '#6e4d34', 0, 0.725, 0, 0.016, 0.02);
     [[-0.82, -0.40], [0.82, -0.40], [-0.82, 0.40], [0.82, 0.40]].forEach(([lx, lz]) => {
@@ -581,61 +595,53 @@ const L = KIT(LOOK.init());
     });
   }, 0.95);
 
-  // Helper to dress the porch consistently on every porch shot
+  // FIX #5: Clear sightline porch dressing — ferns sit right/back, NEVER blocking the cat or keys!
   const dressPorch = (t, glow = 1, boxShift = 0) => {
     porchSet.userData.setGlow(glow, t);
     doormat.at(0, -2.42, 0, 0.665, 1.0);
     crate.at(-2.35, -2.15, 0.18, 0.66, 1.0);
     waterCan.at(-2.25, -1.58, 0.75, 0.66, 1.0);
     trashBin.at(3.65, -0.55, -0.3, 0.0, 1.0);
-    fernMain.at(1.60, -0.34, 0.2, 0.0, 1.0);
-    fernRight.at(2.58, -0.62, 1.1, 0.0, 1.12);
-    fernLeft.at(-1.62, -0.42, -0.4, 0.0, 1.05);
-    fernDeck.at(-1.12, -2.68, 0.5, 0.66, 0.92);
+    fernMain.at(2.74, -0.18, 0.25, 0.0, 0.96);   // moved clear to the right edge
+    fernRight.at(3.16, -0.96, 1.1, 0.0, 1.08);   // frames far right back
+    fernLeft.at(-1.62, -0.42, -0.4, 0.0, 1.02);
+    fernDeck.at(-1.12, -2.68, 0.5, 0.66, 0.90);
     box.at(2.26 - boxShift * 0.22, -1.36 + boxShift * 0.34, -0.38, 0.0, 1.0);
     const [l1, l2] = porchSet.userData.leaves;
-    l1.position.set(1.65 + boxShift * 0.18, 0.014, -0.08 + Math.sin(t * 2.2) * 0.03);
+    l1.position.set(1.65 + boxShift * 0.18, 0.014, -0.04 + Math.sin(t * 2.2) * 0.03);
     l1.rotation.y = 0.4 + Math.sin(t * 1.9) * 0.15;
-    l2.position.set(2.05 + boxShift * 0.22, 0.014, -0.42 + boxShift * 0.18);
-  };
-
-  // Helper to make blurred close-ups cleanly
-  const camBlur = (cam, px) => {
-    cam.blur = px;
-    return cam;
+    l2.position.set(2.05 + boxShift * 0.22, 0.014, -0.46 + boxShift * 0.18);
   };
 
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const lerp = (a, b, k) => a + (b - a) * k;
 
-  // 24 shots (one per spoken phrase)
+  // 24 shots powered by DIRECTOR(L)
   const S = [
-    // 1. You were seven when the dark got teeth.
+    // 1. You were seven when the dark got teeth. — subtle tension push-in wide
     ['You were seven', 0 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.88 - Math.sin(u * 4.2) * 0.12, 0);
-      mc.visible = false;
-    }, L.cam.at([-2.9, 0.85, 3.6], [1.4, 1.25, -1.6], 48)],
+    }, D.pushIn([-3.0, 0.92, 3.8], [1.4, 1.25, -1.6], { amount: 0.10, fov: 46 })],
 
-    // 2. Something always waited beneath the porch steps.
+    // 2. Something always waited beneath the porch steps. — low creep push-in
     ['Something always waited', 8 / 156, porchSet, (t, u) => {
       const rustle = Math.sin(u * 11) * 0.06 + clamp01(u * 0.5) * 0.14;
       dressPorch(t, 0.72, rustle);
-      mc.visible = false;
-    }, camBlur(L.cam.at([2.15, 0.36, 0.65], [2.15, 0.25, -1.45], 40), 8)],
+    }, D.pushIn([1.82, 0.38, 0.82], [2.18, 0.24, -1.35], { amount: 0.12, fov: 38, blur: 8 })],
 
-    // 3. Now you are twenty, renting alone.
+    // 3. Now you are twenty, renting alone. — calm room reveal pull-back
     ['Now you are twenty', 15 / 156, bedSet, (t, u) => {
       nightstand.at(1.25, -0.25, 0, 0, 1.0);
       bedMug.at(1.12, -0.18, 0.4, 0.62, 0.95);
       keys.at(1.36, -0.32, 0.6, 0.62, 1.05);
       note.at(1.18, -0.44, -0.18, 0.62, 1.0);
       mc.put(0, -0.4, 0.28);
-      mc.stance({ sit: true, seat: 0.6, lean: 0.08 + Math.sin(u * 1.4) * 0.04 });
+      mc.stance({ sit: true, seat: 0.6, lean: 0.06 + Math.sin(u * 1.4) * 0.03 });
       mc.gesture(t, 'rest', 'reach');
-      mc.face('calm', t, { look: [0.35, -0.1], tilt: 0.05 });
-    }, L.cam.at([2.8, 1.85, 2.75], [0.25, 1.32, -0.4], 44)],
+      mc.face('calm', t, { look: 0.35, tilt: 0.04 });
+    }, D.pullBack([2.45, 1.72, 2.35], [0.25, 1.32, -0.4], { amount: 0.22, fov: 44 })],
 
-    // 4. Keeping one rule you never break.
+    // 4. Keeping one rule you never break. — deadpan close-up hold
     ['Keeping one rule', 21 / 156, bedSet, (t, u) => {
       nightstand.at(1.25, -0.25, 0, 0, 1.0);
       bedMug.at(1.12, -0.18, 0.4, 0.62, 0.95);
@@ -643,10 +649,10 @@ const L = KIT(LOOK.init());
       mc.put(0, -0.4, 0.12);
       mc.stance({ sit: true, seat: 0.6 });
       mc.gesture(t, 'rest', 'point');
-      mc.face('smug', t, { look: [0.1, 0.05], tilt: 0.07 });
-    }, camBlur(L.cam.close(mc, { size: 1.95, yaw: 0.36, rise: 0.08 }), 11)],
+      mc.face('smug', t, { look: 0.12, tilt: 0.06 });
+    }, D.preset('deadpan', mc, null, { size: 1.98, yaw: 0.36 })],
 
-    // 5. Never drop your keys after dark.
+    // 5. Never drop your keys after dark. — clue insert push-in on nightstand keys
     ['Never drop your keys', 27 / 156, bedSet, (t, u) => {
       nightstand.at(1.25, -0.25, 0, 0, 1.0);
       bedMug.at(1.10, -0.15, 0.4, 0.62, 0.95);
@@ -654,221 +660,221 @@ const L = KIT(LOOK.init());
       const slide = Math.sin(clamp01(u * 0.9) * Math.PI) * 0.04;
       keys.at(1.35 + slide, -0.26, 0.35 + slide * 2, 0.62, 1.15);
       mc.put(0, -0.4, 0.95);
-      mc.stance({ sit: true, seat: 0.6, lean: 0.25 });
+      mc.stance({ sit: true, seat: 0.6, lean: 0.18 });
       mc.gesture(t, 'rest', 'reach');
-      mc.face('think', t, { look: [0.45, -0.35] });
-    }, camBlur(L.cam.at([1.95, 1.25, 0.85], [1.26, 0.68, -0.28], 38), 9)],
+      mc.face('think', t, { look: 0.4 });
+    }, D.insert([1.26, 0.68, -0.28], { offset: [0.68, 0.56, 1.12], mode: 'pushIn', amount: 0.12, fov: 36, blur: 9 })],
 
-    // 6. Tuesday runs late down the park path.
+    // 6. Tuesday runs late down the park path. — FIX #2: clean natural walkTo + side-track
     ['Tuesday runs late', 33 / 156, parkSet, (t, u) => {
-      mc.walkTo(u, [3.2, 0.2], [-0.4, 0.2], 0, 3.0, -Math.PI / 2);
-      mc.gesture(t, 'hold', 'hold');
-      mc.face('tired' === 'tired' ? 'bored' : 'calm', t, { look: [-0.2, 0] });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.92, upright: true });
-      mc.holdProp(umb, 'right', { x: 0.02, y: -0.04, rx: 0.45, s: 0.95 });
-    }, L.cam.at([2.4, 1.9, 5.2], [0.6, 1.32, 0.0], 46)],
+      const q = clamp01(u / 2.6);
+      const dist = 3.8;
+      const x = lerp(3.2, -0.6, q);
+      mc.put(x, 0.25, -Math.PI / 2);
+      mc.stance({ walk: q * dist });
+      mc.gesture(t, 'hold', 'rest', q * dist); // right arm swings naturally while walking!
+      mc.face('bored', t, { look: -0.2 });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.88, upright: true });
+      mc.holdProp(umb, 'right', { x: 0.0, y: 0.05, z: -0.02, rx: 1.95, ry: 0.15, s: 0.88 });
+    }, D.track(mc, [0.8, 1.75, 4.9], { lookOffset: [0, 1.32, 0], fov: 40 })],
 
-    // 7. Wind tugs your torn grocery bag.
+    // 7. Wind tugs your torn grocery bag. — smooth front-3/4 chase-lead track
     ['Wind tugs your', 40 / 156, parkSet, (t, u) => {
-      mc.walkTo(u, [0.8, 0.2], [-1.8, 0.2], 0, 2.8, -Math.PI / 2);
-      mc.stance({ walk: u * 0.92, lean: 0.18 + Math.sin(u * 6) * 0.05 });
-      mc.gesture(t, 'hold', 'hold');
-      mc.face('nervous', t, { look: [-0.3, 0.05], sweat: true });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.96, upright: true });
-      mc.holdProp(umb, 'right', { rx: 0.65, s: 0.95 });
-    }, L.cam.at([-3.2, 1.55, 2.8], [-0.2, 1.32, 0.15], 40)],
+      const q = clamp01(u / 2.4);
+      const dist = 2.8;
+      const x = lerp(0.0, -2.8, q);
+      mc.put(x, 0.25, -Math.PI / 2);
+      mc.stance({ walk: q * dist, lean: 0.08 + Math.sin(u * 5) * 0.03 });
+      mc.gesture(t, 'hold', 'rest', q * dist);
+      mc.face('nervous', t, { look: -0.25, sweat: true });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.90, upright: true });
+      mc.holdProp(umb, 'right', { x: 0.0, y: 0.05, z: -0.02, rx: 2.0, ry: 0.1, s: 0.88 });
+    }, D.track(mc, [-2.9, 1.55, 2.75], { lookOffset: [0, 1.34, 0], fov: 36 })],
 
-    // 8. Your phone flashes one last percent.
+    // 8. Your phone flashes one last percent. — FIX #3: MC cleanly hidden behind camera
     ['Your phone flashes', 46 / 156, parkSet, (t, u) => {
+      mc.root.visible = false;
       phoneBig.at(0, 0, 0, 1.5, 1.0);
       phoneBig.draw(t, u > 0.7 ? 'shake' : 'locked');
-      mc.put(-2.8, -1.8, 0.4);
-      mc.gesture(t, 'hold', 'hold');
-      mc.face('nervous', t);
-    }, camBlur(L.cam.at([0.25, 1.62, 2.25], [0, 1.5, 0], 34), 12)],
+    }, D.insert([0, 1.5, 0], { offset: [0.22, 0.10, 2.25], mode: 'pushIn', amount: 0.08, fov: 34, blur: 12 })],
 
-    // 9. Midnight greets you at the brick steps.
+    // 9. Midnight greets you at the brick steps. — smooth high-to-medium crane arrival
     ['Midnight greets you', 52 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.95, 0);
-      mc.walkTo(u, [-0.55, 3.2], [0.05, 0.55], 0, 2.8, Math.PI);
-      mc.gesture(t, 'hold', 'hold');
-      mc.face('calm', t, { look: [0, 0.05] });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.92, upright: true });
-      mc.holdProp(umb, 'right', { rx: 0.35, s: 0.92 });
-    }, L.cam.at([4.4, 4.1, 4.9], [0.1, 1.25, -1.0], 46)],
+      const q = clamp01(u / 2.6);
+      const dist = Math.hypot(0.6, 2.65);
+      mc.put(lerp(-0.55, 0.05, q), lerp(3.2, 0.55, q), Math.PI);
+      mc.stance({ walk: q < 1 ? q * dist : null });
+      mc.gesture(t, 'hold', 'rest', q < 1 ? q * dist : null);
+      mc.face('calm', t, { look: 0 });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.88, upright: true });
+      mc.holdProp(umb, 'right', { x: 0.0, y: 0.05, z: -0.02, rx: 1.95, ry: 0.15, s: 0.88 });
+    }, D.crane([4.5, 4.1, 5.2], [3.3, 2.3, 3.8], [0.15, 1.25, -1.0], { fov: 44, ease: 'out' })],
 
-    // 10. Cold fingers hunt inside your pocket.
+    // 10. Cold fingers hunt inside your pocket. — static medium 3/4 hold
     ['Cold fingers hunt', 59 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.92, 0);
       mc.put(0.15, 0.25, 2.55);
-      mc.stance({ lean: 0.08 });
+      mc.stance({ lean: 0.05 });
       mc.gesture(t, 'hold', 'reach');
-      mc.face('side', t, { look: [-0.38, -0.08], sweat: true });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.94, upright: true });
-      umb.at(1.18, -0.22, 0.2, 0.22, 0.92);
-    }, L.cam.at([2.15, 1.55, 2.35], [0.15, 1.38, 0.15], 38)],
+      mc.face('side', t, { look: -0.35, sweat: true });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.90, upright: true });
+      umb.at(1.18, -0.22, 0.2, 0.22, 0.88);
+    }, D.hold([2.15, 1.58, 2.45], [0.15, 1.38, 0.15], { fov: 38 })],
 
-    // 11. Above you, the porch bulb clicks dim.
+    // 11. Above you, the porch bulb clicks dim. — upward vertical tilt to lantern
     ['Above you', 65 / 156, porchSet, (t, u) => {
       const flick = u < 0.8 ? 0.95 : u < 1.05 ? 0.15 : u < 1.25 ? 0.85 : u < 1.45 ? 0.12 : 0.28;
       dressPorch(t, flick, 0);
       mc.put(0.15, 0.25, 2.55);
       mc.gesture(t, 'hold', 'rest');
-      mc.face('shock', t, { look: [0, 0.5] });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.94, upright: true });
-    }, camBlur(L.cam.at([0.1, 1.55, -1.05], [0.92, 2.48, -2.92], 38), 9)],
+      mc.face('shock', t, { look: 0 });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.90, upright: true });
+    }, D.tilt([0.1, 1.45, -0.85], [0.65, 1.95, -2.9], [1.06, 2.46, -2.9], { fov: 36, blur: 9, ease: 'snap' })],
 
-    // 12. Long shadows crawl across the bricks.
+    // 12. Long shadows crawl across the bricks. — pull-back reveal widening the shadows
     ['Long shadows crawl', 72 / 156, porchSet, (t, u) => {
       const dim = lerp(0.45, 0.12, clamp01(u * 0.65));
       dressPorch(t, dim, 0);
       mc.put(0.25, 0.22, 2.15);
-      mc.stance({ lean: -0.06 });
+      mc.stance({ lean: -0.04 });
       mc.gesture(t, 'hold', 'fist');
-      mc.face('shock', t, { look: [0.5, -0.15], sweat: true });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.94, upright: true });
-    }, L.cam.at([-3.6, 1.65, 2.65], [0.85, 1.28, -1.1], 48)],
+      mc.face('shock', t, { look: 0.45, sweat: true });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.90, upright: true });
+    }, D.pullBack([-3.1, 1.58, 2.35], [0.85, 1.28, -1.1], { amount: 0.22, fov: 46 })],
 
-    // 13. Something scrapes underneath the wooden boards.
+    // 13. Something scrapes underneath the wooden boards. — low creeping hold
     ['Something scrapes', 78 / 156, porchSet, (t, u) => {
       const jolt = u < 0.5 ? u * 0.5 : u < 0.85 ? 0.25 + (u - 0.5) * 0.9 : 0.58 + Math.sin(u * 9) * 0.05;
       dressPorch(t, 0.18, clamp01(jolt));
-      mc.visible = false;
-    }, camBlur(L.cam.at([1.1, 0.34, 0.95], [2.25, 0.24, -1.25], 38), 8)],
+    }, D.pushIn([1.05, 0.36, 1.05], [2.25, 0.24, -1.25], { amount: 0.10, fov: 38, blur: 8 })],
 
-    // 14. You flinch, and the brass keys slip.
+    // 14. You flinch, and the brass keys slip. — Dutch tilt + damped shake impact!
     ['You flinch', 84 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.22, 0.6);
       mc.put(0.55, 0.18, 1.95);
-      mc.stance({ lean: -0.14 });
+      mc.stance({ lean: -0.10 });
       mc.gesture(t, 'hold', 'reach');
-      mc.face('shock', t, { look: [0.35, -0.45], sweat: true });
-      mc.holdProp(bag, 'left', { y: 0.08, s: 0.92, upright: true });
+      mc.face('shock', t, { look: 0.35, sweat: true });
+      mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.88, upright: true });
       const drop = clamp01(u * 0.85);
-      const kx = lerp(0.88, 1.32, drop);
-      const ky = lerp(1.18, 0.28, drop * drop);
-      const kz = lerp(0.18, -0.05, drop);
-      keys.at(kx, kz, drop * 5.2, ky, 1.15);
-    }, L.cam.at([2.25, 1.35, 1.85], [0.75, 0.95, 0.05], 40)],
+      keys.at(lerp(0.88, 1.28, drop), lerp(0.18, -0.04, drop), drop * 5.2, lerp(1.18, 0.26, drop * drop), 1.15);
+    }, D.preset('impact', [2.2, 1.38, 1.95], [0.78, 1.0, 0.08], { roll: 0.10, fov: 38, shake: { amp: 0.07, decay: 7.5 } })],
 
-    // 15. They bounce straight toward the ferns.
+    // 15. They bounce straight toward the ferns. — smooth lateral pan following the keys
     ['They bounce straight', 91 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.24, 0.6);
-      mc.visible = false;
       const p = clamp01(u / 1.45);
       let kx, ky, kz;
       if (p < 0.48) {
         const q = p / 0.48;
-        kx = lerp(1.26, 1.66, q);
-        kz = lerp(-0.04, -0.40, q);
-        ky = 0.03 + Math.sin(q * Math.PI) * 0.42;
+        kx = lerp(1.22, 1.42, q);
+        kz = lerp(-0.04, -0.12, q);
+        ky = 0.03 + Math.sin(q * Math.PI) * 0.40;
       } else {
         const q = (p - 0.48) / 0.52;
-        kx = lerp(1.66, 1.92, q);
-        kz = lerp(-0.40, -0.78, q);
-        ky = 0.03 + Math.sin(q * Math.PI) * 0.16;
+        kx = lerp(1.42, 1.55, q);
+        kz = lerp(-0.12, -0.18, q);
+        ky = 0.03 + Math.sin(q * Math.PI) * 0.15;
       }
       keys.at(kx, kz, p * 7.0, ky, 1.18);
-    }, L.cam.at([1.22, 0.42, 0.72], [1.85, 0.14, -0.68], 40)],
+    }, D.pan([0.92, 0.44, 0.92], [1.24, 0.18, -0.05], [1.24, 0.36, 0.82], [1.56, 0.10, -0.22], { fov: 38, ease: 'out' })],
 
-    // 16. You set the paper bag carefully down.
+    // 16. You set the paper bag carefully down. — grounded crouch placing bag on step 1
     ['You set the', 97 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.24, 0.6);
-      keys.at(1.92, -0.78, 0.6, 0.03, 1.1);
-      const putDown = clamp01(u * 0.7);
-      mc.put(0.18, 0.22, 2.35);
-      mc.stance({ lean: lerp(0.12, 0.42, Math.sin(putDown * Math.PI)) });
-      mc.gesture(t, putDown < 0.55 ? 'hold' : 'rest', 'reach');
-      mc.face('nervous', t, { look: [0.42, -0.35], sweat: true });
-      if (putDown < 0.5) {
-        mc.holdProp(bag, 'left', { y: 0.05, s: 0.94, upright: true });
+      keys.at(1.55, -0.18, 0.6, 0.03, 1.1);
+      const putDown = clamp01(u * 0.72);
+      mc.put(0.18, 0.26, 2.55);
+      mc.stance({ sit: putDown > 0.2 && putDown < 0.85, seat: 0.46, lean: 0.08 });
+      mc.gesture(t, putDown < 0.52 ? 'hold' : 'rest', 'reach');
+      mc.face('nervous', t, { look: 0.38, sweat: true });
+      if (putDown < 0.48) {
+        mc.holdProp(bag, 'left', { x: 0.02, y: -0.02, z: 0.04, s: 0.90, upright: true });
       } else {
-        bag.at(-0.22, -0.38, 0.15, 0.22, 0.94);
+        bag.at(-0.24, -0.38, 0.15, 0.22, 0.92);
       }
-    }, L.cam.at([1.85, 1.18, 2.15], [0.05, 0.78, -0.25], 44)],
+    }, D.hold([1.95, 1.25, 2.35], [0.05, 0.82, -0.25], { fov: 42 })],
 
-    // 17. Every nerve screams at you to run.
+    // 17. Every nerve screams at you to run. — tight tension push-in close-up
     ['Every nerve screams', 104 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.22, 0.6);
-      bag.at(-0.22, -0.38, 0.15, 0.22, 0.94);
-      keys.at(1.92, -0.78, 0.6, 0.03, 1.1);
+      bag.at(-0.24, -0.38, 0.15, 0.22, 0.92);
+      keys.at(1.55, -0.18, 0.6, 0.03, 1.1);
       mc.put(0.32, 0.20, 2.15);
-      mc.stance({ lean: -0.05 });
+      mc.stance({ lean: -0.02 });
       mc.gesture(t, 'fist', 'fist');
-      mc.face('grit', t, { look: [Math.sin(u * 5.2) * 0.45, -0.1], sweat: true });
-    }, camBlur(L.cam.close(mc, { size: 1.9, yaw: -0.32, rise: 0.06 }), 12)],
+      mc.face('grit', t, { look: Math.sin(u * 5.2) * 0.42, sweat: true });
+    }, D.preset('tension', mc, null, { size: 1.92, yaw: -0.30 })],
 
-    // 18. Instead, you shine your phone light low.
+    // 18. Instead, you shine your phone light low. — OTS-style hold aiming flashlight beam straight at box
     ['Instead', 111 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.22, 0.6);
-      bag.at(-0.22, -0.38, 0.15, 0.22, 0.94);
-      keys.at(1.92, -0.78, 0.6, 0.03, 1.1);
+      bag.at(-0.24, -0.38, 0.15, 0.22, 0.92);
+      keys.at(1.55, -0.18, 0.6, 0.03, 1.1);
       mc.put(0.55, 0.22, 2.08);
-      mc.stance({ lean: 0.28 });
+      mc.stance({ sit: true, seat: 0.46, lean: 0.08 });
       mc.gesture(t, 'fist', 'point');
-      mc.face('grit', t, { look: [0.25, -0.35] });
-      mc.holdProp(phone, 'right', { x: 0.02, y: 0.0, rx: 0.45, s: 1.0 });
+      mc.face('grit', t, { look: 0.25 });
+      mc.holdProp(phone, 'right', { x: 0.02, y: 0.02, z: 0.04, rx: 0.2, s: 1.0 });
       if (u > 0.18) {
-        beam.at(0.88, -0.04, 2.05, 0.98, 1.0);
-        beam.rotation.x = 0.28;
+        beam.at(0.86, 0.04, 0, 0.88, 1.0);
+        beam.lookAt(2.14, 0.18, -1.05);
       }
-    }, L.cam.at([-0.45, 1.88, 1.65], [1.95, 0.35, -0.95], 44)],
+    }, D.hold([-0.45, 1.55, 1.75], [1.85, 0.36, -0.82], { fov: 44 })],
 
-    // 19. Two bright eyes blink back at you.
+    // 19. Two bright eyes blink back at you. — low tunnel push-in straight into box
     ['Two bright eyes', 118 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.26, 0.6);
-      keys.at(1.92, -0.78, 0.6, 0.03, 1.12);
-      beam.at(0.92, 0.05, 2.08, 0.78, 0.95);
-      beam.rotation.x = 0.22;
+      keys.at(1.55, -0.18, 0.6, 0.03, 1.12);
+      beam.at(0.86, 0.06, 0, 0.72, 0.95);
+      beam.lookAt(2.12, 0.22, -1.10);
       glowEyes.at(2.12, -1.10, -0.35, 0.0, 1.05);
       const blink = (u > 0.65 && u < 0.82) || (u > 1.35 && u < 1.50) ? 0.08 : 0.88;
       glowEyes.userData.eyes.forEach(e => { e.scale.y = blink; });
-      mc.visible = false;
-    }, L.cam.at([1.35, 0.34, 0.38], [2.14, 0.24, -1.12], 36)],
+    }, D.pushIn([1.32, 0.34, 0.48], [2.14, 0.24, -1.12], { amount: 0.14, fov: 34 })],
 
-    // 20. Not a monster, just a wet cat.
+    // 20. Not a monster, just a wet cat. — low unobstructed ground-level reveal
     ['Not a monster', 125 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.42, 0.6);
-      keys.at(1.92, -0.78, 0.6, 0.03, 1.12);
+      keys.at(1.55, -0.18, 0.6, 0.03, 1.12);
       const hop = clamp01(u / 0.85);
-      const cx = lerp(2.16, 2.08, hop);
-      const cz = lerp(-1.12, -0.66, hop);
-      const cy = Math.sin(hop * Math.PI) * 0.28;
-      cat.at(cx, cz, -0.55 + Math.sin(t * 9) * (hop >= 1 ? 0.08 : 0), cy);
+      const cx = lerp(2.16, 1.92, hop);
+      const cz = lerp(-1.12, -0.44, hop);
+      const cy = Math.sin(hop * Math.PI) * 0.26;
+      cat.at(cx, cz, -0.8 + Math.sin(t * 9) * (hop >= 1 ? 0.07 : 0), cy);
       cat.tip(0);
-      beam.at(0.92, 0.10, 2.15, 0.82, 0.85);
-      beam.rotation.x = 0.24;
-      mc.visible = false;
-    }, L.cam.at([0.92, 0.56, 0.62], [2.05, 0.24, -0.72], 40)],
+      beam.at(0.86, 0.10, 0, 0.76, 0.82);
+      beam.lookAt(cx, 0.18, cz);
+    }, D.low([1.85, 0.0, -0.48], { yaw: -0.35, dist: 1.95, height: 0.52, lookY: 0.24, fov: 38, mode: 'hold' })],
 
-    // 21. Guarding your keys inside a box.
+    // 21. Guarding your keys inside a box. — axial punch-in close-up with bokeh
     ['Guarding your keys', 132 / 156, porchSet, (t, u) => {
       dressPorch(t, 0.46, 0.6);
-      keys.at(1.92, -0.78, 0.6, 0.03, 1.15);
-      cat.at(2.08, -0.66, -0.82 + Math.sin(u * 1.8) * 0.08, 0);
+      keys.at(1.55, -0.18, 0.6, 0.03, 1.15);
+      cat.at(1.92, -0.44, -1.12 + Math.sin(u * 1.8) * 0.06, 0);
       cat.tip(0);
-      beam.at(0.95, 0.12, 2.12, 0.82, 0.78);
-      beam.rotation.x = 0.22;
-      mc.visible = false;
-    }, camBlur(L.cam.at([1.35, 0.42, 0.22], [1.98, 0.18, -0.72], 36), 10)],
+      beam.at(0.86, 0.10, 0, 0.76, 0.78);
+      beam.lookAt(1.85, 0.16, -0.36);
+    }, D.punchIn([1.05, 0.46, 0.92], [1.74, 0.18, -0.32], { factor: 0.72, fov: 36, blur: 10 })],
 
-    // 22. One warm croissant buys them back.
+    // 22. One warm croissant buys them back. — FIX #5: real bent-knee crouch, open clear sightline!
     ['One warm croissant', 138 / 156, porchSet, (t, u) => {
-      dressPorch(t, 0.55, 0.6);
-      bag.at(-0.22, -0.38, 0.15, 0.22, 0.94);
+      dressPorch(t, 0.56, 0.6);
+      bag.at(-0.24, -0.38, 0.15, 0.22, 0.92);
       const slideKeys = clamp01((u - 0.55) / 0.85);
-      keys.at(lerp(1.92, 1.38, slideKeys), lerp(-0.78, -0.45, slideKeys), 0.6, 0.03, 1.12);
-      mc.put(0.92, -0.22, 1.98);
-      mc.stance({ lean: 0.48 });
-      mc.gesture(t, 'reach', 'reach');
-      mc.face('happy', t, { look: [0.35, -0.35], blush: true });
-      mc.holdProp(croissant, 'right', { y: 0.02, s: 1.15 });
+      keys.at(lerp(1.55, 1.25, slideKeys), lerp(-0.18, -0.10, slideKeys), 0.6, 0.03, 1.12);
+      mc.put(0.88, -0.06, 1.90);
+      mc.stance({ sit: true, seat: 0.36, lean: 0.10 }); // bent knees, sneakers flat on y = 0!
+      mc.gesture(t, 'hold', 'reach');
+      mc.face('happy', t, { look: 0.32, blush: true });
+      mc.holdProp(croissant, 'right', { x: 0, y: 0.03, z: 0.12, s: 1.05, upright: true });
       const approach = clamp01(u / 1.2);
-      cat.at(lerp(2.08, 1.78, approach), lerp(-0.66, -0.56, approach), -1.18, 0);
+      cat.at(lerp(1.92, 1.72, approach), lerp(-0.44, -0.34, approach), -1.24, 0);
       cat.tip(0);
-    }, L.cam.at([1.55, 1.05, 1.95], [1.42, 0.52, -0.48], 42)],
+    }, D.hold([1.22, 0.92, 2.25], [1.44, 0.56, -0.26], { fov: 42 })],
 
-    // 23. Soon your kitchen kettle softly hums.
+    // 23. Soon your kitchen kettle softly hums. — warm cozy wide pull-back reveal
     ['Soon your kitchen', 144 / 156, kitchenSet, (t, u) => {
       kitchenTable.at(0, 0, 0, 0, 1.0);
       kettle.at(-0.56, -0.10, 0.55, 0.76, 1.0);
@@ -882,13 +888,13 @@ const L = KIT(LOOK.init());
       cat.at(1.48, 0.22, -0.65, 0.055);
       cat.tip(0.18);
       mc.put(0.08, -0.95, 0.22);
-      mc.stance({ lean: 0.05 });
+      mc.stance({ lean: 0.04 });
       mc.gesture(t, 'rest', 'hold');
-      mc.face('happy', t, { look: [0.35, -0.25] });
+      mc.face('happy', t, { look: 0.35 });
       mc.holdProp(mug, 'right', { y: 0.02, upright: true, s: 1.0 });
-    }, L.cam.at([1.85, 1.85, 2.55], [0.22, 1.08, -0.18], 46)],
+    }, D.pullBack([1.55, 1.78, 2.15], [0.22, 1.10, -0.18], { amount: 0.20, fov: 46 })],
 
-    // 24. And the dark finally feels small.
+    // 24. And the dark finally feels small. — warm gentle pull-back close-up ending
     ['And the dark', 150 / 156, kitchenSet, (t, u) => {
       kitchenTable.at(0, 0, 0, 0, 1.0);
       kettle.at(-0.56, -0.10, 0.55, 0.76, 1.0);
@@ -900,9 +906,9 @@ const L = KIT(LOOK.init());
       cat.tip(0.18);
       mc.put(0.08, -0.95, 0.16);
       mc.gesture(t, 'rest', u > 0.45 ? 'sip' : 'hold');
-      mc.face(u > 0.45 ? 'sip' : 'happy', t, { look: [0.1, 0.0], blush: true });
+      mc.face(u > 0.45 ? 'sip' : 'happy', t, { look: 0.1, blush: true });
       mc.holdProp(mug, 'right', { y: 0.02, upright: true, s: 1.0 });
-    }, camBlur(L.cam.close(mc, { size: 1.95, yaw: 0.34, rise: 0.08 }), 12)]
+    }, D.preset('cozyEnd', mc, null, { size: 2.02, yaw: 0.34 })]
   ];
 
   const starts = S.map(s => L.at(s[0], s[1]));
