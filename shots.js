@@ -147,7 +147,7 @@ L.phoneInsert = () => {
     T.box(g, 0.03, 0.16, 0.04, '#393856', 0.4, 0.88, 0, 0.008, 0.01);
 
     // Gripping fingers on the left edge
-    for (const fy of [0.54, 0.72, 0.90]) {
+    for (const fy of [0.60, 0.73, 0.86]) {
       T.box(g, 0.1, 0.12, 0.1, '#faf8ff', -0.4, fy, 0.05, 0.014, 0.045);
     }
 
@@ -161,8 +161,8 @@ L.phoneInsert = () => {
     // Thumb pivoted right at the palm joint
     thumbGroup = new THREE.Group();
     thumbGroup.position.set(0.42, 0.28, 0.09);
-    T.box(thumbGroup, 0.15, 0.38, 0.11, '#faf8ff', 0, 0.17, 0, 0.016, 0.07);
-    T.box(thumbGroup, 0.1, 0.1, 0.025, '#e6dff5', 0, 0.29, 0.05, 0, 0.02);
+    T.box(thumbGroup, 0.15, 0.50, 0.11, '#faf8ff', 0, 0.23, 0, 0.016, 0.07);
+    T.box(thumbGroup, 0.1, 0.1, 0.025, '#e6dff5', 0, 0.41, 0.05, 0, 0.02);
     g.add(thumbGroup);
   }, 0);
 
@@ -178,9 +178,9 @@ L.phoneInsert = () => {
         const u = (t * 1.65) % 1;
         thumbGroup.rotation.set(-0.08, 0, 1.02 - u * 0.5);
       } else if (mode === 'shake') {
-        thumbGroup.rotation.set(-0.06, 0, 0.78 + Math.sin(t * 36) * 0.08);
+        thumbGroup.rotation.set(-0.06, 0, 1.08 + Math.sin(t * 36) * 0.06);
       } else {
-        thumbGroup.rotation.set(-0.04, 0, 0.84);
+        thumbGroup.rotation.set(-0.04, 0, 1.08);
       }
     }
   };
@@ -260,11 +260,11 @@ L.film([
     t: 0,
     set: brSet,
     act(t) {
-      tbl.at(0, 1.08, 0);
+      tbl.at(0, 1.42, 0);
       chA.at(0, 0.2, 0);
       hero.put(0, 0.2, 0);
       hero.stance({ sit: true, seat: 0.56, lean: 0.08 });
-      hero.gesture(t, 'cross', 'hold');
+      hero.gesture(t, 'rest', 'hold');
       hero.holdProp(handPhone, 'right', { x: 0, y: 0.1, z: 0.07, rx: -0.45, s: 0.9 });
       hero.face('bored', t, { look: 0.15, tilt: 0.06 });
     },
@@ -327,7 +327,7 @@ L.film([
       tbl.at(0, 0, 0);
       hero.put(-0.4, -0.78, 0.45);
       hero.stance({ lean: 0.08 });
-      hero.gesture(t, 'talk', 'point');
+      hero.gesture(t, 'rest', 'point');
       hero.face('grin', t, { look: 0.35, talk: true });
       kitty.at(0.68, 0.05, -0.5, 1.02);
       kitty.tip(0);
@@ -341,7 +341,7 @@ L.film([
       tbl.at(0, 0, 0);
       hero.put(-1.35, -0.78, 0.55);
       hero.stance({});
-      hero.gesture(t, 'hips', 'shrug');
+      hero.gesture(t, 'hips', 'rest');
       hero.face('bored', t, { look: 0.35 });
       const fall = Math.min(1, Math.max(0, (t - tAsleep) / 0.45));
       kitty.at(0.68, 0.05, -0.5, 1.02 + fall * 0.28);
@@ -357,7 +357,7 @@ L.film([
       tbl.at(0, 0, 0);
       hero.put(-0.25, -0.78, 0.15);
       hero.stance({ lean: -0.1 + bounce });
-      hero.gesture(t, 'cheer', 'startle');
+      hero.gesture(t, 'hips', 'hips');
       hero.face('grin', t, { tilt: bounce * 2.0 });
       kitty.at(0.68, 0.05, -0.5, 1.3);
       kitty.tip(-1.35);
