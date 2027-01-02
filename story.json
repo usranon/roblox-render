@@ -1,123 +1,1416 @@
 {
-  "title": "Plant Person",
-  "language": "en",
-  "script": [
-    [
-      "N",
-      "You decide you are finally a plant person."
-    ],
-    [
-      "N",
-      "At the flower shop,"
-    ],
-    [
-      "N",
-      "you pick the smallest one, just to be safe."
-    ],
-    [
-      "N",
-      "You carry it home like a newborn."
-    ],
-    [
-      "N",
-      "You give it the best window."
-    ],
-    [
-      "N",
-      "By lunch, it has a name, a blanket,"
-    ],
-    [
-      "N",
-      "and a nap schedule."
-    ],
-    [
-      "N",
-      "The next morning,"
-    ],
-    [
-      "N",
-      "there is one new leaf."
-    ],
-    [
-      "N",
-      "You call your neighbor over."
-    ],
-    [
-      "N",
-      "She owns forty plants."
-    ],
-    [
-      "N",
-      "She is not impressed."
-    ],
-    [
-      "N",
-      "You absolutely are."
-    ]
+ "title": "What If Your Face Controlled the Weather?",
+ "language": "en",
+ "script": [
+  [
+   "N",
+   "The monster outside your window is real."
   ],
-  "cues": [
-    {
-      "sfx": "pop",
-      "word": "person",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "chime",
-      "word": "smallest",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.14
-    },
-    {
-      "sfx": "breeze",
-      "word": "home",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.12
-    },
-    {
-      "sfx": "tap",
-      "word": "window",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.18
-    },
-    {
-      "sfx": "pop",
-      "word": "blanket",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "ding",
-      "word": "leaf",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.2
-    },
-    {
-      "sfx": "knock",
-      "word": "neighbor",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.18
-    },
-    {
-      "sfx": "thud",
-      "word": "impressed",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "chime",
-      "word": "absolutely",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.2
-    }
+  [
+   "N",
+   "It copies your face."
+  ],
+  [
+   "N",
+   "You are twenty years old,"
+  ],
+  [
+   "N",
+   "it is three in the morning,"
+  ],
+  [
+   "N",
+   "and you are flat on your back with the blanket pulled up to your chin."
+  ],
+  [
+   "N",
+   "Thunder rolls across the roof."
+  ],
+  [
+   "N",
+   "The glass shivers."
+  ],
+  [
+   "N",
+   "You squeeze your eyes shut,"
+  ],
+  [
+   "N",
+   "and the rain gets harder."
+  ],
+  [
+   "N",
+   "You clench your jaw,"
+  ],
+  [
+   "N",
+   "and something cracks so close that your lamp jumps."
+  ],
+  [
+   "N",
+   "You have hated that sound since you were seven,"
+  ],
+  [
+   "N",
+   "when you were sure it was a giant dragging furniture across the sky,"
+  ],
+  [
+   "N",
+   "looking for one particular kid."
+  ],
+  [
+   "N",
+   "You would lie perfectly still,"
+  ],
+  [
+   "N",
+   "so it could not find you."
+  ],
+  [
+   "N",
+   "Tonight you try something new."
+  ],
+  [
+   "N",
+   "You are too tired to be scared,"
+  ],
+  [
+   "N",
+   "so you yawn."
+  ],
+  [
+   "N",
+   "The thunder trails off into a long,"
+  ],
+  [
+   "N",
+   "lazy grumble."
+  ],
+  [
+   "N",
+   "The rain slows to a drip."
+  ],
+  [
+   "N",
+   "You stare at the ceiling."
+  ],
+  [
+   "N",
+   "You raise your eyebrows,"
+  ],
+  [
+   "N",
+   "and the clouds lift."
+  ],
+  [
+   "N",
+   "You scrunch your nose,"
+  ],
+  [
+   "N",
+   "and a single burst of hail rattles the gutter."
+  ],
+  [
+   "N",
+   "You pull your most offended face,"
+  ],
+  [
+   "N",
+   "and a gust slaps the curtains sideways."
+  ],
+  [
+   "N",
+   "By sunrise you have done what any sensible adult would do."
+  ],
+  [
+   "N",
+   "You are sitting on the edge of your bed with your phone camera open,"
+  ],
+  [
+   "N",
+   "making faces at yourself and taking notes."
+  ],
+  [
+   "N",
+   "A soft smile brings sun."
+  ],
+  [
+   "N",
+   "A real laugh brings a warm breeze that smells like cut grass."
+  ],
+  [
+   "N",
+   "Boredom gives you a flat white sky that could put a pigeon to sleep."
+  ],
+  [
+   "N",
+   "Worry brings fog."
+  ],
+  [
+   "N",
+   "Embarrassment, for reasons nobody can explain,"
+  ],
+  [
+   "N",
+   "brings sleet."
+  ],
+  [
+   "N",
+   "Anger brings thunder, and fear brings the whole orchestra."
+  ],
+  [
+   "N",
+   "Then your phone rings."
+  ],
+  [
+   "N",
+   "It is your mother."
+  ],
+  [
+   "N",
+   "You tell her, carefully,"
+  ],
+  [
+   "N",
+   "that something strange is going on with the sky."
+  ],
+  [
+   "N",
+   "She does not laugh."
+  ],
+  [
+   "N",
+   "She does not ask if you have been sleeping."
+  ],
+  [
+   "N",
+   "She only says, come over for breakfast,"
+  ],
+  [
+   "N",
+   "and bring a coat."
+  ],
+  [
+   "N",
+   "Your mother lives across town in a narrow brick house with a green front door and a mailbox that has leaned to the left for nine years."
+  ],
+  [
+   "N",
+   "She opens the door before you can knock."
+  ],
+  [
+   "N",
+   "She is smiling."
+  ],
+  [
+   "N",
+   "She is always smiling."
+  ],
+  [
+   "N",
+   "She smiled when the boiler died,"
+  ],
+  [
+   "N",
+   "and when you reversed her car into a hedge."
+  ],
+  [
+   "N",
+   "In the kitchen she sets down two mugs and sits across from you."
+  ],
+  [
+   "N",
+   "She says there is only one rule,"
+  ],
+  [
+   "N",
+   "and it matters more than anything else you will ever learn."
+  ],
+  [
+   "N",
+   "Never smile when you do not mean it."
+  ],
+  [
+   "N",
+   "She explains it slowly."
+  ],
+  [
+   "N",
+   "A real face makes real weather,"
+  ],
+  [
+   "N",
+   "and real weather passes."
+  ],
+  [
+   "N",
+   "Rain falls, gardens drink,"
+  ],
+  [
+   "N",
+   "and it is over."
+  ],
+  [
+   "N",
+   "But a fake smile does not erase the storm underneath."
+  ],
+  [
+   "N",
+   "It only holds it up there,"
+  ],
+  [
+   "N",
+   "out of sight, getting heavier."
+  ],
+  [
+   "N",
+   "Every forced grin adds another cloud to the pile."
+  ],
+  [
+   "N",
+   "And one day the pile comes down all at once."
+  ],
+  [
+   "N",
+   "You ask how she knows."
+  ],
+  [
+   "N",
+   "She passes you the jam and says she read it somewhere."
+  ],
+  [
+   "N",
+   "For two whole weeks,"
+  ],
+  [
+   "N",
+   "you are magnificent."
+  ],
+  [
+   "N",
+   "Well, you are fairly good."
+  ],
+  [
+   "N",
+   "You frown gently at the dry flower boxes along your street and give them a ten minute shower."
+  ],
+  [
+   "N",
+   "You think about warm bread,"
+  ],
+  [
+   "N",
+   "and the clouds part over the bakery queue."
+  ],
+  [
+   "N",
+   "You learn that weather has manners."
+  ],
+  [
+   "N",
+   "A small smile is a small patch of sun,"
+  ],
+  [
+   "N",
+   "about the width of a bus stop."
+  ],
+  [
+   "N",
+   "A proper grin covers the whole district."
+  ],
+  [
+   "N",
+   "And you love it."
+  ],
+  [
+   "N",
+   "For the first time in your life,"
+  ],
+  [
+   "N",
+   "you are useful."
+  ],
+  [
+   "N",
+   "You have always been the person who says sorry to chairs."
+  ],
+  [
+   "N",
+   "You once ate an entire wrong sandwich because sending it back felt aggressive."
+  ],
+  [
+   "N",
+   "You are not a brave man."
+  ],
+  [
+   "N",
+   "You are a very polite man with a very large sky."
+  ],
+  [
+   "N",
+   "Your manager at the coffee bar is called Mr."
+  ],
+  [
+   "N",
+   "Dorsey, and he has noticed that it is sunny whenever you are cheerful."
+  ],
+  [
+   "N",
+   "He only knows that sunshine sells iced drinks."
+  ],
+  [
+   "N",
+   "So on Monday he leans on the counter and asks if you could try being a bit more upbeat."
+  ],
+  [
+   "N",
+   "You were up half the night."
+  ],
+  [
+   "N",
+   "Your feet hurt."
+  ],
+  [
+   "N",
+   "You would like to tell him that."
+  ],
+  [
+   "N",
+   "Instead, you stretch your mouth into a wide,"
+  ],
+  [
+   "N",
+   "bright, customer shaped smile."
+  ],
+  [
+   "N",
+   "The sun comes out."
+  ],
+  [
+   "N",
+   "It looks perfect."
+  ],
+  [
+   "N",
+   "That is the problem."
+  ],
+  [
+   "N",
+   "It looks absolutely perfect,"
+  ],
+  [
+   "N",
+   "and nothing happens."
+  ],
+  [
+   "N",
+   "No crack of thunder."
+  ],
+  [
+   "N",
+   "No warning light."
+  ],
+  [
+   "N",
+   "You glance up at a clean blue sky and think that your mother may have been exaggerating."
+  ],
+  [
+   "N",
+   "So you do it again."
+  ],
+  [
+   "N",
+   "You smile when a customer clicks his fingers at you."
+  ],
+  [
+   "N",
+   "You smile when Mr."
+  ],
+  [
+   "N",
+   "Dorsey moves your day off."
+  ],
+  [
+   "N",
+   "You smile when your neighbor practices the trumpet at midnight,"
+  ],
+  [
+   "N",
+   "and tell him it was lovely."
+  ],
+  [
+   "N",
+   "Each time the sun obeys."
+  ],
+  [
+   "N",
+   "Each time you feel something very small settle behind your ribs,"
+  ],
+  [
+   "N",
+   "like a coin dropped into a jar."
+  ],
+  [
+   "N",
+   "Then there is Rae."
+  ],
+  [
+   "N",
+   "Rae runs the flower stall on the promenade and paints in the evenings,"
+  ],
+  [
+   "N",
+   "and she is the only person who can tell when you are pretending to like your own haircut."
+  ],
+  [
+   "N",
+   "On Saturday she is holding her first outdoor show."
+  ],
+  [
+   "N",
+   "Twenty six paintings on wooden easels,"
+  ],
+  [
+   "N",
+   "right by the sea."
+  ],
+  [
+   "N",
+   "She has saved for it since spring."
+  ],
+  [
+   "N",
+   "She hands you a coffee and asks,"
+  ],
+  [
+   "N",
+   "very quietly, whether the weather is going to be all right."
+  ],
+  [
+   "N",
+   "She does not know about the sky."
+  ],
+  [
+   "N",
+   "She is only nervous."
+  ],
+  [
+   "N",
+   "But her hands are shaking,"
+  ],
+  [
+   "N",
+   "and you would do anything to make them stop."
+  ],
+  [
+   "N",
+   "So you give her your biggest smile and say,"
+  ],
+  [
+   "N",
+   "I promise."
+  ],
+  [
+   "N",
+   "By Wednesday the jar behind your ribs is nearly full."
+  ],
+  [
+   "N",
+   "You can feel it when you climb stairs."
+  ],
+  [
+   "N",
+   "Old Mrs."
+  ],
+  [
+   "N",
+   "Abara, who has run the bakery since before you were born,"
+  ],
+  [
+   "N",
+   "rubs her knee and says that something big is coming."
+  ],
+  [
+   "N",
+   "You tell her it is going to be a lovely week."
+  ],
+  [
+   "N",
+   "And you smile."
+  ],
+  [
+   "N",
+   "On Thursday night your mother calls to ask how you are."
+  ],
+  [
+   "N",
+   "You are sitting in the dark with fog pressing at the window."
+  ],
+  [
+   "N",
+   "You tell her you have never been better."
+  ],
+  [
+   "N",
+   "She is quiet for a moment."
+  ],
+  [
+   "N",
+   "Then she says that is wonderful,"
+  ],
+  [
+   "N",
+   "sweetheart, in a voice with a smile stretched right across it."
+  ],
+  [
+   "N",
+   "Somewhere far off, on her side of town,"
+  ],
+  [
+   "N",
+   "you hear a low rumble."
+  ],
+  [
+   "N",
+   "You barely notice."
+  ],
+  [
+   "N",
+   "You are too busy checking the forecast,"
+  ],
+  [
+   "N",
+   "which says sunshine, because you have been smiling at it all day."
+  ],
+  [
+   "N",
+   "Saturday arrives golden."
+  ],
+  [
+   "N",
+   "The promenade is packed."
+  ],
+  [
+   "N",
+   "Palm trees hold still,"
+  ],
+  [
+   "N",
+   "boats sit on flat water,"
+  ],
+  [
+   "N",
+   "and Rae has arranged her paintings in a long gentle curve."
+  ],
+  [
+   "N",
+   "A woman with silver glasses stands in front of the largest one,"
+  ],
+  [
+   "N",
+   "a blue kitchen window,"
+  ],
+  [
+   "N",
+   "and asks the price."
+  ],
+  [
+   "N",
+   "Rae looks over at you with her whole face lit up."
+  ],
+  [
+   "N",
+   "And Mr."
+  ],
+  [
+   "N",
+   "Dorsey appears at your shoulder."
+  ],
+  [
+   "N",
+   "He says business is so good that you will be working every weekend until autumn."
+  ],
+  [
+   "N",
+   "He says he knew you would not mind."
+  ],
+  [
+   "N",
+   "You mind."
+  ],
+  [
+   "N",
+   "You mind enormously."
+  ],
+  [
+   "N",
+   "You can feel the word no climbing up your throat,"
+  ],
+  [
+   "N",
+   "and you can see Rae watching you,"
+  ],
+  [
+   "N",
+   "and you cannot let anything spoil her day."
+  ],
+  [
+   "N",
+   "So you lift the corners of your mouth one more time."
+  ],
+  [
+   "N",
+   "The jar breaks."
+  ],
+  [
+   "N",
+   "It does not start with rain."
+  ],
+  [
+   "N",
+   "It starts with silence."
+  ],
+  [
+   "N",
+   "Every gull lands at once."
+  ],
+  [
+   "N",
+   "The light turns the color of an old bruise."
+  ],
+  [
+   "N",
+   "Then the first bolt comes down into the sea,"
+  ],
+  [
+   "N",
+   "and the sound hits you in the chest,"
+  ],
+  [
+   "N",
+   "and you are seven years old again."
+  ],
+  [
+   "N",
+   "The wind takes an umbrella,"
+  ],
+  [
+   "N",
+   "then a deck chair,"
+  ],
+  [
+   "N",
+   "then the price list."
+  ],
+  [
+   "N",
+   "Hail drums on the parked cars."
+  ],
+  [
+   "N",
+   "People run for the shop doorways."
+  ],
+  [
+   "N",
+   "And Rae does not run."
+  ],
+  [
+   "N",
+   "She throws both arms around the blue kitchen painting and tries to hold it down by herself."
+  ],
+  [
+   "N",
+   "You know exactly what would stop this."
+  ],
+  [
+   "N",
+   "Calm."
+  ],
+  [
+   "N",
+   "A peaceful face."
+  ],
+  [
+   "N",
+   "So you try to arrange one."
+  ],
+  [
+   "N",
+   "You relax your forehead."
+  ],
+  [
+   "N",
+   "You lift your cheeks."
+  ],
+  [
+   "N",
+   "You smile, as serenely as you have ever smiled,"
+  ],
+  [
+   "N",
+   "and lightning splits a lamp post in half."
+  ],
+  [
+   "N",
+   "You smile harder."
+  ],
+  [
+   "N",
+   "The sea stands up."
+  ],
+  [
+   "N",
+   "Never smile when you do not mean it."
+  ],
+  [
+   "N",
+   "Here is the truth about you."
+  ],
+  [
+   "N",
+   "You are not built for this."
+  ],
+  [
+   "N",
+   "Your knees have stopped working."
+  ],
+  [
+   "N",
+   "You are crouched behind an upturned cafe table with your hood pulled tight,"
+  ],
+  [
+   "N",
+   "and every instinct you own says to lie perfectly still,"
+  ],
+  [
+   "N",
+   "so it cannot find you."
+  ],
+  [
+   "N",
+   "A hero would stride into the storm."
+  ],
+  [
+   "N",
+   "You would quite like to go home."
+  ],
+  [
+   "N",
+   "But Rae is losing her grip."
+  ],
+  [
+   "N",
+   "So you crawl."
+  ],
+  [
+   "N",
+   "You do it badly."
+  ],
+  [
+   "N",
+   "You bang your elbow,"
+  ],
+  [
+   "N",
+   "you get a mouthful of rain,"
+  ],
+  [
+   "N",
+   "and you lose one shoe to the gutter."
+  ],
+  [
+   "N",
+   "You reach the easel and grab the other side of the frame."
+  ],
+  [
+   "N",
+   "Rae shouts over the wind and asks if you are all right."
+  ],
+  [
+   "N",
+   "It is such an easy question."
+  ],
+  [
+   "N",
+   "You have answered it ten thousand times."
+  ],
+  [
+   "N",
+   "Your mouth is already forming the word fine."
+  ],
+  [
+   "N",
+   "You stop it."
+  ],
+  [
+   "N",
+   "You say no."
+  ],
+  [
+   "N",
+   "Your voice cracks in the middle."
+  ],
+  [
+   "N",
+   "You say you are terrified."
+  ],
+  [
+   "N",
+   "You say you are exhausted,"
+  ],
+  [
+   "N",
+   "and you hate the weekend shifts,"
+  ],
+  [
+   "N",
+   "and the trumpet is awful,"
+  ],
+  [
+   "N",
+   "and you promised her a sunny day because you could not bear to tell her that you did not know."
+  ],
+  [
+   "N",
+   "Your face does whatever it wants."
+  ],
+  [
+   "N",
+   "It crumples."
+  ],
+  [
+   "N",
+   "And the sky lets go."
+  ],
+  [
+   "N",
+   "The thunder steps back."
+  ],
+  [
+   "N",
+   "The hail turns soft."
+  ],
+  [
+   "N",
+   "What comes down now is plain,"
+  ],
+  [
+   "N",
+   "steady, ordinary rain, warm as bathwater,"
+  ],
+  [
+   "N",
+   "and it falls for nearly an hour while everything you swallowed drains away into the sea."
+  ],
+  [
+   "N",
+   "Rae looks at you for a long time."
+  ],
+  [
+   "N",
+   "She does not ask you to fix it."
+  ],
+  [
+   "N",
+   "She moves up under the awning,"
+  ],
+  [
+   "N",
+   "makes room, and says,"
+  ],
+  [
+   "N",
+   "you could have just told me."
+  ],
+  [
+   "N",
+   "You know that now."
+  ],
+  [
+   "N",
+   "The silver glasses woman comes back with her collar soaked and buys the blue kitchen anyway."
+  ],
+  [
+   "N",
+   "She says it looks better with weather on it."
+  ],
+  [
+   "N",
+   "Mr."
+  ],
+  [
+   "N",
+   "Dorsey asks about Sunday."
+  ],
+  [
+   "N",
+   "You look him in the eye,"
+  ],
+  [
+   "N",
+   "let your face be as unimpressed as it truly is,"
+  ],
+  [
+   "N",
+   "and say no."
+  ],
+  [
+   "N",
+   "A small, precise cloud forms directly over his head."
+  ],
+  [
+   "N",
+   "By evening it is over."
+  ],
+  [
+   "N",
+   "The pavement steams."
+  ],
+  [
+   "N",
+   "Your one remaining shoe squelches."
+  ],
+  [
+   "N",
+   "You are sitting beside Rae on a park bench,"
+  ],
+  [
+   "N",
+   "watching the clouds turn pink,"
+  ],
+  [
+   "N",
+   "and for the first time in weeks your chest is completely empty."
+  ],
+  [
+   "N",
+   "Calm."
+  ],
+  [
+   "N",
+   "Honestly calm."
+  ],
+  [
+   "N",
+   "So why can you still hear thunder?"
+  ],
+  [
+   "N",
+   "You check your own face."
+  ],
+  [
+   "N",
+   "Relaxed."
+  ],
+  [
+   "N",
+   "You check the sky above you."
+  ],
+  [
+   "N",
+   "Clear."
+  ],
+  [
+   "N",
+   "But across town there is one black cloud,"
+  ],
+  [
+   "N",
+   "tall and narrow, sitting over a single street."
+  ],
+  [
+   "N",
+   "Your mother's street."
+  ],
+  [
+   "N",
+   "And suddenly you are remembering every storm from when you were seven."
+  ],
+  [
+   "N",
+   "That was the winter your father left."
+  ],
+  [
+   "N",
+   "All day your mother smiled."
+  ],
+  [
+   "N",
+   "She smiled packing your lunch."
+  ],
+  [
+   "N",
+   "She smiled at the neighbors."
+  ],
+  [
+   "N",
+   "She smiled when she tucked you in."
+  ],
+  [
+   "N",
+   "And every night the giant came to drag his furniture across the sky."
+  ],
+  [
+   "N",
+   "It was never looking for you."
+  ],
+  [
+   "N",
+   "It was her."
+  ],
+  [
+   "N",
+   "She did not read that rule somewhere."
+  ],
+  [
+   "N",
+   "She learned it."
+  ],
+  [
+   "N",
+   "And then she broke it every single day for thirteen years,"
+  ],
+  [
+   "N",
+   "so that her frightened little boy would only ever see a mum who was fine."
+  ],
+  [
+   "N",
+   "You run."
+  ],
+  [
+   "N",
+   "You are not good at running,"
+  ],
+  [
+   "N",
+   "and you are wearing one shoe,"
+  ],
+  [
+   "N",
+   "but you run."
+  ],
+  [
+   "N",
+   "The rain on her street is so thick that you can barely find the leaning mailbox."
+  ],
+  [
+   "N",
+   "Every window is dark."
+  ],
+  [
+   "N",
+   "You let yourself in,"
+  ],
+  [
+   "N",
+   "and there she is at the kitchen table,"
+  ],
+  [
+   "N",
+   "with both hands around a cold mug,"
+  ],
+  [
+   "N",
+   "while the house shakes."
+  ],
+  [
+   "N",
+   "She looks up."
+  ],
+  [
+   "N",
+   "And out of pure habit,"
+  ],
+  [
+   "N",
+   "she begins to smile."
+  ],
+  [
+   "N",
+   "You sit down across from her."
+  ],
+  [
+   "N",
+   "You tell her she does not have to."
+  ],
+  [
+   "N",
+   "She says she is fine."
+  ],
+  [
+   "N",
+   "Thunder cracks."
+  ],
+  [
+   "N",
+   "You just wait."
+  ],
+  [
+   "N",
+   "She says she did not want to scare you."
+  ],
+  [
+   "N",
+   "You tell her that you were scared anyway,"
+  ],
+  [
+   "N",
+   "mum, you were scared of the smile too,"
+  ],
+  [
+   "N",
+   "you just did not know it."
+  ],
+  [
+   "N",
+   "Her chin wobbles."
+  ],
+  [
+   "N",
+   "The smile holds for one more second,"
+  ],
+  [
+   "N",
+   "out of sheer stubbornness."
+  ],
+  [
+   "N",
+   "Then it falls."
+  ],
+  [
+   "N",
+   "And she cries."
+  ],
+  [
+   "N",
+   "Properly, loudly, with her shoulders going."
+  ],
+  [
+   "N",
+   "The roof roars."
+  ],
+  [
+   "N",
+   "The gutters overflow."
+  ],
+  [
+   "N",
+   "Every instinct tells you to cheer her up,"
+  ],
+  [
+   "N",
+   "to crack a joke,"
+  ],
+  [
+   "N",
+   "to pull a sunny face and push the clouds away."
+  ],
+  [
+   "N",
+   "You do none of it."
+  ],
+  [
+   "N",
+   "You let your own face be sad."
+  ],
+  [
+   "N",
+   "You hold her hand."
+  ],
+  [
+   "N",
+   "It rains on both of you all night long,"
+  ],
+  [
+   "N",
+   "and it is the first storm of your life that does not frighten you at all."
+  ],
+  [
+   "N",
+   "In the morning the whole town smells new."
+  ],
+  [
+   "N",
+   "Her garden, which has been struggling for years,"
+  ],
+  [
+   "N",
+   "is standing straight up."
+  ],
+  [
+   "N",
+   "She makes toast."
+  ],
+  [
+   "N",
+   "She burns it."
+  ],
+  [
+   "N",
+   "She says a word you have never heard her say,"
+  ],
+  [
+   "N",
+   "and a tiny gust blows the tea towel off its hook."
+  ],
+  [
+   "N",
+   "You both stare at it."
+  ],
+  [
+   "N",
+   "Then she laughs, a real one,"
+  ],
+  [
+   "N",
+   "crooked and snorting, and warm light pours through the kitchen window."
+  ],
+  [
+   "N",
+   "You still get it wrong sometimes."
+  ],
+  [
+   "N",
+   "You catch yourself grinning at Mr."
+  ],
+  [
+   "N",
+   "Dorsey, and you stop,"
+  ],
+  [
+   "N",
+   "and you tell the truth in a very small voice."
+  ],
+  [
+   "N",
+   "Rae says you are getting better at it."
+  ],
+  [
+   "N",
+   "Your trumpet playing neighbor is no longer speaking to you."
+  ],
+  [
+   "N",
+   "And when the thunder comes now,"
+  ],
+  [
+   "N",
+   "you do not hide under the blanket."
+  ],
+  [
+   "N",
+   "You put the kettle on,"
+  ],
+  [
+   "N",
+   "you pick up your phone,"
+  ],
+  [
+   "N",
+   "and you ask somebody how they are really doing."
+  ],
+  [
+   "N",
+   "Then you wait for the true answer."
   ]
+ ],
+ "cues": [
+  {
+   "sfx": "thunder",
+   "idx": 37,
+   "delay": 0.0,
+   "vol": 0.3
+  },
+  {
+   "sfx": "crack",
+   "idx": 60,
+   "delay": 0.0,
+   "vol": 0.25
+  },
+  {
+   "sfx": "whoosh",
+   "idx": 169,
+   "delay": 0.0,
+   "vol": 0.22
+  },
+  {
+   "sfx": "ding",
+   "idx": 258,
+   "delay": 0.0,
+   "vol": 0.22
+  },
+  {
+   "sfx": "tap",
+   "idx": 363,
+   "delay": 0.0,
+   "vol": 0.2
+  },
+  {
+   "sfx": "chime",
+   "idx": 681,
+   "delay": 0.0,
+   "vol": 0.18
+  },
+  {
+   "sfx": "chime",
+   "idx": 891,
+   "delay": 0.0,
+   "vol": 0.18
+  },
+  {
+   "sfx": "rumble",
+   "idx": 1018,
+   "delay": 0.0,
+   "vol": 0.25
+  },
+  {
+   "sfx": "glass",
+   "idx": 1174,
+   "delay": 0.0,
+   "vol": 0.4
+  },
+  {
+   "sfx": "boom_big",
+   "idx": 1203,
+   "delay": 0.0,
+   "vol": 0.4
+  },
+  {
+   "sfx": "thunder",
+   "idx": 1307,
+   "delay": 0.0,
+   "vol": 0.4
+  },
+  {
+   "sfx": "thud",
+   "idx": 1401,
+   "delay": 0.0,
+   "vol": 0.25
+  },
+  {
+   "sfx": "breeze",
+   "idx": 1526,
+   "delay": 0.0,
+   "vol": 0.25
+  },
+  {
+   "sfx": "thunder",
+   "idx": 1931,
+   "delay": 0.0,
+   "vol": 0.35
+  },
+  {
+   "sfx": "whoosh",
+   "idx": 2099,
+   "delay": 0.0,
+   "vol": 0.2
+  },
+  {
+   "sfx": "click",
+   "idx": 2188,
+   "delay": 0.0,
+   "vol": 0.2
+  }
+ ]
 }
