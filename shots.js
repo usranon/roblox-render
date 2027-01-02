@@ -1,210 +1,324 @@
 const L = KIT(LOOK.init());
 
-// @kit pottedPlant
-// @doc const p = L.pottedPlant(potColor); p.at(x,z,ry,y,s): small desk plant in a pot, about 0.65 tall
-L.pottedPlant = (pot = '#c4633f') => {
-  const T = L.tools;
-  return T.prop(g => {
-    T.cyl(g, 0.17, 0.13, 0.26, pot, 0, 0.13, 0, 0.014);
-    T.cyl(g, 0.19, 0.19, 0.05, pot, 0, 0.27, 0, 0.012);
-    T.cyl(g, 0.018, 0.022, 0.24, '#3f6b3a', 0, 0.4, 0, 0.008);
-    for (const [x, y, rz] of [[-0.11, 0.44, 0.5], [0.11, 0.5, -0.5], [0, 0.57, 0]]) {
-      const m = T.ball(g, 0.1, '#4f9a58', x, y, 0, 0.012);
-      if (m && m.scale) { m.scale.set(1, 0.55, 0.6); m.rotation.z = rz; }
-    }
-  }, 0);
+// @kit weather
+// @doc L.weather(set): returns w(t,{cloud,rain,hail,fog,flash,sun,x,z}) for outdoor sets; values 0 to 1; call every frame.
+L.weather = function (set) {
+  const root = new THREE.Group(); set.add(root);
+  const h = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const flat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o >= 1 });
+  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); root.add(m); return m; };
+  const rainGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.35, 4), hailGeo = new THREE.SphereGeometry(0.045, 6, 4);
+  const cloudGeo = new THREE.SphereGeometry(1, 12, 8);
+  const drops = [], ice = [], clouds = [], mist = [], bolt = [];
+  const rm = flat('#a9c4ee', 0.65), hm = flat('#f2f6ff', 1), cm = flat('#4b4f6e', 0.92), fm = flat('#cfd3e0', 0.22);
+  for (let i = 0; i < 260; i++) drops.push(add(rainGeo, rm));
+  for (let i = 0; i < 90; i++) ice.push(add(hailGeo, hm));
+  for (let i = 0; i < 22; i++) clouds.push(add(cloudGeo, cm));
+  for (let i = 0; i < 10; i++) mist.push(add(cloudGeo, fm));
+  for (let i = 0; i < 7; i++) bolt.push(add(new THREE.BoxGeometry(0.09, 0.9, 0.05), flat('#fff6c2', 1)));
+  const sunBall = add(cloudGeo, flat('#ffd76a', 1));
+  return (t, o = {}) => {
+    const { cloud = 0, rain = 0, hail = 0, fog = 0, flash = 0, sun = 0, x = 0, z = 0 } = o;
+    const fall = (list, amount, speed, k) => list.forEach((m, i) => {
+      m.visible = i < list.length * amount;
+      const y = 6 - ((t * speed + h(i, k) * 6) % 6);
+      m.position.set(x + (h(i, k + 1) - 0.5) * 12, y, z + (h(i, k + 2) - 0.5) * 8);
+    });
+    fall(drops, rain, 8, 1); fall(ice, hail, 6, 5);
+    clouds.forEach((m, i) => {
+      m.visible = i < clouds.length * cloud;
+      m.position.set(x + (h(i, 9) - 0.5) * 18 + Math.sin(t * 0.2 + i) * 0.4, 6.3 + h(i, 10) * 1.2, z - 2 - h(i, 11) * 5);
+      m.scale.set(1.6 + h(i, 12), 0.6, 1);
+    });
+    mist.forEach((m, i) => {
+      m.visible = i < mist.length * fog;
+      m.position.set(x + (h(i, 13) - 0.5) * 12 + Math.sin(t * 0.3 + i), 0.5 + h(i, 14), z - 1 - h(i, 15) * 3);
+      m.scale.set(1.8, 0.5, 0.8);
+    });
+    const on = flash > 0 && ((t * 0.8) % 1) < 0.14 * flash;
+    const bx = x + (h(Math.floor(t * 0.8), 3) - 0.5) * 7;
+    bolt.forEach((m, i) => {
+      m.visible = on;
+      m.position.set(bx + (i % 2 ? 0.22 : -0.22), 6 - i * 0.75, z - 3);
+      m.rotation.z = i % 2 ? 0.55 : -0.55;
+    });
+    sunBall.visible = sun > 0;
+    sunBall.position.set(x + 4, 5.5, z - 6); sunBall.scale.setScalar(0.7 * sun);
+  };
 };
 // @end
 
-const twSet = L.town();
-{
-  const cv = document.createElement('canvas');
-  cv.width = 64; cv.height = 256;
-  const ctx = cv.getContext('2d');
-  const gr = ctx.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#3fa6ff');
-  gr.addColorStop(0.55, '#9cd2ff');
-  gr.addColorStop(1, '#ffe9c8');
-  ctx.fillStyle = gr;
-  ctx.fillRect(0, 0, 64, 256);
-  const st = new THREE.CanvasTexture(cv);
-  st.colorSpace = THREE.SRGBColorSpace;
-  twSet.add(new THREE.Mesh(new THREE.SphereGeometry(140, 32, 20),
-    new THREE.MeshBasicMaterial({ map: st, side: THREE.BackSide })));
-}
-const coSet = L.coast();
-const brSet = L.bedroom();
-const ktSet = L.kitchen();
-const fl = coSet.userData.shops['FLOWERS'];
-
-const hero = L.mc();
-const neighbor = L.actor({ outfit: 'cardigan', top: '#5a6f62', bottom: '#2b3448',
-  shoes: '#3b2e26', hair: 'bun', hairColor: '#3a2b28', glasses: true, lashes: true });
-
-const tbl = L.P.table('#8c5838', 2.2);
-const myPlant = L.pottedPlant();
-const shopPlants = [L.pottedPlant('#4a6a8a'), L.pottedPlant('#d0a04a')];
-const many = Array.from({ length: 8 }, (_, i) =>
-  L.pottedPlant(['#c4633f', '#4a6a8a', '#d0a04a', '#7a5a86'][i % 4]));
-const blanket = L.tools.prop(g => {
-  L.tools.cyl(g, 0.2, 0.17, 0.17, '#7d93c9', 0, 0.12, 0, 0.012);
-  L.tools.cyl(g, 0.205, 0.2, 0.035, '#f1e6d2', 0, 0.215, 0, 0.006);
-}, 0);
-const newLeaf = L.tools.prop(g => {
-  const m = L.tools.ball(g, 0.075, '#a6e35c', 0.06, 0.04, 0, 0.01);
-  if (m && m.scale) { m.scale.set(1, 0.55, 0.6); m.rotation.z = 0.6; }
-}, 0);
-
-const holdPot = () => hero.holdProp(myPlant, 'right',
-  { x: 0, y: -0.12, z: 0.12, s: 0.9, upright: true });
-const blurred = (c, b) => { c.blur = b; return c; };
-const close = (a, size, yaw, b = 11) => blurred(L.cam.close(a, { size, yaw, rise: 0.03 }), b);
-const potCam = (x, z, y, b = 11) =>
-  blurred(L.cam.at([x + 0.6, y + 0.8, z + 2.4], [x, y + 0.32, z], 34), b);
-const onTable = () => { tbl.at(0, 0, 0); myPlant.at(0.15, 0.1, 0, 1.02); };
-const stall = () => {
-  tbl.at(fl.x, -12.55, 0);
-  myPlant.at(fl.x, -12.45, 0, 1.02, 0.75);
-  shopPlants[0].at(fl.x - 0.65, -12.55, 0, 1.02, 1.2);
-  shopPlants[1].at(fl.x + 0.65, -12.55, 0, 1.02, 1.35);
+// @kit easel
+// @doc L.easel(color): wooden easel with a painting; use .at(x,z,ry).
+L.easel = function (color = '#2f5d9e') {
+  const T = L.tools;
+  return L.prop(p => {
+    [-0.42, 0.42].forEach(x => T.box(p, 0.07, 1.7, 0.07, '#8a5a34', x, 0.85, 0, 0.015));
+    T.box(p, 0.07, 1.6, 0.07, '#734a2b', 0, 0.8, -0.35, 0.01);
+    T.box(p, 1.05, 0.8, 0.07, '#f1e7d4', 0, 1.25, 0.06, 0.02);
+    T.box(p, 0.9, 0.65, 0.02, color, 0, 1.25, 0.11, 0);
+    T.box(p, 0.32, 0.36, 0.02, '#f3c96b', 0.1, 1.3, 0.13, 0.01);
+  });
 };
+// @end
 
-const tShop = L.at('At the flower', 0.11);
-const tPick = L.at('you pick', 0.16);
-const tCarry = L.at('carry it home', 0.26);
-const tWindow = L.at('best window', 0.34);
-const tLunch = L.at('By lunch', 0.42);
-const tNap = L.at('nap schedule', 0.52);
-const tMorning = L.at('next morning', 0.59);
-const tLeaf = L.at('new leaf', 0.66);
-const tCall = L.at('neighbor over', 0.73);
-const tForty = L.at('forty plants', 0.81);
-const tNot = L.at('not impressed', 0.88);
-const tAre = L.at('absolutely are', 0.94);
+{
+  // ---------- cast ----------
+  const me = L.mc();
+  const mum = L.actor({ top: '#5f7f72', bottom: '#3b3550', shoes: '#4a2f2a', outfit: 'cardigan', hair: 'bun', hairColor: '#7a6a66', lashes: true, accent: '#d9c3a5' });
+  const rae = L.actor({ top: '#b5623f', bottom: '#27344f', shoes: '#e8e0d0', outfit: 'apron', hair: 'pony', hairColor: '#2b1a16', lashes: true, accent: '#5d7a4a' });
+  const boss = L.actor({ top: '#33415c', bottom: '#23252f', shoes: '#15151b', outfit: 'suit', hair: 'short', hairColor: '#4a3b30', tie: '#8c2f39', glasses: true });
 
-L.film([
-  { t: 0, set: ktSet,
-    act(t) {
-      tbl.at(0, 0, 0);
-      hero.put(-0.4, -0.78, 0.35);
-      hero.stance({});
-      hero.gesture(t, 'hips', 'think');
-      hero.face('think', t, { look: 0.25 });
+  // ---------- sets ----------
+  const SET = {
+    night: L.shell({ wall: '#34365a', floor: '#4a3528', sky: ['#0d1030', '#2c2f5e'], night: true, city: true }),
+    bed: L.bedroom(), kitchen: L.kitchen(), porch: L.porch(),
+    town: L.town(), coast: L.coast(), park: L.sunsetPark()
+  };
+  const W = {};
+  ['porch', 'town', 'coast', 'park'].forEach(k => { W[k] = L.weather(SET[k]); });
+  const shopX = name => { const s = SET.coast.userData.shops; return s && s[name] ? s[name].x : 0; };
+  const FX = shopX('FLOWERS'), CX = shopX('CAFE'), BX = shopX('BAKERY');
+
+  // ---------- props ----------
+  const nightBed = L.snoozeBed();
+  const table = L.P.table(), chairA = L.P.chair(), chairB = L.P.chair();
+  const mugA = L.P.cup('#c9573f'), mugB = L.P.cup('#3f6f8f');
+  const bench = L.P.bench(), counter = L.P.counter(), coffee = L.P.cup('#e8e0d0');
+  const toast = L.P.sandwich();
+  const easels = ['#2f5d9e', '#a4486a', '#3f7d5c', '#c9823a'].map(c => L.easel(c));
+
+  // ---------- camera helpers ----------
+  const at = (p, l, f = 40) => L.cam.at(p, l, f);
+  const close = (a, size = 1.85, yaw = 0.45, rise = 0) => {
+    const c = L.cam.close(a, { size: Math.max(1.85, size), yaw, rise }); c.blur = 11; return c;
+  };
+  const wideSet = (x, z, y = 1.3) => [
+    at([x + 3.2, 2.5, z + 4.6], [x, y, z], 40),
+    at([x - 3.0, 1.0, z + 4.2], [x, y + 0.1, z], 42),
+    at([x + 1.2, 3.6, z + 4.0], [x, y - 0.2, z], 44)
+  ];
+
+  // ---------- stages: each places actors for one location ----------
+  const talk = (a, mood, t, o) => a.face(mood, t, { talk: o, look: 0 });
+  const STAGE = {
+    night: {
+      set: 'night',
+      act(t, o) {
+        nightBed.at(0, -1.2, 0);
+        me.put(0, -0.4, 0); me.stance({ sit: 1, seat: 0.6 }); me.gesture(t, o.g || 'rest', o.g2 || 'rest');
+        me.face(o.m || 'nervous', t, { sweat: o.sweat });
+      },
+      cams: () => [close(me, 1.5, 0.35), ...wideSet(0, -0.6), close(me, 2.0, -0.5)]
     },
-    cams: [L.cam.at([2.5, 1.88, 3.1], [0, 1.45, -0.2], 42)] },
-  { t: tShop, set: coSet,
-    act(t) {
-      stall();
-      hero.put(fl.x - 1.65, -12.1, 0.6);
-      hero.stance({});
-      hero.gesture(t, 'rest', 'think');
-      hero.face('think', t, { look: 0.35 });
+    bed: {
+      set: 'bed',
+      act(t, o) {
+        me.put(0, -0.4, 0); me.stance({ sit: 1, seat: 0.6 }); me.gesture(t, o.g || 'rest', o.g2 || 'hold');
+        me.face(o.m || 'calm', t, {});
+      },
+      cams: () => [close(me, 1.7, 0.5), ...wideSet(0, -0.4), close(me, 1.4, -0.35)]
     },
-    cams: [L.cam.at([fl.x + 0.4, 2.05, -9.2], [fl.x - 0.5, 1.55, -12.4], 50)] },
-  { t: tPick, set: coSet,
-    act(t) {
-      stall();
-      hero.put(fl.x - 0.25, -13.2, 0);
-      hero.stance({ lean: 0.06 });
-      hero.gesture(t, 'rest', 'hold');
-      hero.face('happy', t, { look: 0.2, tilt: 0.08 });
-      // the smallest pot leaves the table and rises into his hand
-      const u = Math.min(1, Math.max(0, (t - tPick - 0.5) / 0.9));
-      const k = u * u * (3 - 2 * u);
-      hero.root.updateMatrixWorld(true);
-      const end = hero.hands.right.localToWorld(new THREE.Vector3(0, 0.09, 0));
-      end.y -= 0.12; end.z += 0.12;
-      myPlant.position.lerpVectors(new THREE.Vector3(fl.x, 1.02, -12.5), end, k);
+    memory: {
+      set: 'night',
+      act(t, o) {
+        mum.put(0.4, -0.6, -0.2); mum.stance({}); mum.gesture(t, 'rest', o.g || 'wave'); mum.face('happy', t, {});
+      },
+      cams: () => [close(mum, 1.6, 0.4), at([2.6, 1.0, 3.2], [0.2, 1.5, -0.8], 40), close(mum, 2.2, -0.5)]
     },
-    cams: [L.cam.at([fl.x + 1.0, 2.35, -9.4], [fl.x - 0.1, 1.85, -12.8], 44)] },
-  { t: tCarry, set: twSet,
-    act(t) {
-      hero.walkTo(t, [-1.4, -3.4], [0.9, -3.4], tCarry, tWindow, 1.35);
-      hero.gesture(t, 'rest', 'hold');
-      holdPot();
-      hero.face('happy', t, { look: 0.15, tilt: 0.06 });
+    kitchen: {
+      set: 'kitchen',
+      act(t, o) {
+        table.at(0, 0, 0); chairA.at(-1.15, 0, Math.PI / 2); chairB.at(1.15, 0, -Math.PI / 2);
+        me.put(-1.15, 0, Math.PI / 2); me.stance({ sit: 1, seat: 0.6 }); me.gesture(t, 'rest', o.g || 'rest');
+        mum.put(1.15, 0, -Math.PI / 2); mum.stance({ sit: 1, seat: 0.6 }); mum.gesture(t, 'rest', o.g2 || 'rest');
+        talk(me, o.m || 'calm', t, o.who === 'me'); talk(mum, o.mm || 'happy', t, o.who === 'mum');
+        mugA.at(-0.35, 0.15, 0, 1.02); mugB.at(0.35, 0.15, 0, 1.02);
+        if (o.toast) toast.at(0, -0.2, 0, 1.02);
+      },
+      cams: () => [close(mum, 1.7, -0.5), at([0, 2.4, 4.4], [0, 1.3, 0], 40), close(me, 1.7, 0.5),
+        at([3.4, 1.9, 2.8], [0, 1.3, 0], 40), at([-3.2, 1.0, 2.9], [0, 1.4, 0], 42)]
     },
-    cams: [L.cam.at([2.0, 1.7, 1.4], [0, 1.5, -3.4], 44)] },
-  { t: tWindow, set: ktSet,
-    act(t) {
-      onTable();
-      hero.put(-0.75, -0.78, 0.6);
-      hero.stance({ lean: 0.14 });
-      hero.gesture(t, 'rest', 'point');
-      hero.face('happy', t, { look: 0.35 });
+    porch: {
+      set: 'porch',
+      act(t, o) {
+        mum.put(0, -0.2, 0.25); mum.stance({}); mum.gesture(t, 'rest', 'wave'); mum.face('happy', t, {});
+        me.put(1.3, 1.2, Math.PI + 0.5); me.stance({}); me.gesture(t, 'rest', 'rest'); me.face(o.m || 'nervous', t, {});
+        W.porch(t, o.w);
+      },
+      cams: () => [at([2.8, 2.1, 4.8], [0.4, 1.4, 0], 40), close(mum, 1.8, 0.35), at([-2.6, 1.1, 4.2], [0.4, 1.6, 0], 42)]
     },
-    cams: [L.cam.at([-2.3, 2.5, 3.4], [-0.25, 1.75, -0.3], 44)] },
-  { t: tLunch, set: ktSet,
-    act(t) {
-      onTable();
-      blanket.at(0.15, 0.1, 0, 1.02);
+    storm: {
+      set: 'porch',
+      act(t) { W.porch(t, { cloud: 1, rain: 1, flash: 1 }); },
+      cams: () => [at([0.5, 0.7, 6.0], [0, 2.4, -1], 48)]
     },
-    cams: [potCam(0.15, 0.1, 1.02)] },
-  { t: tNap, set: ktSet,
-    act(t) {
-      onTable();
-      blanket.at(0.15, 0.1, 0, 1.02);
-      hero.put(-0.55, -0.78, 0.4);
-      hero.stance({ lean: 0.1 });
-      hero.gesture(t, 'hips', 'hips');
-      hero.face('calm', t, { look: 0.35, tilt: 0.1 });
+    street: {
+      set: 'porch',
+      act(t, o, u) {
+        const d = u * 1.3;
+        me.put(-2.6 + d, 1.4, Math.PI / 2); me.stance({ walk: d }); me.gesture(t, 'rest', 'rest', d); me.face('nervous', t, { sweat: 1 });
+        W.porch(t, o.w);
+      },
+      cams: () => [at([2.5, 1.0, 5.0], [0, 1.3, 1], 42), at([-3.5, 3.4, 5.4], [0, 1.2, 0.5], 42), close(me, 1.8, 0.7)]
     },
-    cams: [close(hero, 1.85, -0.3)] },
-  { t: tMorning, set: brSet,
-    act(t) {
-      tbl.at(0, 1.42, 0);
-      myPlant.at(0, 1.42, 0, 1.02);
-      hero.put(-1.5, 0.55, 0.9);
-      hero.stance({});
-      hero.gesture(t, 'rest', 'rest');
-      hero.face('sleepy', t, { look: 0.3 });
+    town: {
+      set: 'town',
+      act(t, o, u) {
+        const d = o.walk ? u * 0.9 : 0;
+        const x = o.walk ? -2.5 + d : 0;
+        me.put(x, -3.5, o.walk ? Math.PI / 2 : 0.2); me.stance({ walk: o.walk ? d : null });
+        if (o.walk) me.gesture(t, 'rest', 'rest', d); else me.gesture(t, 'rest', o.g || 'rest');
+        me.face(o.m || 'happy', t, {});
+        W.town(t, Object.assign({ z: -3.5 }, o.w));
+      },
+      cams: () => [at([4, 2.4, 2.2], [0, 1.3, -3.5], 40), close(me, 1.8, 0.5), at([-3.5, 0.9, 0.8], [0, 1.6, -3.5], 44),
+        at([1, 5, 3], [0, 1, -3.8], 44)]
     },
-    cams: [L.cam.at([2.7, 2.6, 4.4], [-0.4, 1.55, 0.6], 44)] },
-  { t: tLeaf, set: brSet,
-    act(t) {
-      tbl.at(0, 1.42, 0);
-      myPlant.at(0, 1.42, 0, 1.02);
-      const k = Math.min(1, Math.max(0.01, (t - tLeaf) / 0.5));
-      newLeaf.at(0.03, 1.5, 0, 1.6, k);
+    stall: {
+      set: 'coast',
+      act(t, o) {
+        me.put(FX - 0.8, -11.8, 0.8); me.stance({}); me.gesture(t, 'rest', o.g || 'hold');
+        rae.put(FX + 0.8, -11.8, -0.8); rae.stance({}); rae.gesture(t, 'rest', o.g2 || 'talk');
+        talk(me, o.m || 'happy', t, o.who === 'me'); talk(rae, o.rm || 'nervous', t, o.who === 'rae');
+        me.holdProp(coffee, 'right', { upright: true });
+      },
+      cams: () => [close(rae, 1.7, -0.5), at([FX + 1.6, 1.9, -9.3], [FX, 1.35, -11.8], 46), close(me, 1.7, 0.5),
+        at([FX - 1.6, 1.0, -9.3], [FX, 1.5, -11.8], 48)]
     },
-    cams: [potCam(0, 1.42, 1.02, 12)] },
-  { t: tCall, set: twSet,
-    act(t) {
-      hero.put(-0.95, -3.5, 0.5);
-      hero.stance({});
-      hero.gesture(t, 'rest', 'hold');
-      holdPot();
-      hero.face('grin', t, { look: 0.25 });
-      neighbor.put(1.15, -3.7, -0.65);
-      neighbor.stance({});
-      neighbor.gesture(t, 'rest', 'rest');
-      neighbor.face('calm', t, { look: -0.35 });
+    bakery: {
+      set: 'coast',
+      act(t, o) {
+        me.put(BX, -11.6, 0.3); me.stance({}); me.gesture(t, 'rest', o.g || 'think'); me.face(o.m || 'happy', t, {});
+        rae.put(BX + 1.3, -12.2, -0.6); rae.stance({}); rae.gesture(t, 'rest', 'wave'); rae.face('happy', t, {});
+      },
+      cams: () => [at([BX + 2, 2.0, -9.3], [BX + 0.4, 1.35, -11.8], 46), close(me, 1.8, 0.45)]
     },
-    cams: [L.cam.at([2.1, 1.72, 1.65], [0, 1.5, -3.55], 44)] },
-  { t: tForty, set: twSet,
-    act(t) {
-      neighbor.put(0.9, -3.9, -0.15);
-      neighbor.stance({});
-      neighbor.gesture(t, 'hips', 'hips');
-      neighbor.face('smug', t, { tilt: -0.06 });
-      many.forEach((p, i) => p.at(-0.5 + (i % 4) * 0.9, i < 4 ? -3.1 : -2.5, i, 0, 1.1));
+    cafe: {
+      set: 'coast',
+      act(t, o) {
+        counter.at(CX, -11.4, 0);
+        me.put(CX - 0.6, -12.2, 0.4); me.stance({}); me.gesture(t, 'rest', o.g || 'hold'); me.holdProp(coffee, 'right', { upright: true });
+        boss.put(CX + 0.9, -12.3, -0.8); boss.stance({ lean: o.lean || 0 }); boss.gesture(t, 'rest', o.g2 || 'point');
+        talk(me, o.m || 'happy', t, o.who === 'me'); talk(boss, o.bm || 'smug', t, o.who === 'boss');
+      },
+      cams: () => [close(me, 1.5, 0.35), at([CX + 2.4, 2.1, -9.3], [CX, 1.4, -11.7], 46), close(boss, 1.7, -0.5),
+        at([CX - 1.8, 1.1, -9.3], [CX, 1.55, -11.8], 48)]
     },
-    cams: [L.cam.at([-0.8, 2.6, 1.6], [0.9, 1.1, -3.4], 44)] },
-  { t: tNot, set: twSet,
-    act(t) {
-      neighbor.put(0.9, -3.9, -0.4);
-      neighbor.stance({});
-      neighbor.gesture(t, 'cross', 'cross');
-      neighbor.face('side', t, { look: -0.4, tilt: -0.05 });
+    show: {
+      set: 'coast',
+      act(t, o) {
+        easels.forEach((e, i) => e.at(-3 + i * 2, -0.6 + Math.abs(i - 1.5) * 0.35, (1.5 - i) * 0.15));
+        rae.put(0.3, 0.3, 0.2); rae.stance({ lean: o.storm ? 0.25 : 0 });
+        rae.gesture(t, o.storm ? 'hold' : 'rest', o.storm ? 'hold' : 'talk'); rae.face(o.rm || 'happy', t, {});
+        me.put(o.mx === undefined ? -1.5 : o.mx, o.mz === undefined ? 1.2 : o.mz, 0.5);
+        me.stance(o.down ? { sit: 1, seat: 0.25, lean: 0.25 } : {});
+        me.gesture(t, o.g || 'rest', o.g2 || 'rest'); me.face(o.m || 'calm', t, { sweat: o.sweat });
+        if (o.boss) { boss.put(-2.4, 1.3, 0.9); boss.stance({}); boss.gesture(t, 'rest', 'talk'); talk(boss, 'smug', t, true); }
+        W.coast(t, o.w);
+      },
+      cams: () => [at([3.8, 2.4, 5.2], [-0.3, 1.2, 0], 42), close(me, 1.6, 0.4), at([-4, 0.8, 4.4], [0, 1.7, -0.5], 46),
+        close(rae, 1.8, -0.45), at([0.5, 4.6, 5.6], [-0.3, 0.9, 0], 44)]
     },
-    cams: [close(neighbor, 1.9, -0.2, 12)] },
-  { t: tAre, set: twSet,
-    act(t) {
-      hero.put(-0.95, -3.5, 0.3);
-      hero.stance({});
-      hero.gesture(t, 'rest', 'hold');
-      holdPot();
-      hero.face('happy', t, { tilt: 0.08, blush: true });
-    },
-    cams: [close(hero, 1.9, 0.2, 12)] }
-], { maxShot: 60 });
+    park: {
+      set: 'park',
+      act(t, o) {
+        bench.at(0, 0, 0);
+        me.put(-0.55, 0, 0.15); me.stance({ sit: 1, seat: 0.6 }); me.gesture(t, 'rest', o.g || 'rest'); me.face(o.m || 'calm', t, {});
+        rae.put(0.55, 0, -0.15); rae.stance({ sit: 1, seat: 0.6 }); rae.gesture(t, 'rest', 'rest'); rae.face('calm', t, {});
+        W.park(t, o.w);
+      },
+      cams: () => [at([2.8, 1.9, 4.2], [0, 1.3, 0], 40), close(me, 1.8, 0.4), at([-2.8, 0.8, 3.8], [0, 1.5, 0], 42)]
+    }
+  };
+
+  // ---------- timeline: [anchor, fallback, stage, options] ----------
+  const STORM = { cloud: 1, rain: 1, hail: 0.6, flash: 1 };
+  const SOFT = { cloud: 0.6, rain: 0.5 };
+  const SUN = { sun: 1 };
+  const SCENES = [
+    ['The monster outside your window', 0.0000, 'storm', {}],
+    ['You are twenty years old', 0.0050, 'night', {}],
+    ['when you were sure', 0.0348, 'memory', {}],
+    ['Tonight you try something new', 0.0479, 'night', { m: 'sleepy' }],
+    ['You stare at the ceiling', 0.0614, 'night', { m: 'side', g: 'think' }],
+    ['By sunrise you have done', 0.0790, 'bed', { m: 'think' }],
+    ['A soft smile brings sun', 0.0935, 'bed', { m: 'happy' }],
+    ['Boredom gives you', 0.1012, 'bed', { m: 'bored' }],
+    ['Anger brings thunder', 0.1125, 'bed', { m: 'angry' }],
+    ['Then your phone rings', 0.1165, 'bed', { m: 'nervous', g: 'rest' }],
+    ['Your mother lives across town', 0.1369, 'porch', {}],
+    ['In the kitchen she sets down', 0.1626, 'kitchen', { who: 'mum' }],
+    ['there is only one rule', 0.1694, 'kitchen', { who: 'mum', mm: 'calm', g2: 'point' }],
+    ['She explains it slowly', 0.1802, 'kitchen', { who: 'mum', g2: 'talk' }],
+    ['You ask how she knows', 0.2082, 'kitchen', { who: 'me', m: 'think', toast: 1 }],
+    ['For two whole weeks', 0.2154, 'town', { walk: 1, m: 'smug', w: SUN }],
+    ['You frown gently', 0.2209, 'town', { m: 'side', w: SOFT }],
+    ['You think about warm bread', 0.2290, 'bakery', {}],
+    ['You learn that weather has manners', 0.2349, 'town', { m: 'grin', w: SUN }],
+    ['And you love it', 0.2480, 'town', { walk: 1, w: SUN }],
+    ['Your manager at the coffee bar', 0.2728, 'cafe', { who: 'boss' }],
+    ['You were up half the night', 0.2949, 'cafe', { m: 'sleepy' }],
+    ['you stretch your mouth', 0.3026, 'cafe', { m: 'grin' }],
+    ['The sun comes out', 0.3076, 'town', { m: 'smug', w: SUN }],
+    ['So you do it again', 0.3266, 'cafe', { m: 'grin', who: 'boss', g2: 'point' }],
+    ['Then there is Rae', 0.3550, 'stall', { rm: 'happy', who: 'rae' }],
+    ['She hands you a coffee', 0.3826, 'stall', { who: 'rae' }],
+    ['So you give her your biggest smile', 0.4020, 'stall', { m: 'grin', who: 'me' }],
+    ['By Wednesday the jar', 0.4070, 'town', { walk: 1, m: 'nervous', w: { cloud: 0.2, sun: 1 } }],
+    ['Old Mrs', 0.4151, 'bakery', { m: 'grin' }],
+    ['On Thursday night', 0.4318, 'night', { m: 'grin', g2: 'hold' }],
+    ['Then she says that is wonderful', 0.4485, 'memory', { g: 'hold' }],
+    ['You barely notice', 0.4621, 'night', { m: 'grin', g2: 'hold' }],
+    ['Saturday arrives golden', 0.4720, 'show', { m: 'happy', w: SUN }],
+    ['Dorsey appears at your shoulder', 0.4991, 'show', { boss: 1, m: 'shock', sweat: 1, w: SUN }],
+    ['You mind enormously', 0.5126, 'show', { boss: 1, m: 'grit', sweat: 1, w: { cloud: 0.3, sun: 0.6 } }],
+    ['The jar breaks', 0.5303, 'show', { m: 'shock', rm: 'shock', w: { cloud: 1 } }],
+    ['Then the first bolt comes down', 0.5425, 'show', { m: 'shock', rm: 'shock', storm: 1, w: STORM }],
+    ['You know exactly what would stop', 0.5745, 'show', { m: 'grin', rm: 'nervous', storm: 1, sweat: 1, w: STORM }],
+    ['Here is the truth about you', 0.6003, 'show', { m: 'nervous', rm: 'grit', storm: 1, down: 1, sweat: 1, w: STORM }],
+    ['But Rae is losing her grip', 0.6269, 'show', { m: 'grit', rm: 'grit', storm: 1, down: 1, mx: -0.7, mz: 0.6, w: STORM }],
+    ['It is such an easy question', 0.6518, 'show', { m: 'nervous', rm: 'nervous', storm: 1, mx: -0.4, mz: 0.4, w: STORM }],
+    ['You say no', 0.6626, 'show', { m: 'sad', rm: 'shock', storm: 1, mx: -0.4, mz: 0.4, w: STORM }],
+    ['And the sky lets go', 0.6888, 'show', { m: 'sad', rm: 'calm', mx: -0.5, mz: 0.4, w: SOFT }],
+    ['The silver glasses woman', 0.7236, 'show', { m: 'calm', mx: -0.5, mz: 0.4, w: { cloud: 0.4, rain: 0.15 } }],
+    ['Dorsey asks about Sunday', 0.7353, 'show', { boss: 1, m: 'bored', w: { cloud: 0.5 } }],
+    ['By evening it is over', 0.7498, 'park', { m: 'calm', w: {} }],
+    ['So why can you still hear thunder', 0.7687, 'park', { m: 'shock', w: {} }],
+    ['across town there is one black cloud', 0.7782, 'porch', { w: STORM }],
+    ['you are remembering every storm', 0.7873, 'memory', {}],
+    ['It was never looking for you', 0.8107, 'night', { m: 'shock' }],
+    ['She did not read that rule', 0.8148, 'memory', {}],
+    ['You are not good at running', 0.8320, 'street', { w: STORM }],
+    ['Every window is dark', 0.8460, 'porch', { w: STORM }],
+    ['there she is at the kitchen table', 0.8500, 'kitchen', { mm: 'sad' }],
+    ['she begins to smile', 0.8618, 'kitchen', { mm: 'happy' }],
+    ['You sit down across from her', 0.8636, 'kitchen', { who: 'me', mm: 'nervous' }],
+    ['Her chin wobbles', 0.8884, 'kitchen', { mm: 'sad' }],
+    ['And she cries', 0.8961, 'kitchen', { m: 'sad', mm: 'sad' }],
+    ['It rains on both of you', 0.9201, 'porch', { m: 'sad', w: { cloud: 1, rain: 1 } }],
+    ['In the morning the whole town', 0.9313, 'town', { m: 'happy', w: SUN }],
+    ['She makes toast', 0.9404, 'kitchen', { who: 'mum', mm: 'side', toast: 1 }],
+    ['Then she laughs', 0.9548, 'kitchen', { m: 'grin', mm: 'grin', toast: 1 }],
+    ['You still get it wrong', 0.9625, 'stall', { rm: 'happy', who: 'rae' }],
+    ['when the thunder comes now', 0.9828, 'night', { m: 'calm', g2: 'hold' }],
+    ['Then you wait for the true answer', 0.9968, 'night', { m: 'happy', g2: 'hold' }]
+  ];
+
+  // ---------- build cuts of about 2.6 s ----------
+  const END = typeof AUDIO_DUR !== 'undefined' ? AUDIO_DUR + 1.0 : 915;
+  const starts = SCENES.map(([a, f]) => L.at(a, f));
+  const shots = [], used = {};
+  SCENES.forEach(([a, f, name, opts], i) => {
+    const st = STAGE[name], cams = st.cams();
+    const from = starts[i], to = i + 1 < SCENES.length ? starts[i + 1] : END;
+    const n = Math.max(1, Math.round((to - from) / 2.6));
+    for (let k = 0; k < n; k++) {
+      used[name] = (used[name] || 0) + 1;
+      const cam = cams[used[name] % cams.length];
+      const a0 = i + k === 0 ? 0 : from + (to - from) * k / n;
+      shots.push({ t: a0, set: SET[st.set], act: t => st.act(t, opts, t - a0), cams: [cam] });
+    }
+  });
+  L.film(shots, { maxShot: 60 });
+}
