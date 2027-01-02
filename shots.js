@@ -1,7 +1,7 @@
 const L = KIT(LOOK.init());
 
 // @kit phoneInsert
-// @doc const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + animated scrolling thumb, picture-only)
+// @doc const ph = L.phoneInsert(); ph.at(x,z,ry,y,s); ph.draw(t, mode) where mode is 'scroll'|'locked'|'smile'|'shake'|'unlocked' (close-up phone screen + gripping hand & swiping thumb, picture-only)
 L.phoneInsert = () => {
   const T = L.tools;
   const cv = document.createElement('canvas');
@@ -24,7 +24,6 @@ L.phoneInsert = () => {
     g.fillStyle = mode === 'unlocked' ? '#162b2d' : '#1b1d34';
     g.fillRect(0, 0, w, h);
 
-    // Picture-only feed cards
     const cardColors = ['#ff8566', '#5eb8ff', '#ffd166', '#8de0a8', '#c69cff'];
     for (let i = -1; i < 4; i++) {
       const cy = 62 + i * 210 - shift;
@@ -36,7 +35,6 @@ L.phoneInsert = () => {
       g.beginPath();
       g.roundRect(36, cy + 14, w - 72, 118, 14);
       g.fill();
-      // Simple landscape hill & sun icon inside card
       g.fillStyle = 'rgba(255,255,255,0.45)';
       g.beginPath();
       g.arc(92, cy + 56, 20, 0, Math.PI * 2);
@@ -48,26 +46,22 @@ L.phoneInsert = () => {
       g.lineTo(222, cy + 132);
       g.closePath();
       g.fill();
-      // Abstract bar lines (no text)
       g.fillStyle = '#4e5480';
       g.beginPath();
       g.roundRect(36, cy + 146, 128, 12, 6);
       g.roundRect(36, cy + 164, 86, 10, 5);
       g.fill();
-      // Tiny heart dot
       g.fillStyle = '#ff6b8a';
       g.beginPath();
       g.arc(w - 52, cy + 158, 10, 0, Math.PI * 2);
       g.fill();
     }
 
-    // Status notch bar
     g.fillStyle = '#121324';
     g.beginPath();
     g.roundRect(108, 14, 104, 22, 11);
     g.fill();
 
-    // Overlay states (picture-only icons)
     if (mode === 'locked' || mode === 'smile' || mode === 'shake') {
       g.fillStyle = mode === 'shake' ? 'rgba(130,28,48,0.58)' : 'rgba(18,16,42,0.68)';
       g.fillRect(0, 0, w, h);
@@ -105,7 +99,6 @@ L.phoneInsert = () => {
         g.arc(cx, cy + 4, 34, Math.PI * 0.18, Math.PI * 0.82);
         g.stroke();
       } else {
-        // Padlock picture icon
         g.strokeStyle = ink;
         g.lineWidth = 12;
         g.beginPath();
@@ -143,7 +136,6 @@ L.phoneInsert = () => {
   };
 
   const p = T.prop(g => {
-    // Sleek dark smartphone frame
     T.box(g, 0.78, 1.38, 0.08, '#232238', 0, 0.69, 0, 0.022, 0.06);
     const screen = new THREE.Mesh(
       new THREE.PlaneGeometry(0.66, 1.2),
@@ -152,15 +144,25 @@ L.phoneInsert = () => {
     screen.position.set(0, 0.69, 0.044);
     g.add(screen);
 
-    // Side button details
     T.box(g, 0.03, 0.16, 0.04, '#393856', 0.4, 0.88, 0, 0.008, 0.01);
 
-    // Animated white cartoon thumb + red hoodie cuff sliding over screen
+    // Gripping fingers on the left edge
+    for (const fy of [0.54, 0.72, 0.90]) {
+      T.box(g, 0.1, 0.12, 0.1, '#faf8ff', -0.4, fy, 0.05, 0.014, 0.045);
+    }
+
+    // Palm, cuff & hoodie forearm extending cleanly off bottom-right
+    T.box(g, 0.24, 0.42, 0.16, '#faf8ff', 0.42, 0.34, 0.02, 0.018, 0.09);
+    const cuff = T.box(g, 0.28, 0.09, 0.2, '#b52831', 0.46, 0.15, 0.02, 0.014, 0.04);
+    if (cuff && cuff.rotation) cuff.rotation.z = 0.3;
+    const arm = T.box(g, 0.26, 0.56, 0.19, '#e23b44', 0.56, -0.05, 0.02, 0.02, 0.08);
+    if (arm && arm.rotation) arm.rotation.z = 0.36;
+
+    // Thumb pivoted right at the palm joint
     thumbGroup = new THREE.Group();
-    T.box(thumbGroup, 0.16, 0.34, 0.12, '#faf8ff', 0, 0.0, 0, 0.016, 0.075);
-    T.box(thumbGroup, 0.11, 0.1, 0.03, '#e8e2f6', 0, 0.11, -0.055, 0, 0.02);
-    T.box(thumbGroup, 0.19, 0.12, 0.14, '#e23b44', 0.06, -0.22, 0.02, 0.016, 0.05);
-    thumbGroup.rotation.set(0.18, 0, 0.42);
+    thumbGroup.position.set(0.42, 0.28, 0.09);
+    T.box(thumbGroup, 0.15, 0.38, 0.11, '#faf8ff', 0, 0.17, 0, 0.016, 0.07);
+    T.box(thumbGroup, 0.1, 0.1, 0.025, '#e6dff5', 0, 0.29, 0.05, 0, 0.02);
     g.add(thumbGroup);
   }, 0);
 
@@ -174,11 +176,11 @@ L.phoneInsert = () => {
     if (thumbGroup) {
       if (mode === 'scroll' || mode === 'unlocked') {
         const u = (t * 1.65) % 1;
-        thumbGroup.position.set(0.24, 0.36 + u * 0.34, 0.14 - Math.sin(u * Math.PI) * 0.04);
+        thumbGroup.rotation.set(-0.08, 0, 1.02 - u * 0.5);
       } else if (mode === 'shake') {
-        thumbGroup.position.set(0.22, 0.46 + Math.sin(t * 36) * 0.04, 0.14);
+        thumbGroup.rotation.set(-0.06, 0, 0.78 + Math.sin(t * 36) * 0.08);
       } else {
-        thumbGroup.position.set(0.26, 0.42, 0.17);
+        thumbGroup.rotation.set(-0.04, 0, 0.84);
       }
     }
   };
@@ -224,10 +226,8 @@ const neighbor = L.actor({
 const tbl = L.P.table('#8c5838', 2.2);
 const chA = L.P.chair('#3c4a64');
 const kitty = L.cat('#e08a46');
-const smallPhone = L.P.coin(); // replaced below with prop
 const phoneScreen = L.phoneInsert();
 
-// Simple small handheld phone prop (unmarked one-off)
 const handPhone = L.tools.prop(g => {
   L.tools.box(g, 0.15, 0.27, 0.025, '#252438', 0, 0.135, 0, 0.01, 0.02);
   L.tools.box(g, 0.125, 0.23, 0.008, '#7cc0ff', 0, 0.135, 0.014, 0, 0.01);
@@ -238,8 +238,8 @@ const camClose = (a, size, yaw, blur = 12, rise = 0.03) => {
   c.blur = blur;
   return c;
 };
-const phoneCam = (blur = 14) => {
-  const c = L.cam.at([0.14, 2.09, 4.15], [0, 2.09, 1.9], 40);
+const phoneCam = (blur = 14, z = 4.15) => {
+  const c = L.cam.at([0.14, 2.09, z], [0.06, 2.09, 1.9], 40);
   c.blur = blur;
   return c;
 };
@@ -256,12 +256,11 @@ const tOutside = L.at('Outside', 0.82);
 const tPayoff = L.at('need the phone', 0.91);
 
 L.film([
-  // 1. Desk establishing shot — seated ON a real chair, hands ABOVE table
   {
     t: 0,
     set: brSet,
     act(t) {
-      tbl.at(0, 0.95, 0);
+      tbl.at(0, 1.08, 0);
       chA.at(0, 0.2, 0);
       hero.put(0, 0.2, 0);
       hero.stance({ sit: true, seat: 0.56, lean: 0.08 });
@@ -269,10 +268,8 @@ L.film([
       hero.holdProp(handPhone, 'right', { x: 0, y: 0.1, z: 0.07, rx: -0.45, s: 0.9 });
       hero.face('bored', t, { look: 0.15, tilt: 0.06 });
     },
-    cams: [L.cam.at([2.9, 1.85, 3.8], [0, 1.28, 0.4], 42)]
+    cams: [L.cam.at([2.9, 1.85, 3.85], [0, 1.28, 0.4], 42)]
   },
-
-  // 2. LITERAL close-up insert — thumb scrolling feed cards on phone screen
   {
     t: tScroll,
     set: brSet,
@@ -280,10 +277,8 @@ L.film([
       phoneScreen.at(0, 1.9, 0, 1.4, 1);
       phoneScreen.draw(t, 'scroll');
     },
-    cams: [phoneCam(14)]
+    cams: [phoneCam(14, 4.15)]
   },
-
-  // 3. Phone freezes — padlock flashes on screen, then shocked hero
   {
     t: tFreeze,
     set: brSet,
@@ -291,10 +286,8 @@ L.film([
       phoneScreen.at(0, 1.9, 0, 1.4, 1);
       phoneScreen.draw(t, 'locked');
     },
-    cams: [phoneCam(14)]
+    cams: [phoneCam(14, 4.05)]
   },
-
-  // 4. Tiny smiling icon blinks on phone
   {
     t: tIcon,
     set: brSet,
@@ -302,15 +295,13 @@ L.film([
       phoneScreen.at(0, 1.9, 0, 1.4, 1);
       phoneScreen.draw(t, 'smile');
     },
-    cams: [phoneCam(14)]
+    cams: [phoneCam(14, 4.15), phoneCam(14, 3.72)]
   },
-
-  // 5. Hero tries an awkward forced fake grin (hands above table)
   {
     t: tFake,
     set: brSet,
     act(t) {
-      tbl.at(0, 0.95, 0);
+      tbl.at(0, 1.08, 0);
       chA.at(0, 0.2, 0);
       hero.put(0, 0.2, 0);
       hero.stance({ sit: true, seat: 0.56, lean: 0.06 });
@@ -320,8 +311,6 @@ L.film([
     },
     cams: [camClose(hero, 1.82, -0.25, 13)]
   },
-
-  // 6. Still locked — phone screen shakes red
   {
     t: tLocked,
     set: brSet,
@@ -329,10 +318,8 @@ L.film([
       phoneScreen.at(0, 1.9, 0, 1.4, 1);
       phoneScreen.draw(t, 'shake');
     },
-    cams: [phoneCam(14)]
+    cams: [phoneCam(14, 4.05)]
   },
-
-  // 7. Kitchen — STANDING (.stance({})) behind table telling cat a joke
   {
     t: tCat,
     set: ktSet,
@@ -347,25 +334,21 @@ L.film([
     },
     cams: [L.cam.at([2.5, 1.88, 3.1], [0.05, 1.45, -0.2], 42)]
   },
-
-  // 8. Cat tips over fast asleep
   {
     t: tAsleep,
     set: ktSet,
     act(t) {
       tbl.at(0, 0, 0);
-      hero.put(-0.4, -0.78, 0.4);
+      hero.put(-1.35, -0.78, 0.55);
       hero.stance({});
       hero.gesture(t, 'hips', 'shrug');
       hero.face('bored', t, { look: 0.35 });
       const fall = Math.min(1, Math.max(0, (t - tAsleep) / 0.45));
-      kitty.at(0.68, 0.05, -0.5, 1.02);
-      kitty.tip(fall * 1.45);
+      kitty.at(0.68, 0.05, -0.5, 1.02 + fall * 0.28);
+      kitty.tip(-fall * 1.35);
     },
-    cams: [L.cam.at([0.95, 1.55, 2.3], [0.68, 1.18, 0.05], 38)]
+    cams: [L.cam.at([1.45, 1.56, 2.05], [0.72, 1.24, 0.05], 40)]
   },
-
-  // 9. Hero genuinely bursts out laughing -> phone unlocks green
   {
     t: tLaugh,
     set: ktSet,
@@ -376,20 +359,11 @@ L.film([
       hero.stance({ lean: -0.1 + bounce });
       hero.gesture(t, 'cheer', 'startle');
       hero.face('grin', t, { tilt: bounce * 2.0 });
-      kitty.at(0.68, 0.05, -0.5, 1.02);
-      kitty.tip(1.45);
+      kitty.at(0.68, 0.05, -0.5, 1.3);
+      kitty.tip(-1.35);
     },
-    cams: [
-      camClose(hero, 1.85, 0.25, 12),
-      (() => {
-        const c = L.cam.at([0.14, 2.09, 4.15], [0, 2.09, 1.9], 40);
-        c.blur = 14;
-        return c;
-      })()
-    ]
+    cams: [camClose(hero, 1.85, 0.25, 12)]
   },
-
-  // 10. Unlocked green checkmark feed scrolling (explicit quick insert)
   {
     t: tLaugh + 1.15,
     set: ktSet,
@@ -397,10 +371,8 @@ L.film([
       phoneScreen.at(0, 1.9, 0, 1.4, 1);
       phoneScreen.draw(t, 'unlocked');
     },
-    cams: [phoneCam(14)]
+    cams: [phoneCam(14, 4.15)]
   },
-
-  // 11. Town outside — BOTH explicitly STANDING (.stance({}), no invisible chairs!)
   {
     t: tOutside,
     set: twSet,
@@ -418,11 +390,9 @@ L.film([
     },
     cams: [
       L.cam.at([2.1, 1.72, 1.65], [0, 1.56, -3.55], 44),
-      camClose(neighbor, 1.65, -0.2, 12)
+      camClose(neighbor, 2.02, -0.2, 12)
     ]
   },
-
-  // 12. Cozy payoff — hero walks on casually grinning
   {
     t: tPayoff,
     set: twSet,
