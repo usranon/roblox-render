@@ -35,20 +35,12 @@ The file must be named exactly `story.json`. One `script` item = one spoken phra
 - A cue `word` must appear in the script; `nth` counts its repeats from 0.
 - `sfx` names: click, pop, breeze, bark, tap, knock, chime, snap, crash, rumble, boing, whoosh, clang, hiss, thud, thunder, zap, boom, boom_big, siren, ricochet, glass, crack, rush, ding.
 
-## script.md (ready to paste into Gemini TTS)
-I use Gemini 3.8 TTS, which reads the text box word for word. Anything that is not a supported tag gets spoken aloud.
-
-- The whole file is pasted as is: narration only, no title, headings, notes or scene directions.
-- Inline tags are **only** for pauses and human vocal sounds, in angle brackets: `<short pause>`, `<long pause>`, `<breath>`, `<heavy breath>`, `<gasp>`, `<sigh>`, `<laugh>`, `<chuckle>`, `<cough>`, `<yawn>`, `<scream>`.
-- **Never** put moods or delivery in tags: no `<warm>`, `<serious>`, `<deadpan>`, `<excited>`, `<whisper>`, `<soft pause>` or `<relieved, warm>`.
-- Never stack two tags. Keep words or punctuation between them.
-- Use punctuation, `...` and an occasional CAPITALISED word to guide the acting.
-- Delivery goes in Gemini's separate **Style** field. With the script, tell me one short Style line in your reply (for example `warm, dryly witty storyteller`), not inside `script.md`. If the mood changes a lot and I ask for it, split the script into parts with a Style line for each.
-- If I say I am on Gemini 3.1 or Cloud TTS, use square brackets instead (`[short pause]`).
-
-Example:
-
-    You are twenty, and you still jump into bed. <short pause> There is only one rule... never let your foot hang over the edge.
+## script.md (ready to paste into Gemini 3.8 TTS)
+- The transcript is pasted as is: narration only, no title, headings, notes, or scene directions.
+- Put sustained delivery/emotion (warm, deadpan, whispered, nervous, etc.) in a **separate Style instructions** line — NEVER inline in the transcript, because Gemini 3.8 treats text verbatim and reads emotion tags aloud.
+- Only use valid point-in-time angle-bracket tags inline: `<short pause>`, `<long pause>`, `<breath>`, `<sigh>`, `<gasp>`, `<chuckle>`, `<laugh>`, `<cough>`, `<throat-clearing>`. Keep them sparse.
+- Never use square-bracket emotion tags like `[excited]` (ignored on Gemini 3.8).
+- Spoken words must match `story.json` exactly (tags excluded).
 
 ## shots.js
     const L = KIT(LOOK.init());
