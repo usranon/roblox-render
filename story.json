@@ -1,150 +1,120 @@
 {
-  "title": "The Flying Breakfast",
+  "title": "Under the Bed",
   "language": "en",
   "script": [
     [
       "N",
-      "You wake up feeling like a chef."
+      "You are twenty, and you still jump into bed."
     ],
     [
       "N",
-      "You march into the kitchen."
+      "Because something lives under it."
     ],
     [
       "N",
-      "You crack one egg."
+      "There is only one rule."
     ],
     [
       "N",
-      "Half the shell goes in too."
+      "Never let your foot hang over the edge."
     ],
     [
       "N",
-      "You fish it out with great dignity."
+      "Tonight one foot slips out."
     ],
     [
       "N",
-      "You stir like you have done this before."
+      "Something touches your toe."
     ],
     [
       "N",
-      "You have not."
+      "You do not scream."
     ],
     [
       "N",
-      "The pan begins to smoke."
+      "You scream a lot."
     ],
     [
       "N",
-      "You wave it away with a towel."
+      "Then you grab your bravest weapon."
     ],
     [
       "N",
-      "The batter hits the pan with a hiss."
+      "It is a frying pan."
     ],
     [
       "N",
-      "You count to ten."
+      "You creep closer, knees shaking."
     ],
     [
       "N",
-      "Then you flip the pancake."
+      "The floor creaks."
     ],
     [
       "N",
-      "It does not come down."
+      "You kneel beside the bed."
     ],
     [
       "N",
-      "You stare at the ceiling."
+      "Two yellow eyes stare back."
     ],
     [
       "N",
-      "The ceiling stares back, wearing your breakfast."
+      "The eyes blink slowly."
     ],
     [
       "N",
-      "Your cat arrives to judge."
+      "Out walks a tiny orange cat."
     ],
     [
       "N",
-      "You offer it the empty plate."
+      "It looks more scared than you."
     ],
     [
       "N",
-      "The cat leaves."
+      "So you put the pan down,"
     ],
     [
       "N",
-      "So you grab your keys,"
+      "and the cat jumps into your lap."
     ],
     [
       "N",
-      "and walk to the bakery."
-    ],
-    [
-      "N",
-      "You buy one perfect pancake."
-    ],
-    [
-      "N",
-      "You carry it home like a trophy."
-    ],
-    [
-      "N",
-      "You sit down, very proud,"
-    ],
-    [
-      "N",
-      "and the one on the ceiling lands on your head."
+      "Then the empty space under the bed blinks."
     ]
   ],
   "cues": [
     {
-      "sfx": "pop",
-      "word": "chef",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "crack",
-      "word": "egg",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "hiss",
-      "word": "smoke",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
       "sfx": "whoosh",
-      "word": "towel",
+      "word": "jump",
       "nth": 0,
       "delay": 0.0,
       "vol": 0.16
     },
     {
-      "sfx": "hiss",
-      "word": "batter",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "whoosh",
-      "word": "flip",
+      "sfx": "tap",
+      "word": "toe",
       "nth": 0,
       "delay": 0.0,
       "vol": 0.16
     },
     {
       "sfx": "boing",
-      "word": "breakfast",
+      "word": "scream",
+      "nth": 1,
+      "delay": 0.0,
+      "vol": 0.16
+    },
+    {
+      "sfx": "clang",
+      "word": "pan",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.16
+    },
+    {
+      "sfx": "crack",
+      "word": "creaks",
       "nth": 0,
       "delay": 0.0,
       "vol": 0.16
@@ -157,22 +127,15 @@
       "vol": 0.16
     },
     {
-      "sfx": "click",
-      "word": "keys",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
-      "sfx": "ding",
-      "word": "bakery",
-      "nth": 0,
-      "delay": 0.0,
-      "vol": 0.16
-    },
-    {
       "sfx": "thud",
-      "word": "head",
+      "word": "lap",
+      "nth": 0,
+      "delay": 0.0,
+      "vol": 0.16
+    },
+    {
+      "sfx": "chime",
+      "word": "blinks",
       "nth": 0,
       "delay": 0.0,
       "vol": 0.16
