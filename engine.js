@@ -593,10 +593,10 @@ const LOOK = (() => {
     const h = new THREE.Group(); h.scale.setScalar(1.12); p.add(h);
     torus(h, 0.082, 0.028, cuff, 0, -0.01, 0, 0.014).rotation.x = PI / 2;
     ball(h, 0.112, '#ffffff', 0, 0.09, 0, 0.020).scale.set(1, 1.04, 0.64);
-    const fingers = [-0.075, -0.025, 0.025, 0.075].map(x => { const f = new THREE.Group(); f.position.set(x, 0.16, 0); h.add(f); part(f, new THREE.CapsuleGeometry(0.027, 0.09, 4, 10), '#ffffff', 0, 0.065, 0, 0.017); return f; });
-    const th = new THREE.Group(); th.position.set(-side * 0.09, 0.06, 0.02); h.add(th); part(th, new THREE.CapsuleGeometry(0.033, 0.07, 4, 10), '#ffffff', 0, 0.055, 0, 0.017);
+    const fingers = [-0.06, 0, 0.06].map(x => { const f = new THREE.Group(); f.position.set(x, 0.158, 0); h.add(f); part(f, new THREE.CapsuleGeometry(0.025, 0.065, 4, 10), '#ffffff', 0, 0.05, 0, 0.015); return f; });
+    const th = new THREE.Group(); th.position.set(-side * 0.09, 0.06, 0.02); h.add(th); part(th, new THREE.CapsuleGeometry(0.029, 0.055, 4, 10), '#ffffff', 0, 0.045, 0, 0.015);
     h.shape = s => {
-      fingers.forEach((f, i) => { const open = s === 'open' || (s === 'point' && i === (side > 0 ? 0 : 3)); f.rotation.set(open ? 0 : 2.3, 0, open ? (1.5 - i) * 0.17 : 0); });
+      fingers.forEach((f, i) => { const open = s === 'open' || (s === 'point' && i === (side > 0 ? 0 : 2)); f.rotation.set(open ? 0 : 2.3, 0, open ? (1 - i) * 0.17 : 0); });
       th.rotation.z = s === 'open' ? side * 0.9 : side * 0.3;
     };
     return h;
