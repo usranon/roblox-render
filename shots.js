@@ -60,7 +60,7 @@ const holdPot = () => hero.holdProp(myPlant, 'right',
 const blurred = (c, b) => { c.blur = b; return c; };
 const close = (a, size, yaw, b = 11) => blurred(L.cam.close(a, { size, yaw, rise: 0.03 }), b);
 const potCam = (x, z, y, b = 11) =>
-  blurred(L.cam.at([x + 0.55, y + 0.65, z + 1.85], [x, y + 0.32, z], 34), b);
+  blurred(L.cam.at([x + 0.6, y + 0.8, z + 2.4], [x, y + 0.32, z], 34), b);
 const onTable = () => { tbl.at(0, 0, 0); myPlant.at(0.15, 0.1, 0, 1.02); };
 const stall = () => {
   tbl.at(fl.x, -12.55, 0);
@@ -69,8 +69,8 @@ const stall = () => {
   shopPlants[1].at(fl.x + 0.65, -12.55, 0, 1.02, 1.35);
 };
 
-const tShop = L.at('flower shop', 0.11);
-const tSmall = L.at('smallest one', 0.17);
+const tShop = L.at('At the flower', 0.11);
+const tPick = L.at('you pick', 0.16);
 const tCarry = L.at('carry it home', 0.26);
 const tWindow = L.at('best window', 0.34);
 const tLunch = L.at('By lunch', 0.42);
@@ -101,9 +101,22 @@ L.film([
       hero.face('think', t, { look: 0.35 });
     },
     cams: [L.cam.at([fl.x + 0.4, 2.05, -9.2], [fl.x - 0.5, 1.55, -12.4], 50)] },
-  { t: tSmall, set: coSet,
-    act(t) { stall(); },
-    cams: [potCam(fl.x, -12.45, 1.02)] },
+  { t: tPick, set: coSet,
+    act(t) {
+      stall();
+      hero.put(fl.x - 0.25, -13.2, 0);
+      hero.stance({ lean: 0.06 });
+      hero.gesture(t, 'rest', 'hold');
+      hero.face('happy', t, { look: 0.2, tilt: 0.08 });
+      // the smallest pot leaves the table and rises into his hand
+      const u = Math.min(1, Math.max(0, (t - tPick - 0.5) / 0.9));
+      const k = u * u * (3 - 2 * u);
+      hero.root.updateMatrixWorld(true);
+      const end = hero.hands.right.localToWorld(new THREE.Vector3(0, 0.09, 0));
+      end.y -= 0.12; end.z += 0.12;
+      myPlant.position.lerpVectors(new THREE.Vector3(fl.x, 1.02, -12.5), end, k);
+    },
+    cams: [L.cam.at([fl.x + 1.0, 2.35, -9.4], [fl.x - 0.1, 1.85, -12.8], 44)] },
   { t: tCarry, set: twSet,
     act(t) {
       hero.walkTo(t, [-1.4, -3.4], [0.9, -3.4], tCarry, tWindow, 1.35);
@@ -120,7 +133,7 @@ L.film([
       hero.gesture(t, 'rest', 'point');
       hero.face('happy', t, { look: 0.35 });
     },
-    cams: [L.cam.at([-1.9, 2.15, 2.7], [-0.15, 1.4, -0.2], 40)] },
+    cams: [L.cam.at([-2.3, 2.5, 3.4], [-0.25, 1.75, -0.3], 44)] },
   { t: tLunch, set: ktSet,
     act(t) {
       onTable();
@@ -146,7 +159,7 @@ L.film([
       hero.gesture(t, 'rest', 'rest');
       hero.face('sleepy', t, { look: 0.3 });
     },
-    cams: [L.cam.at([2.7, 2.5, 4.4], [-0.3, 1.25, 0.6], 44)] },
+    cams: [L.cam.at([2.7, 2.6, 4.4], [-0.4, 1.55, 0.6], 44)] },
   { t: tLeaf, set: brSet,
     act(t) {
       tbl.at(0, 1.42, 0);
@@ -194,4 +207,4 @@ L.film([
       hero.face('happy', t, { tilt: 0.08, blush: true });
     },
     cams: [close(hero, 1.9, 0.2, 12)] }
-]);
+], { maxShot: 60 });
